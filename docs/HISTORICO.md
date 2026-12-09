@@ -2240,3 +2240,18 @@ Desempenho: pesquisa "construção até 50 km" com o banco frio levou 47 s; depo
 - **Produção:** imagem `audita-site:20261124-artigos2`, testada antes na porta 3499. O build do site na VPS falhou duas
   vezes no `next/font` (download das fontes do Google); na repetição passou. O script de publicação tenta 3 vezes.
 - **Para voltar:** em `~/audita/audita-sistema`: `cp .env.bak-20261124-artigos2 .env && docker compose up -d site`.
+
+## Artigos — 09/12/2026 (publicação automática)
+
+- **Publicado hoje:** [PGR: o que é, quem precisa e o que deve conter](https://audita.seg.br/artigos/pgr-o-que-e-quem-precisa-e-o-que-deve-conter/)
+  (data da pauta 08/12; a execução de terça não rodou, então ele entrou nesta, de quarta). Está no sitemap.
+- **Agendado:** "Ficha de EPI: como registrar a entrega e a ciência do trabalhador", para 15/12/2026 (aparece em
+  "Em breve" até lá). "Riscos psicossociais na NR-1" continua agendado para 10/12/2026.
+- **Fontes conferidas em 09/12/2026:** NR-6 atualizada (redação da Portaria MTP nº 2.175/2022, alterada pelas Portarias
+  MTP nº 4.219/2022 e MTE nº 57/2025; PDF `nr-06-atualizada-2025-ii.pdf` do gov.br, itens 6.5.1, 6.5.1.1, 6.5.1.2,
+  6.5.2.1, 6.6.1, 6.7.2 e 6.9.3), NR-1 (itens 1.4.1 e 1.6) e CLT (arts. 158 e 166, Planalto).
+- **Testes:** site 51/51; capturas em `_capturas_artigos/2026-12-09` (computador 1440 e iPhone 13, sem rolagem lateral).
+  As fotos mais abaixo saem em branco na captura por causa do carregamento adiado (`loading="lazy"`); no site elas carregam.
+  Com um só artigo publicado, a lista tem metade da largura vazia no computador; isso se resolve com o segundo artigo, em 10/12.
+- **Produção:** imagem `audita-site:20261209-artigo` (só o container `audita-site`), testada na porta 3499.
+- **Para voltar:** em `~/audita/audita-sistema`: `cp .env.bak-20261209-artigo .env && docker compose up -d site`.
