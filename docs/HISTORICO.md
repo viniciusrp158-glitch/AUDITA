@@ -2255,3 +2255,19 @@ Desempenho: pesquisa "construção até 50 km" com o banco frio levou 47 s; depo
   Com um só artigo publicado, a lista tem metade da largura vazia no computador; isso se resolve com o segundo artigo, em 10/12.
 - **Produção:** imagem `audita-site:20261209-artigo` (só o container `audita-site`), testada na porta 3499.
 - **Para voltar:** em `~/audita/audita-sistema`: `cp .env.bak-20261209-artigo .env && docker compose up -d site`.
+
+## Artigos — 20/12/2026 (publicação automática)
+
+- **Publicado hoje:** [Ficha de EPI: como registrar a entrega e a ciência do trabalhador](https://audita.seg.br/artigos/ficha-de-epi-como-registrar-a-entrega-e-a-ciencia-do-trabalhador/)
+  (data da pauta 15/12; as execuções de 15/12 e 17/12 não rodaram, então ele entrou nesta, de domingo, 20/12). Está no sitemap.
+- **Não escrito:** "CA do EPI vencido: o que fazer" (pauta de 17/12). A data já passou e a tarefa só escreve datas futuras;
+  falta o Diretor decidir se ele entra mais tarde ou sai da pauta.
+- **Agendado:** "Ordem de serviço de segurança do trabalho: o que é e como fazer", para 22/12/2026 (aparece em "Em breve").
+- **Fontes conferidas em 20/12/2026:** NR-1 atualizada (PDF `nr-01-atualizada-2025-i-3.pdf` do gov.br, última alteração
+  pela Portaria MTE nº 765/2025; nenhuma portaria de 2026 altera a NR-1, conforme a página da NR-1 e a lista de portarias
+  de 2026), itens 1.4.1 "c" e "g", 1.4.2, 1.4.2.1, 1.4.3, 1.4.4, 1.4.4.1, 1.6.2, 1.6.4, 1.6.5, 1.7.1.2.3, 1.8.5 e a
+  definição de ordem de serviço do Anexo I; CLT arts. 157 e 158 (Planalto).
+- **Testes:** site 51/51; capturas em `_capturas_artigos/2026-12-20` e do artigo agendado em
+  `_capturas_artigos/2026-12-20-rascunho` (computador 1440 e iPhone 13, sem rolagem lateral).
+- **Produção:** imagem `audita-site:20261220-artigo` (só o container `audita-site`), testada na porta privada.
+- **Para voltar:** em `~/audita/audita-sistema`: `cp .env.bak-20261220-artigo .env && docker compose up -d site`.
