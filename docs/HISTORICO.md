@@ -2271,3 +2271,22 @@ Desempenho: pesquisa "construção até 50 km" com o banco frio levou 47 s; depo
   `_capturas_artigos/2026-12-20-rascunho` (computador 1440 e iPhone 13, sem rolagem lateral).
 - **Produção:** imagem `audita-site:20261220-artigo` (só o container `audita-site`), testada na porta privada.
 - **Para voltar:** em `~/audita/audita-sistema`: `cp .env.bak-20261220-artigo .env && docker compose up -d site`.
+
+## Artigos — 23/12/2026 (publicação automática)
+
+- **Publicados hoje:** [Ordem de serviço de segurança do trabalho: o que é e como fazer](https://audita.seg.br/artigos/ordem-de-servico-de-seguranca-do-trabalho-o-que-e-e-como-fazer/)
+  (pauta de 22/12; a execução de terça só rodou na quarta, 23/12, às 21h40) e
+  [Inspeção de segurança: checklist para pequenas empresas](https://audita.seg.br/artigos/inspecao-de-seguranca-checklist-para-pequenas-empresas/)
+  (pauta de 24/12, escrito nesta execução). Os dois estão no sitemap.
+- **Por que o de 24/12 já entrou:** o site compara a data do artigo com a data do build em UTC
+  (`new Date().toISOString()` em `site/src/lib/artigos.ts`). O build foi feito às 21h45 de Brasília, já 24/12 em UTC,
+  então o artigo entrou cerca de 2h15 antes da meia-noite de Brasília. Fica a decisão do Diretor se o corte deve passar ao horário de Brasília.
+- **Agendado:** nenhum. O próximo da pauta é "CIPA: quando a empresa precisa e como organizar as reuniões" (29/12), a escrever na próxima execução.
+  "CA do EPI vencido" (pauta de 17/12) continua sem ser escrito, aguardando decisão do Diretor.
+- **Fontes conferidas em 23/12/2026:** NR-1 atualizada (PDF `nr-01-atualizada-2025-i-3.pdf` do gov.br; última alteração pela
+  Portaria MTE nº 765/2025, capítulo 1.5 em vigor desde 26/05/2026; nenhuma portaria de 2026 na página da NR-1), itens 1.4.1 "g",
+  1.5.3.2, 1.5.4.2, 1.5.4.4.6, 1.5.4.4.6.1, 1.5.5.2.2, 1.5.5.3.1, 1.5.5.3.2, 1.5.5.3.2.1 e 1.8.5; NR-5 (PDF `NR05atualizada2023.pdf`,
+  última alteração pela Portaria MTP nº 4.219/2022), itens 5.3.1 "c" e 5.3.3.
+- **Testes:** site 51/51; capturas em `_capturas_artigos/2026-12-23` (computador 1440 e iPhone 13, sem rolagem lateral).
+- **Produção:** imagem `audita-site:20261223-artigo` (só o container `audita-site`), testada na porta privada.
+- **Para voltar:** em `~/audita/audita-sistema`: `cp .env.bak-20261223-artigo .env && docker compose up -d site`.
