@@ -2290,3 +2290,19 @@ Desempenho: pesquisa "construção até 50 km" com o banco frio levou 47 s; depo
 - **Testes:** site 51/51; capturas em `_capturas_artigos/2026-12-23` (computador 1440 e iPhone 13, sem rolagem lateral).
 - **Produção:** imagem `audita-site:20261223-artigo` (só o container `audita-site`), testada na porta privada.
 - **Para voltar:** em `~/audita/audita-sistema`: `cp .env.bak-20261223-artigo .env && docker compose up -d site`.
+
+## Artigos — 24/12/2026 (publicação automática)
+
+- **No ar hoje:** [Inspeção de segurança: checklist para pequenas empresas](https://audita.seg.br/artigos/inspecao-de-seguranca-checklist-para-pequenas-empresas/)
+  (pauta de 24/12; já tinha entrado na execução de 23/12, ver acima). Continua no sitemap.
+- **Agendado:** "CIPA: quando a empresa precisa e como organizar as reuniões", para 29/12/2026 (aparece em "Em breve").
+  Capa IMG-14; fotos no texto img-09 e img-10; figuras `:::numeros` e `:::linha-do-tempo` (prazos da eleição).
+  "CA do EPI vencido" (pauta de 17/12) continua sem ser escrito, aguardando decisão do Diretor.
+- **Fontes conferidas em 24/12/2026:** NR-5 (PDF `NR05atualizada2023.pdf` do gov.br, última alteração pela Portaria MTP
+  nº 4.219/2022), itens 5.2.1, 5.3.1 a 5.3.2, 5.4.1 a 5.4.14, 5.5.1 a 5.5.4, 5.6.1 a 5.6.8, 5.7.1 a 5.7.4.5, 5.9.2 e
+  Quadro I; Portaria MTP nº 4.219/2022 (PDF do gov.br); lista de portarias de SST de 2026 do gov.br, sem nenhuma alteração da NR-5.
+- **Testes:** site 51/51; capturas em `_capturas_artigos/2026-12-24` e do artigo agendado em
+  `_capturas_artigos/2026-12-24-rascunho` (computador 1440 e iPhone 13, sem rolagem lateral). Com um só artigo em
+  "Em breve", o card ocupa metade da largura no computador.
+- **Produção:** imagem `audita-site:20261224-artigo` (só o container `audita-site`), testada na porta privada.
+- **Para voltar:** em `~/audita/audita-sistema`: `cp .env.bak-20261224-artigo .env && docker compose up -d site`.
