@@ -11,7 +11,7 @@ import { countPendingRequests } from "@/lib/clients/queries";
 import { countWaitingTooLong } from "@/lib/demands/queries";
 import { OPERATE } from "@/lib/permissions";
 import { getThemeCookie } from "@/lib/theme";
-import { getTodayData, pendingCount } from "./hoje/data";
+import { getNeedsYou, getTodayData, pendingCount } from "./hoje/data";
 
 // Todas as páginas internas exigem usuário autorizado (verificação no servidor, a cada requisição).
 export const dynamic = "force-dynamic";
@@ -23,7 +23,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     OPERATE.includes(user.role) ? countWaitingTooLong() : Promise.resolve(0),
     getThemeCookie(),
     // Selo da aba Hoje: o que pede ação no dia (falha na consulta não derruba a casca)
-    canSee(user.role, "/hoje") ? getTodayData().then(pendingCount, () => 0) : Promise.resolve(0),
+    canSee(user.role, "/hoje")
+      ? Promise.all([getTodayData(), getNeedsYou(user.role)]).then(([d, n]) => pendingCount(d, n), () => 0)
+      : Promise.resolve(0),
   ]);
   const badges = { "/clientes": pending, "/demandas": waiting, "/hoje": today };
   return (

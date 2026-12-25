@@ -20,7 +20,7 @@ import { Avatar } from "@/components/ui";
 import { requireAppUser } from "@/lib/auth";
 import { NAV_ROLES } from "@/lib/permissions";
 import { getGoalProgress } from "@/lib/prospect/goal";
-import { getTodayData, pendingCount } from "./hoje/data";
+import { getNeedsYou, getTodayData, pendingCount } from "./hoje/data";
 
 export const metadata = { title: "Início" };
 
@@ -41,11 +41,12 @@ const CIRCLES: Circle[] = [
 export default async function InicioPage() {
   const user = await requireAppUser(NAV_ROLES["/"]);
   const now = new Date();
-  const [day, goal] = await Promise.all([
+  const [day, needs, goal] = await Promise.all([
     canSee(user.role, "/hoje") ? getTodayData().catch(() => null) : Promise.resolve(null),
+    canSee(user.role, "/hoje") ? getNeedsYou(user.role).catch(() => []) : Promise.resolve([]),
     canSee(user.role, "/prospeccao") ? getGoalProgress(user.id).catch(() => null) : Promise.resolve(null),
   ]);
-  const pend = day ? pendingCount(day) : 0;
+  const pend = day ? pendingCount(day, needs) : 0;
 
   const slides: Slide[] = [
     {
