@@ -1,0 +1,25 @@
+{
+  "name": "audita-robos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Robôs da prospecção e das notificações do AUDITA (container audita-robos).",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --platform=node --target=node20 --format=cjs --outfile=dist/main.cjs --legal-comments=none",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "start": "node dist/main.cjs"
+  },
+  "dependencies": {
+    "postgres": "3.4.11",
+    "web-push": "3.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "@types/web-push": "3.6.4",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}

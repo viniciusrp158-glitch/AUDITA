@@ -25,6 +25,8 @@ const eslintConfig = [
       "next-env.d.ts",
       "supabase/functions/**",
       "supabase/functions-dev/**",
+      "robos/node_modules/**",
+      "robos/dist/**",
     ],
   },
 ];
