@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Alert } from "@/components/form";
 import { PageHeader } from "@/components/page";
-import { Card, TestBadge } from "@/components/ui";
+import { Card, TestBadge, tabCls } from "@/components/ui";
 import { requireAppUser } from "@/lib/auth";
 import { isProduction } from "@/lib/env";
 import { monthlyCash } from "@/lib/execucao/cash";
@@ -31,7 +31,7 @@ export default async function CaixaPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <Link href="/" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-navy">
+      <Link href="/" className="mb-4 hidden items-center gap-1 text-sm text-muted hover:text-navy lg:inline-flex">
         <ArrowLeft size={16} /> Início
       </Link>
       <PageHeader
@@ -40,17 +40,22 @@ export default async function CaixaPage({ searchParams }: { searchParams: Promis
       />
       <div className="space-y-6">
         <Alert kind="warning">
-          Lance apenas o que aconteceu: recebimento quando o dinheiro entrou; tributos e pró-labore quando pagos. Proposta emitida, venda e faturamento
-          não são caixa. Correções são feitas por estorno (o lançamento original continua registrado).
+          {/* Celular: a regra em uma frase; o texto completo aparece a partir do tablet */}
+          <span className="sm:hidden">Lance só o dinheiro que entrou ou saiu de fato. Correção é por estorno.</span>
+          <span className="hidden sm:inline">
+            Lance apenas o que aconteceu: recebimento quando o dinheiro entrou; tributos e pró-labore quando pagos. Proposta emitida, venda e faturamento
+            não são caixa. Correções são feitas por estorno (o lançamento original continua registrado).
+          </span>
         </Alert>
 
         <nav aria-label="Exercício" className="flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-muted">Exercício:</span>
+          <span className="font-semibold text-muted">Exercício</span>
           {[year - 1, year, year + 1].filter((y) => y <= thisYear).map((y) => (
             <Link
               key={y}
               href={`/caixa?ano=${y}`}
-              className={`rounded-full border px-3 py-1 text-xs font-semibold ${y === year ? "border-navy bg-navy text-white" : "border-line bg-white text-muted hover:border-navy/40"}`}
+              aria-current={y === year ? "page" : undefined}
+              className={tabCls(y === year)}
             >
               {y}
             </Link>
