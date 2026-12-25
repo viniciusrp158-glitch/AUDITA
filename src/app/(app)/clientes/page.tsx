@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Inbox, Link2, Plus, Search } from "lucide-react";
 import { ExportLink } from "@/components/board";
 import { PageHeader } from "@/components/page";
-import { ButtonLink, CodeBadge, StatusBadge, TestBadge } from "@/components/ui";
+import { ButtonLink, CodeBadge, StatusBadge, TestBadge, ACTIONS_ROW, Fab } from "@/components/ui";
 import { requireAppUser } from "@/lib/auth";
 import { OPERATE } from "@/lib/permissions";
 import { formatTaxId } from "@/lib/br";
@@ -35,9 +35,9 @@ export default async function ClientesPage({
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-x-4">
         <PageHeader title="Clientes" description="Cadastro mestre de empresas, unidades e contatos. O código CLI é permanente." />
-        <div className="flex flex-wrap gap-2">
+        <div className={`mb-4 ${ACTIONS_ROW}`}>
           <ExportLink href={`/clientes/exportar?${new URLSearchParams({ ...(q && { q }), situacao })}`} />
           {isAdmin && (
           <>
@@ -50,11 +50,14 @@ export default async function ClientesPage({
           </ButtonLink>
           </>
           )}
-          <ButtonLink href="/clientes/novo">
+          <ButtonLink href="/clientes/novo" desktopOnly>
             <Plus size={16} /> Novo cliente
           </ButtonLink>
         </div>
       </div>
+      <Fab href="/clientes/novo">
+        <Plus size={20} strokeWidth={2.5} /> Novo cliente
+      </Fab>
 
       <form className="mb-4 flex flex-wrap items-end gap-3" role="search">
         <label className="min-w-64 flex-1">
@@ -64,7 +67,7 @@ export default async function ClientesPage({
             <input
               name="q"
               defaultValue={q}
-              placeholder="Pesquisar por nome, código (CLI-0001) ou CNPJ/CPF"
+              placeholder="Nome, código (CLI-0001) ou CNPJ/CPF"
               className="w-full min-h-11 rounded-full border border-line bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-navy focus:ring-2 focus:ring-navy/15"
             />
           </span>
@@ -124,7 +127,7 @@ export default async function ClientesPage({
         </ul>
         <div className="hidden overflow-x-auto rounded-3xl border border-line/70 bg-white shadow-card md:block">
           <table className="w-full text-left text-sm">
-            <thead className="bg-navy text-xs uppercase tracking-wide text-white">
+            <thead className="border-b border-line/70 bg-tint/60 text-xs text-muted">
               <tr>
                 <th className="px-4 py-2.5 font-semibold">Código</th>
                 <th className="px-4 py-2.5 font-semibold">Cliente</th>

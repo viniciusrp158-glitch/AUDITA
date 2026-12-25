@@ -7,6 +7,7 @@ import { formatTaxId } from "@/lib/br";
 import { formatDateTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { REQUEST_STATUS } from "@/lib/clients/labels";
+import { TABS_NAV, tabCls } from "@/components/ui";
 
 export const metadata = { title: "Solicitações de cadastro" };
 
@@ -39,25 +40,25 @@ export default async function SolicitacoesPage({ searchParams }: { searchParams:
 
   return (
     <>
-      <Link href="/clientes" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-navy">
+      <Link href="/clientes" className="mb-4 hidden items-center gap-1 text-sm text-muted hover:text-navy lg:inline-flex">
         <ArrowLeft size={14} /> Clientes
       </Link>
       <PageHeader title="Solicitações de cadastro" description="Dados enviados pelos clientes por link. Nada vira cadastro sem sua aprovação." />
-      <nav className="mb-4 flex gap-1 border-b border-line" aria-label="Filtro de situação">
+      <nav className={TABS_NAV} aria-label="Filtro de situação">
         {FILTERS.map((f) => (
           <Link
             key={f.value}
             href={`?status=${f.value}`}
             aria-current={f.value === status ? "page" : undefined}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm ${f.value === status ? "border-green font-semibold text-navy" : "border-transparent text-muted hover:text-navy"}`}
+            className={tabCls(f.value === status)}
           >
             {f.label}
           </Link>
         ))}
       </nav>
       <div className="overflow-x-auto rounded-3xl border border-line/70 bg-white shadow-card">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-navy text-xs uppercase tracking-wide text-white">
+        <table className="table-cards divide-y divide-line w-full text-left text-sm">
+          <thead className="border-b border-line/70 bg-tint/60 text-xs text-muted">
             <tr>
               <th className="px-4 py-2.5 font-semibold">Empresa informada</th>
               <th className="px-4 py-2.5 font-semibold">CNPJ/CPF</th>
@@ -79,10 +80,10 @@ export default async function SolicitacoesPage({ searchParams }: { searchParams:
                     </span>
                   )}
                 </td>
-                <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-muted">{formatTaxId(r.payload.client?.tax_id) || "—"}</td>
+                <td data-label="CNPJ/CPF" className="whitespace-nowrap px-4 py-2.5 tabular-nums text-muted">{formatTaxId(r.payload.client?.tax_id) || "—"}</td>
                 <td className="hidden px-4 py-2.5 text-muted md:table-cell">{r.client_invites?.recipient ?? "—"}</td>
-                <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-muted">{formatDateTime(r.submitted_at)}</td>
-                <td className="px-4 py-2.5">
+                <td data-label="Recebida em" className="whitespace-nowrap px-4 py-2.5 tabular-nums text-muted">{formatDateTime(r.submitted_at)}</td>
+                <td data-label="Situação" className="px-4 py-2.5">
                   <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${REQUEST_STATUS[r.status]?.cls}`}>{REQUEST_STATUS[r.status]?.label}</span>
                 </td>
               </tr>

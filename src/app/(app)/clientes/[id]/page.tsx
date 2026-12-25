@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, Pencil, Plus } from "lucide-react";
 import { Alert } from "@/components/form";
-import { ButtonLink, Card, CodeBadge, DefinitionList, StatusBadge, TestBadge } from "@/components/ui";
+import { ButtonLink, Card, CodeBadge, DefinitionList, StatusBadge, TestBadge, TABS_NAV, tabCls } from "@/components/ui";
 import { requireAppUser } from "@/lib/auth";
 import { OPERATE } from "@/lib/permissions";
 import { formatCep, formatCnae, formatCnpj, formatPhone, formatTaxId } from "@/lib/br";
@@ -93,13 +93,13 @@ export default async function ClientePage({
       </Link>
 
       <header className="mb-5 flex flex-wrap items-start justify-between gap-4">
-        <div>
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <CodeBadge code={client.client_code} />
             <StatusBadge status={client.status} />
             {client.is_test && <TestBadge />}
           </div>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink">{client.legal_name}</h1>
+          <h1 className="mt-2 text-[22px] font-extrabold leading-tight tracking-tight text-ink sm:text-2xl">{client.legal_name}</h1>
           {client.trade_name && <p className="text-sm text-muted">{client.trade_name}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -124,9 +124,9 @@ export default async function ClientePage({
           ...(user.role === "admin" ? [{ label: "Serviços ativos", value: String(s.activeContracts), href: `${base}?aba=linha&tipo=servico` }] : []),
           { label: "Último contato", value: s.lastContact ? formatDate(s.lastContact) : "—", href: `${base}?aba=linha` },
         ].map((k) => (
-          <Link key={k.label} href={k.href} className="rounded-3xl border border-line/70 bg-white shadow-card px-3 py-2.5 hover:border-navy/40">
-            <dt className="text-xs text-muted">{k.label}</dt>
-            <dd className="mt-0.5 text-lg font-semibold tabular-nums text-ink">{k.value}</dd>
+          <Link key={k.label} href={k.href} className="rounded-3xl border border-line/70 bg-white px-3.5 py-2.5 shadow-card transition hover:border-navy/30 active:scale-[0.98] sm:px-4 sm:py-3">
+            <dt className="text-xs font-semibold text-muted">{k.label}</dt>
+            <dd className="mt-0.5 text-lg font-extrabold tabular-nums text-ink">{k.value}</dd>
           </Link>
         ))}
       </dl>
@@ -162,7 +162,7 @@ export default async function ClientePage({
         </div>
       )}
 
-      <nav className="mb-5 flex gap-1 overflow-x-auto border-b border-line" aria-label="Seções do cliente">
+      <nav className={TABS_NAV} aria-label="Seções do cliente">
         {TABS.map((t) => {
           const active = t.id === tab;
           const count = t.id === "unidades" ? units.length : t.id === "contatos" ? contacts.length : null;
@@ -171,12 +171,10 @@ export default async function ClientePage({
               key={t.id}
               href={`${base}?aba=${t.id}`}
               aria-current={active ? "page" : undefined}
-              className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm transition ${
-                active ? "border-green font-semibold text-navy" : "border-transparent text-muted hover:text-navy"
-              }`}
+              className={tabCls(active)}
             >
               {t.label}
-              {count !== null && <span className="ml-1.5 rounded-full bg-surface px-1.5 text-xs text-muted">{count}</span>}
+              {count !== null && <span className={`rounded-full px-1.5 text-xs font-bold tabular-nums ${active ? "bg-white/20" : "bg-tint"}`}>{count}</span>}
             </Link>
           );
         })}

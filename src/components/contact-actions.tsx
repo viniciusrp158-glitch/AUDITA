@@ -48,7 +48,7 @@ export function ContactActions({
               href={href}
               aria-label={aria}
               {...(external && { target: "_blank", rel: "noopener noreferrer" })}
-              className={`inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold ${key === "wa" ? "bg-ok text-white hover:opacity-90" : "border border-line bg-white text-ink hover:border-navy/40"}`}
+              className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-2 text-sm font-bold ${key === "wa" ? "bg-ok text-white hover:opacity-90" : "border border-line bg-white text-ink hover:border-navy/40"}`}
             >
               <Icon size={15} /> {label}
               {sub ? ` (${sub})` : ""}
