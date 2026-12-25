@@ -81,4 +81,29 @@ describe("Carga no banco", () => {
     expect(r.rows.find((x) => x.code === "whatsapp_diagnostico")?.body).toBe(blocosMd[0]);
     expect(r.rows.find((x) => x.code === "email_d2")?.subject).toBe(assuntosMd[0]);
   });
+
+  it("lembrete de fevereiro (tráfego pago) vai só para o Diretor, uma vez, e entra no resumo de 01/02/2027", async () => {
+    const DIR = "00000000-0000-4000-8000-0000000072ad";
+    const OPE = "00000000-0000-4000-8000-0000000072a0";
+    await db.exec(`
+      insert into auth.users (id, email) values ('${DIR}', 'd72@exemplo.test'), ('${OPE}', 'o72@exemplo.test');
+      insert into audita.app_users (user_id, full_name, role, is_test, is_test_master) values
+        ('${DIR}', '[TESTE] Diretor Teste', 'admin', true, true), ('${OPE}', '[TESTE] Operador Teste', 'operador', true, false);
+    `);
+    const script = readFileSync(join(RAIZ, "scripts", "robos", "lembrete-trafego-pago.sql"), "utf8");
+    await db.exec(script);
+    await db.exec(script);
+    const r = await db.query<{ user_id: string; due_on: string; is_test: boolean; status: string }>(
+      "select user_id, due_on::text, is_test, status from audita.reminders",
+    );
+    expect(r.rows).toEqual([{ user_id: DIR, due_on: "2027-02-01", is_test: true, status: "ativo" }]);
+    await db.exec("set role audita_robo");
+    try {
+      const antes = await db.query<{ n: number }>(`select (audita.robo_resumo_do_dia('${DIR}', '2027-01-29', true) ->> 'lembretes')::int as n`);
+      const no_dia = await db.query<{ n: number }>(`select (audita.robo_resumo_do_dia('${DIR}', '2027-02-01', true) ->> 'lembretes')::int as n`);
+      expect([antes.rows[0].n, no_dia.rows[0].n]).toEqual([0, 1]);
+    } finally {
+      await db.exec("reset role");
+    }
+  });
 });
