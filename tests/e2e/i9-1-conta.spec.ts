@@ -25,19 +25,20 @@ test("mestre: menu com Minha conta e tema; troca para escuro, mantém ao recarre
   await expect(box.getByRole("link", { name: "Minha conta" })).toBeVisible();
   await expect(box.getByText("Alterar senha")).toHaveCount(0);
 
-  const toggle = page.getByTestId("theme-toggle");
-  if ((await theme(page)) === "escuro") {
+  // V2: Automático (segue o aparelho), Claro e Escuro; quem nunca escolheu fica no automático
+  const toggle = page.getByTestId("theme-toggle").first();
+  if ((await theme(page)) !== "claro") {
     const reset = page.waitForResponse((r) => r.request().method() === "POST" && r.status() === 200);
-    await toggle.click();
+    await toggle.getByTestId("theme-claro").click();
     await reset;
   }
   await expect.poll(() => theme(page)).toBe("claro");
   // a escolha é gravada por uma ação do servidor (conta + cookie): espera a resposta antes de recarregar
   const saved = page.waitForResponse((r) => r.request().method() === "POST" && r.status() === 200);
-  await toggle.click();
+  await toggle.getByTestId("theme-escuro").click();
   await saved;
   await expect.poll(() => theme(page)).toBe("escuro");
-  await expect(toggle).toHaveAttribute("aria-checked", "true");
+  await expect(toggle.getByTestId("theme-escuro")).toHaveAttribute("aria-checked", "true");
   // fundo realmente escuro
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   expect(bg).toBe("rgb(8, 23, 42)");
@@ -49,7 +50,7 @@ test("mestre: menu com Minha conta e tema; troca para escuro, mantém ao recarre
   await page.waitForURL(/\/orcamentos\/[0-9a-f-]{36}/);
   await page.screenshot({ path: `${SHOTS}/94-orcamento-escuro.png`, fullPage: true });
   const back = page.waitForResponse((r) => r.request().method() === "POST" && r.status() === 200);
-  await page.getByTestId("theme-toggle").click();
+  await page.getByTestId("theme-toggle").first().getByTestId("theme-claro").click();
   await back;
   await expect.poll(() => theme(page)).toBe("claro");
 });

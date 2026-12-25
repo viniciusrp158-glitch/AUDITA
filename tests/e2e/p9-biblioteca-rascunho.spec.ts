@@ -63,7 +63,8 @@ test("rascunho aparece na Biblioteca e o alerta do painel leva até ele", async 
   await expect(page.getByRole("link", { name: `[TESTE] Rascunho e2e ${code}` }).first()).toBeVisible();
 
   // Painel: o alerta leva ao documento (um rascunho) ou à lista filtrada (vários) — nunca à Biblioteca sem indicação
-  await page.goto("/");
+  // (V2, 25/12/2026: o painel de indicadores saiu do Início para /indicadores)
+  await page.goto("/indicadores");
   const alert = page.getByTestId("alerts").getByRole("link", { name: /revisão\(ões\) de documento da biblioteca em rascunho/ });
   await expect(alert).toBeVisible();
   expect(await alert.getAttribute("href")).toMatch(/\/empresa\/biblioteca(\/[0-9a-f-]{36}|\?rascunho=1)$/);
