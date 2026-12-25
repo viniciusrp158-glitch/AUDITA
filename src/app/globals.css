@@ -172,6 +172,55 @@ body {
   }
 }
 
+/*
+ * Tabela que vira cartões no celular (V2): cada linha é um cartão; a 1ª célula é o título e as demais mostram o
+ * rótulo (data-label) acima do valor, em 2 colunas. No computador continua sendo tabela.
+ */
+@media (max-width: 767.98px) {
+  .table-cards,
+  .table-cards tbody,
+  .table-cards tr,
+  .table-cards td {
+    display: block;
+  }
+  .table-cards thead {
+    display: none;
+  }
+  .table-cards tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 0.75rem;
+    padding: 0.875rem 1rem;
+  }
+  .table-cards td {
+    padding: 0 !important;
+    text-align: left !important;
+    min-width: 0;
+  }
+  .table-cards td:first-child,
+  .table-cards td[colspan] {
+    grid-column: 1 / -1;
+    font-weight: 600;
+  }
+  .table-cards td.cell-full {
+    grid-column: 1 / -1;
+  }
+  .table-cards td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+}
+
+/* Tela com botão flutuante (Fab): espaço extra no fim para ele não cobrir o último item */
+@media (max-width: 1023.98px) {
+  main:has(.fab) {
+    padding-bottom: calc(var(--tabbar-space) + 5.5rem);
+  }
+}
+
 /* Toques rápidos (sem a espera do duplo toque) em botões e links */
 a,
 button,

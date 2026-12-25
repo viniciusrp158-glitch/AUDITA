@@ -65,7 +65,7 @@ export function ExportLink({ href }: { href: string }) {
     <a
       href={withBase(href)}
       download
-      className="inline-flex items-center gap-2 min-h-11 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-ink transition hover:border-navy/40"
+      className="inline-flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-line bg-white px-4 py-2 text-[13px] font-bold text-ink transition hover:border-navy/40 sm:min-h-11 sm:text-sm"
       title="Baixa a lista com os filtros atuais em planilha (CSV, até 1000 linhas)"
     >
       <Download size={16} /> Exportar

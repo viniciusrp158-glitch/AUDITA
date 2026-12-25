@@ -1,15 +1,15 @@
 import { Hammer } from "lucide-react";
 
 /**
- * Cabeçalho das telas (V2): título grande e direto; a descrição fica em até 2 linhas no celular (texto completo no
- * computador). `actions`: botão principal ao lado do título (no celular, abaixo dele, em largura cheia).
+ * Cabeçalho das telas (V2): título grande e direto; a descrição só aparece a partir do tablet. `actions`: botão principal ao lado do título (no celular, abaixo dele, em largura cheia).
  */
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: React.ReactNode }) {
   return (
     <header className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-6">
       <div className="min-w-0 flex-1 basis-64">
         <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink sm:text-3xl">{title}</h1>
-        {description && <p className="mt-1 line-clamp-2 max-w-3xl text-sm text-muted sm:line-clamp-none">{description}</p>}
+        {/* No celular o cabeçalho fica só com o título (direto ao ponto); a explicação aparece no computador */}
+        {description && <p className="mt-1 hidden max-w-3xl text-sm text-muted sm:block">{description}</p>}
       </div>
       {actions && <div className="flex w-full flex-wrap gap-2 sm:w-auto [&>*]:flex-1 sm:[&>*]:flex-none">{actions}</div>}
     </header>
