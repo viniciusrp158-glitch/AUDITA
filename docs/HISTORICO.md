@@ -2324,3 +2324,30 @@ Desempenho: pesquisa "construção até 50 km" com o banco frio levou 47 s; depo
   (computador 1440 e iPhone 13, sem rolagem lateral).
 - **Produção:** imagem `audita-site:20261225-artigo` (só o container `audita-site`), testada na porta privada; `/artigos/` e o sitemap conferidos (200).
 - **Para voltar:** em `~/audita/audita-sistema`: `cp .env.bak-20261225-artigo .env && docker compose up -d site`.
+
+## AUDDOC020 Rev.02 (rascunho) — robôs da prospecção, rotina do Diretor e tráfego pago (25/12/2026)
+
+- **Decisões do Diretor (25/12/2026):** prospecção diária com 20 contatos por dia útil preparados por robô no servidor,
+  só de empresas que publicam o WhatsApp no próprio site (com a evidência guardada), envio assistido pelo app, sem
+  disparo automático de WhatsApp e sem verificadores de número; cadência de 3 e-mails pelo Brevo (2º, 7º e 14º dia),
+  só para domínio próprio, com descadastro, limite diário e pausa por devolução, textos só depois da aprovação no app;
+  oferta de entrada (diagnóstico gratuito de 30 min: NR-1 com riscos psicossociais, PGR e treinamentos obrigatórios;
+  os treinamentos são a primeira venda); 1 h por dia de vendas e notificação às 8h que abre a tela Hoje; guardião dos
+  robôs; tráfego pago com teto de R$ 80/mês a partir de fevereiro de 2027, teste de 3 meses e robô dedicado
+  (detalhamento em fevereiro); parcerias só em estudo; robôs no servidor atual, sem custo adicional.
+- **Por que Rev.02, e não um novo rascunho da Rev.01:** na Biblioteca o arquivo de uma revisão é permanente (trava
+  `library_revisions_before_write`) e o número não se repete (`unique (document_id, revision)`, inclusive para
+  revisão cancelada). Um rascunho pode ser cancelado (`cancel_library_revision`; o registro e o arquivo ficam), mas
+  não substituído. Caminho adotado: Rev.02 gerada a partir da Rev.01, com todo o conteúdo dela; cancelar o rascunho da
+  Rev.01 (com o OK do Diretor) e aprovar só a Rev.02. A publicação não confere a ordem das revisões: aprovar a Rev.01
+  depois da Rev.02 tornaria a Rev.01 vigente.
+- **AUDDOC020 Rev.02** (`scripts/biblioteca/auddoc020-rev02.ts`, mesmo gerador de Word das revisões anteriores; a
+  diferença para o script da Rev.01 se limita às decisões acima): escopo; seção 2 (custo, WhatsApp, e-mail, meta e 7
+  temas novos); fonte "Site da própria empresa"; Brevo com a cadência; RP-24 a RP-27; RNF-P03 e novo RNF-P07; controle
+  de revisões (Rev.01 como rascunho não aprovado, incorporado à Rev.02).
+- **Conferência:** o Word abriu o arquivo sem erro (6 páginas, 6 tabelas); texto extraído sem caracteres quebrados,
+  com as 7 seções, cabeçalho e rodapé na Rev.02; prévia em PDF e as 6 páginas conferidas em imagem. Cosmético: o
+  título "7. Controle de revisões" fica no fim da página 5 e a tabela na 6 (o gerador não prende o título à tabela).
+  SHA-256 do arquivo gerado: `9e90067c…dacbed`.
+- **Registro na Biblioteca:** pendente (sessão principal: backup e `publicar-revisao.sh rascunho`). A Rev.00 continua
+  vigente até a aprovação do Diretor.
