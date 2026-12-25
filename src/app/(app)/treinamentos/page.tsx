@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { FileArchive, GraduationCap, Megaphone, Plus, Search, ShoppingCart } from "lucide-react";
 import { PageHeader } from "@/components/page";
-import { ButtonLink, CodeBadge } from "@/components/ui";
+import { ButtonLink, CodeBadge, ACTIONS_ROW, Fab } from "@/components/ui";
 import { requireAppUser } from "@/lib/auth";
 import { ADMIN_ONLY } from "@/lib/permissions";
 import { formatBRL } from "@/lib/pricing/engine";
@@ -18,12 +18,12 @@ export default async function TreinamentosPage({ searchParams }: { searchParams:
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-x-4">
         <PageHeader
           title="Audita Academy"
           description="Cursos EAD da AUDITA: ficha técnica, módulos (Apostila → Videoaula → Avaliação) e materiais do aluno e da equipe, com versões preservadas."
         />
-        <div className="flex flex-wrap gap-2">
+        <div className={`mb-4 ${ACTIONS_ROW}`}>
           <ButtonLink href="/treinamentos/vendas" variant="secondary">
             <ShoppingCart size={16} /> Vendas
           </ButtonLink>
@@ -33,14 +33,17 @@ export default async function TreinamentosPage({ searchParams }: { searchParams:
           <ButtonLink href="/treinamentos/importar" variant="secondary">
             <FileArchive size={16} /> Importar pacote (.zip)
           </ButtonLink>
-          <ButtonLink href="/treinamentos/novo">
+          <ButtonLink href="/treinamentos/novo" desktopOnly>
             <Plus size={16} /> Novo treinamento
           </ButtonLink>
         </div>
       </div>
+      <Fab href="/treinamentos/novo">
+        <Plus size={20} strokeWidth={2.5} /> Novo treinamento
+      </Fab>
 
       <form className="mb-4 flex flex-wrap items-end gap-3" role="search">
-        <label className="min-w-0 flex-1 basis-64">
+        <label className="min-w-0 flex-1 basis-48">
           <span className="sr-only">Pesquisar</span>
           <span className="relative block">
             <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
@@ -58,7 +61,7 @@ export default async function TreinamentosPage({ searchParams }: { searchParams:
       </form>
 
       {error ? (
-        <p role="alert" className="rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
+        <p role="alert" className="rounded-2xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
           Não foi possível carregar os treinamentos.
         </p>
       ) : rows.length === 0 ? (

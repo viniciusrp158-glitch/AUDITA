@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, CircleDashed, Lock } from "lucide-react";
 import { Alert } from "@/components/form";
-import { CodeBadge } from "@/components/ui";
+import { CodeBadge, TABS_NAV, tabCls } from "@/components/ui";
 import { requireAppUser } from "@/lib/auth";
 import { ADMIN_ONLY } from "@/lib/permissions";
 import { formatDateTime } from "@/lib/format";
@@ -196,7 +196,7 @@ export default async function TreinamentoPage({
             )}
             {course.status === "inativo" && <span className="rounded-full bg-surface px-2.5 py-0.5 text-xs font-semibold text-muted">Inativo</span>}
           </div>
-          <h1 className="mt-2 text-2xl font-semibold leading-tight tracking-tight text-ink">{version?.title ?? course.title}</h1>
+          <h1 className="mt-2 text-xl font-extrabold leading-tight tracking-tight text-ink sm:text-2xl">{version?.title ?? course.title}</h1>
           <p className="mt-1 text-sm text-muted">
             {[
               version?.workload_minutes ? formatMinutes(version.workload_minutes) : null,
@@ -240,14 +240,14 @@ export default async function TreinamentoPage({
         </div>
       )}
 
-      <nav role="tablist" aria-label="Seções do treinamento" className="mb-5 flex gap-1 overflow-x-auto border-b border-line">
+      <nav role="tablist" aria-label="Seções do treinamento" className={TABS_NAV}>
         {TABS.map((t) => (
           <Link
             key={t.key}
             role="tab"
             aria-selected={t.key === tab}
             href={`/treinamentos/${course.id}?aba=${t.key}${vq}`}
-            className={`shrink-0 border-b-[3px] px-3 py-2.5 text-sm transition ${t.key === tab ? "border-green font-semibold text-ink" : "border-transparent text-muted hover:text-ink"}`}
+            className={tabCls(t.key === tab)}
           >
             {t.label}
           </Link>
