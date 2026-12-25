@@ -3,7 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { LEGACY_SESSION_COOKIE, STAFF_COOKIE } from "./cookies";
 
 // manifest.webmanifest: o celular busca antes do login para oferecer "Adicionar à tela inicial" (sem dados)
-const PUBLIC_PATHS = ["/login", "/recuperar-senha", "/auth/confirm", "/sem-acesso", "/cadastro", "/manifest.webmanifest", "/descadastro"];
+// /sw.js (service worker das notificações) e a chave pública VAPID não podem exigir sessão: o navegador os busca sozinho
+const PUBLIC_PATHS = ["/login", "/recuperar-senha", "/auth/confirm", "/sem-acesso", "/cadastro", "/manifest.webmanifest", "/descadastro", "/sw.js", "/api/push/vapid"];
 
 export function isPublicPath(pathname: string) {
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
