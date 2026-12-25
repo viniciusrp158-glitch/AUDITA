@@ -1,11 +1,9 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
-import { Moon, Sun } from "lucide-react";
+import { useActionState, useState } from "react";
 import { Alert, Field, SubmitButton } from "@/components/form";
 import { LEVEL_HINT, LEVEL_LABEL, LEVELS, type AccessLevel } from "@/lib/permissions";
 import type { AccountState } from "./actions";
-import { setThemeAction } from "./actions";
 
 type Act = (s: AccountState, f: FormData) => Promise<AccountState>;
 
@@ -24,39 +22,6 @@ export function ProfileForm({ action, initial }: { action: Act; initial: { full_
         <SubmitButton pendingText="Salvando…">Salvar dados</SubmitButton>
       </div>
     </form>
-  );
-}
-
-export function ThemeChoice({ initial }: { initial: "claro" | "escuro" }) {
-  const [theme, setTheme] = useState(initial);
-  const [, start] = useTransition();
-  function choose(t: "claro" | "escuro") {
-    setTheme(t);
-    document.documentElement.dataset.theme = t;
-    start(() => void setThemeAction(t));
-  }
-  return (
-    <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Tema da interface">
-      {(
-        [
-          ["claro", "Tema claro", Sun],
-          ["escuro", "Tema escuro", Moon],
-        ] as const
-      ).map(([t, label, Icon]) => (
-        <button
-          key={t}
-          type="button"
-          role="radio"
-          aria-checked={theme === t}
-          onClick={() => choose(t)}
-          className={`inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium transition ${
-            theme === t ? "border-navy bg-navy text-white" : "border-line bg-white text-ink hover:border-navy/40"
-          }`}
-        >
-          <Icon size={16} aria-hidden /> {label}
-        </button>
-      ))}
-    </div>
   );
 }
 

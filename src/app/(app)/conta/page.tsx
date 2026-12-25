@@ -8,7 +8,8 @@ import { formatDateTime } from "@/lib/format";
 import { LEVEL_HINT, ROLE_LABEL, type AccessLevel } from "@/lib/permissions";
 import { getThemeCookie } from "@/lib/theme";
 import { createUserAction, listManagedUsers, resetPasswordAction, updateAccessAction, updateProfileAction } from "./actions";
-import { AccessForm, CreateUserForm, ProfileForm, ResetPasswordForm, ThemeChoice } from "./conta-forms";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { AccessForm, CreateUserForm, ProfileForm, ResetPasswordForm } from "./conta-forms";
 
 export const metadata = { title: "Minha conta" };
 
@@ -63,7 +64,8 @@ function MasterBadge() {
 
 export default async function ContaPage() {
   const user = await requireAppUser();
-  const theme = user.theme ?? (await getThemeCookie());
+  // O cookie acompanha a conta (gravado no login e a cada troca) e é o que a tela está mostrando
+  const theme = await getThemeCookie();
   const managed = user.isMaster ? await listManagedUsers() : null;
   const { data: factors } = await (await createClient()).auth.mfa.listFactors();
   const mfaActive = (factors?.totp ?? []).some((f) => f.status === "verified");
@@ -107,8 +109,10 @@ export default async function ContaPage() {
           </div>
         </Section>
 
-        <Section icon={Palette} title="Aparência" description="Tema da interface. Também pode ser trocado no canto inferior do menu.">
-          <ThemeChoice initial={theme} />
+        <Section icon={Palette} title="Aparência" description="Automático segue o modo claro/escuro do aparelho. Também pode ser trocado no Perfil.">
+          <div className="max-w-md">
+            <ThemeToggle initial={theme} />
+          </div>
           <p className="mt-2 text-xs text-muted">Propostas e documentos emitidos (PDF/Word) não mudam com o tema.</p>
         </Section>
 

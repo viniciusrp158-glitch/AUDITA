@@ -86,7 +86,7 @@ export function Sidebar({
   userEmail: string;
   role: Role;
   isMaster: boolean;
-  theme: "claro" | "escuro";
+  theme: "auto" | "claro" | "escuro";
   badges?: Record<string, number>;
   /** Texto de ajuda de cada selo (ao passar o mouse). */
   badgeTitles?: Record<string, string>;

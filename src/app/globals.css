@@ -21,17 +21,85 @@
   --color-alert-bg: #fdeceb;
   --color-alert-ink: #8f2a23;
 
+  /*
+   * Visual V2 (pedido do Diretor em 25/12/2026, celular primeiro). Cores que NÃO trocam com o tema: o azul-marinho
+   * institucional dos cartões de destaque e o texto sobre verde (sempre azul-marinho, AUDDOC003).
+   */
+  --color-marinho: #031b35;
+  --color-marinho-700: #0b2a4d;
+  --color-on-green: #031b35;
+  /* Fundo suave de círculos, chips e miniaturas (azul-marinho bem claro; no escuro, um degrau acima do cartão) */
+  --color-tint: #e9eff6;
+
+  /* Raios maiores (cartões arredondados, botões em pílula) */
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 1.75rem;
+
   --font-sans: "Inter Variable", Inter, Arial, Helvetica, sans-serif;
+}
+
+/* Sombras suaves que acompanham o tema (no escuro, mais densas para separar o cartão do fundo) */
+:root {
+  --app-shadow-card: 0 1px 2px rgb(3 27 53 / 0.05), 0 6px 20px -8px rgb(3 27 53 / 0.12);
+  --app-shadow-float: 0 12px 32px -10px rgb(3 27 53 / 0.35), 0 2px 6px rgb(3 27 53 / 0.08);
+  --app-glass: rgb(255 255 255 / 0.82);
+  /* Espaço ocupado pela barra inferior flutuante do celular (altura + folga + área segura do iPhone) */
+  --tabbar-space: calc(4.75rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 1024px) {
+  :root {
+    --tabbar-space: 0px;
+  }
+}
+
+@utility shadow-card {
+  box-shadow: var(--app-shadow-card);
+}
+@utility shadow-float {
+  box-shadow: var(--app-shadow-float);
+}
+@utility bg-glass {
+  background-color: var(--app-glass);
+  -webkit-backdrop-filter: saturate(1.6) blur(18px);
+  backdrop-filter: saturate(1.6) blur(18px);
+}
+/* Rolagem horizontal sem barra visível (carrosséis e faixas de chips) */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Variante "dark:" para os poucos casos que precisam de ajuste próprio no escuro (escolhido ou automático) */
+@custom-variant dark {
+  html[data-theme="escuro"] & {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    html[data-theme="auto"] & {
+      @slot;
+    }
+  }
 }
 
 html {
   color-scheme: light;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+html[data-theme="auto"] {
+  color-scheme: light dark;
 }
 
 /*
- * Tema escuro (I9.1 — pedido do Diretor). Mesmos tokens, valores para fundo escuro: superfícies em azul-marinho
+ * Tema escuro (I9.1; V2 em 25/12/2026). Mesmos tokens, valores para fundo escuro: superfícies em azul-marinho
  * profundo (cor institucional), texto claro e acentos da paleta clareados para manter contraste (WCAG AA).
  * "white" é a cor dos cartões e "navy" a cor de destaque (títulos, botões, menu ativo) — por isso trocam de papel.
+ * Vale quando a pessoa escolhe "Escuro" ou quando escolhe "Automático" e o aparelho está no modo escuro.
  * Documentos emitidos (PDF/DOCX) não mudam: o tema é só da tela.
  */
 html[data-theme="escuro"] {
@@ -42,7 +110,7 @@ html[data-theme="escuro"] {
   --color-navy: #dbe8f7;
   --color-navy-700: #bcd2ea;
   --color-muted: #9aa9bc;
-  --color-line: #253a52;
+  --color-line: #223851;
   --color-green-dark: #74c447;
   --color-blue: #4cb4fd;
   --color-ok: #5cc584;
@@ -50,6 +118,32 @@ html[data-theme="escuro"] {
   --color-danger: #f2857b;
   --color-alert-bg: #3a1716;
   --color-alert-ink: #ffc9c4;
+  --color-tint: #18314f;
+  --app-shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 24px -10px rgb(0 0 0 / 0.55);
+  --app-shadow-float: 0 14px 36px -10px rgb(0 0 0 / 0.7), 0 2px 8px rgb(0 0 0 / 0.35);
+  --app-glass: rgb(17 37 61 / 0.78);
+}
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"] {
+    --color-white: #0f2238;
+    --color-surface: #08172a;
+    --color-ink: #e6edf5;
+    --color-navy: #dbe8f7;
+    --color-navy-700: #bcd2ea;
+    --color-muted: #9aa9bc;
+    --color-line: #223851;
+    --color-green-dark: #74c447;
+    --color-blue: #4cb4fd;
+    --color-ok: #5cc584;
+    --color-warn: #e3a857;
+    --color-danger: #f2857b;
+    --color-alert-bg: #3a1716;
+    --color-alert-ink: #ffc9c4;
+    --color-tint: #18314f;
+    --app-shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 24px -10px rgb(0 0 0 / 0.55);
+    --app-shadow-float: 0 14px 36px -10px rgb(0 0 0 / 0.7), 0 2px 8px rgb(0 0 0 / 0.35);
+    --app-glass: rgb(17 37 61 / 0.78);
+  }
 }
 
 body {
@@ -64,15 +158,49 @@ body {
   outline-offset: 2px;
 }
 
+/*
+ * iPhone: campos com letra menor que 16 px fazem o Safari aproximar a tela ao tocar. No celular todo campo usa 16 px
+ * (regra fora das camadas do Tailwind, por isso vale sobre as classes de tamanho).
+ */
+@media (max-width: 639.98px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Toques rápidos (sem a espera do duplo toque) em botões e links */
+a,
+button,
+summary,
+[role="button"] {
+  touch-action: manipulation;
+}
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+
 /* Logotipo sobre fundo escuro: marca original sobre área branca de proteção (AUDDOC003 — não é versão negativa) */
 .logo-plate {
   display: inline-block;
   line-height: 0;
 }
-html[data-theme="escuro"] .logo-plate {
+html[data-theme="escuro"] .logo-plate,
+.logo-plate.logo-plate-on {
   background: #ffffff;
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 6px 10px;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"] .logo-plate {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 6px 10px;
+  }
 }
 
 /* Barra de progresso da navegação (components/nav-progress.tsx) */
@@ -86,4 +214,15 @@ html[data-theme="escuro"] .logo-plate {
   0% { transform: scale(0.9); opacity: 0; }
   60% { transform: scale(1.04); opacity: 1; }
   100% { transform: scale(1); }
+}
+
+/* Entrada suave de telas e folhas (respeita quem pediu menos movimento) */
+@keyframes rise {
+  0% { transform: translateY(8px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .anim-rise {
+    animation: rise 0.28s ease-out both;
+  }
 }

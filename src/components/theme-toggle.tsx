@@ -1,47 +1,62 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
+import { Moon, Sun, SunMoon, type LucideIcon } from "lucide-react";
 import { useState, useTransition } from "react";
 import { setThemeAction } from "@/app/(app)/conta/actions";
 
-/** Chave de tema (canto inferior esquerdo). Troca na hora e guarda a escolha na conta do usuário. */
-export function ThemeToggle({ initial }: { initial: "claro" | "escuro" }) {
-  const [theme, setTheme] = useState(initial);
-  const [, start] = useTransition();
-  const dark = theme === "escuro";
+export type ThemeValue = "auto" | "claro" | "escuro";
 
-  function toggle() {
-    const next = dark ? "claro" : "escuro";
-    setTheme(next);
-    document.documentElement.dataset.theme = next;
+const OPTIONS: { value: ThemeValue; label: string; short: string; icon: LucideIcon }[] = [
+  { value: "auto", label: "Automático (segue o aparelho)", short: "Automático", icon: SunMoon },
+  { value: "claro", label: "Tema claro", short: "Claro", icon: Sun },
+  { value: "escuro", label: "Tema escuro", short: "Escuro", icon: Moon },
+];
+
+/**
+ * Escolha do tema (V2): Automático (segue o iPhone), Claro ou Escuro. Troca na hora (o CSS resolve o automático pela
+ * preferência do aparelho) e guarda a escolha na conta e no cookie, para a próxima abertura já vir no tema certo.
+ */
+export function ThemeToggle({ initial, compact = false }: { initial: ThemeValue; compact?: boolean }) {
+  const [theme, setTheme] = useState<ThemeValue>(initial);
+  const [, start] = useTransition();
+
+  function choose(t: ThemeValue) {
+    if (t === theme) return;
+    setTheme(t);
+    document.documentElement.dataset.theme = t;
     start(() => {
-      void setThemeAction(next);
+      void setThemeAction(t);
     });
   }
 
   return (
-    <div className="flex items-center justify-between gap-2 border-t border-line px-5 py-2">
-      <span className={`flex items-center gap-1.5 text-xs ${dark ? "text-muted" : "font-semibold text-ink"}`}>
-        <Sun size={15} aria-hidden /> Tema claro
-      </span>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={dark}
-        aria-label="Tema escuro"
-        data-testid="theme-toggle"
-        onClick={toggle}
-        className={`relative h-6 w-11 shrink-0 rounded-full border border-line transition ${dark ? "bg-navy" : "bg-surface"}`}
-      >
-        <span
-          className={`absolute top-0.5 h-[18px] w-[18px] rounded-full shadow transition-all ${
-            dark ? "left-[22px] bg-white" : "left-0.5 bg-navy"
-          }`}
-        />
-      </button>
-      <span className={`flex items-center gap-1.5 text-xs ${dark ? "font-semibold text-ink" : "text-muted"}`}>
-        Tema escuro <Moon size={15} aria-hidden />
-      </span>
+    <div
+      role="radiogroup"
+      aria-label="Tema da interface"
+      data-testid="theme-toggle"
+      className={`grid grid-cols-3 gap-1 rounded-full bg-tint p-1 ${compact ? "text-xs" : "text-sm"}`}
+    >
+      {OPTIONS.map(({ value, label, short, icon: Icon }) => {
+        const on = theme === value;
+        return (
+          <button
+            key={value}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            aria-label={label}
+            title={label}
+            data-testid={`theme-${value}`}
+            onClick={() => choose(value)}
+            className={`flex items-center justify-center gap-1.5 rounded-full px-2 font-semibold transition ${compact ? "min-h-9" : "min-h-11"} ${
+              on ? "bg-white text-ink shadow-card" : "text-muted hover:text-ink"
+            }`}
+          >
+            <Icon size={compact ? 15 : 17} aria-hidden />
+            <span className="truncate">{short}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

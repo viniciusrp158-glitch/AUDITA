@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { homeFor, type Role } from "@/lib/permissions";
-import { setThemeCookie } from "@/lib/theme";
+import { parseTheme, setThemeCookie } from "@/lib/theme";
 import { BASE_PATH } from "@/lib/base-path";
 
 export type FormState = { error?: string; message?: string };
@@ -47,7 +47,8 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
     .select("theme, must_change_password")
     .eq("user_id", auth.user.id)
     .maybeSingle();
-  if (me?.theme) await setThemeCookie(me.theme);
+  // Sem escolha na conta = automático (segue o aparelho); evita herdar o tema de outra pessoa no mesmo aparelho
+  await setThemeCookie(parseTheme(me?.theme));
   if (me?.must_change_password) redirect("/atualizar-senha?primeiro=1");
   redirect(homeFor(role as Role));
 }
