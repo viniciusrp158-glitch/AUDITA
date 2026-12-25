@@ -5,7 +5,7 @@ import { Plus, Search } from "lucide-react";
 import { DemandStatusPill, isOverdue, OverdueBadge, RecurringBadge, WaitingBadge } from "@/components/demand-status";
 import { BOARD_CARD, Board, ExportLink, ViewToggle } from "@/components/board";
 import { PageHeader } from "@/components/page";
-import { ButtonLink, TestBadge } from "@/components/ui";
+import { ButtonLink, TestBadge, TABS_NAV, tabCls, ACTIONS_ROW, Fab } from "@/components/ui";
 import { requireAppUser } from "@/lib/auth";
 import { OPERATE } from "@/lib/permissions";
 import { CLOSED_STATUSES, DEMAND_STATUS, DEMAND_STATUS_KEYS, OPEN_STATUSES, WAITING_LIMIT_HOURS, waitingHours, type DemandStatus } from "@/lib/demands/labels";
@@ -53,21 +53,24 @@ export default async function DemandasPage({
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-x-4">
         <PageHeader title="Demandas" description="Registro Único de Atendimento (AUDDOC009): solicitações, análise, acompanhamento e encerramento." />
-        <div className="flex flex-wrap gap-2">
+        <div className={`mb-4 ${ACTIONS_ROW}`}>
           <ExportLink href={`/demandas/exportar${listHref}`} />
-          <ButtonLink href="/demandas/nova">
+          <ButtonLink href="/demandas/nova" desktopOnly>
             <Plus size={16} /> Nova demanda
           </ButtonLink>
         </div>
       </div>
+      <Fab href="/demandas/nova">
+        <Plus size={20} strokeWidth={2.5} /> Nova demanda
+      </Fab>
       <DemandTabs active="demandas" showServices={user.role === "admin"} />
 
       {waitingCount > 0 && (
         <div
           role="status"
-          className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-warn/40 bg-warn/10 px-3 py-2 text-sm text-ink"
+          className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-warn/40 bg-warn/10 px-4 py-3 text-sm text-ink"
           data-testid="waiting-alert"
         >
           <span>
@@ -82,13 +85,13 @@ export default async function DemandasPage({
         </div>
       )}
 
-      <nav className="mb-4 flex gap-1 overflow-x-auto border-b border-line" aria-label="Filtro de situação">
+      <nav className={TABS_NAV} aria-label="Filtro de situação">
         {GRUPOS.map((g) => (
           <Link
             key={g.value}
             href={`?${new URLSearchParams({ ...(q && { q }), grupo: g.value, ...(board && { visao: "quadro" }) })}`}
             aria-current={g.value === grupo && !situacao ? "page" : undefined}
-            className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm ${g.value === grupo && !situacao ? "border-green font-semibold text-navy" : "border-transparent text-muted hover:text-navy"}`}
+            className={tabCls(g.value === grupo && !situacao)}
           >
             {g.label}
           </Link>
@@ -172,7 +175,7 @@ export default async function DemandasPage({
         <>
           <div className="hidden overflow-hidden rounded-3xl border border-line/70 bg-white shadow-card md:block">
             <table className="w-full text-left text-sm">
-              <thead className="bg-navy text-xs uppercase tracking-wide text-white">
+              <thead className="border-b border-line/70 bg-tint/60 text-xs text-muted">
                 <tr>
                   <th className="px-4 py-2.5 font-semibold">Código</th>
                   <th className="px-4 py-2.5 font-semibold">Solicitação</th>

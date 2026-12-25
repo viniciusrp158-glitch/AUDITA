@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CHANGE_STATUS, CONTRACT_STATUS, ORDER_STATUS, type ChangeStatus, type ContractStatus, type OrderStatus } from "@/lib/execucao/labels";
+import { SEGMENTED_NAV, segCls } from "@/components/ui";
 
 const pill = "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold";
 export const ContractStatusPill = ({ status }: { status: ContractStatus }) => <span className={`${pill} ${CONTRACT_STATUS[status].cls}`}>{CONTRACT_STATUS[status].label}</span>;
@@ -14,15 +15,11 @@ export function DemandTabs({ active, showServices }: { active: "demandas" | "ser
     { key: "servicos", href: "/demandas/servicos", label: "Serviços contratados" },
   ] as const;
   return (
-    <nav aria-label="Seções de demandas" className="-mx-1 mb-6 overflow-x-auto">
-      <ul className="flex min-w-max gap-1 border-b border-line px-1">
+    <nav aria-label="Seções de demandas">
+      <ul className={SEGMENTED_NAV}>
         {tabs.map((t) => (
-          <li key={t.key}>
-            <Link
-              href={t.href}
-              aria-current={t.key === active ? "page" : undefined}
-              className={`inline-block border-b-2 px-3 py-2 text-sm font-semibold ${t.key === active ? "border-navy text-navy" : "border-transparent text-muted hover:text-navy"}`}
-            >
+          <li key={t.key} className="flex flex-1 sm:flex-none">
+            <Link href={t.href} aria-current={t.key === active ? "page" : undefined} className={segCls(t.key === active)}>
               {t.label}
             </Link>
           </li>

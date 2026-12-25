@@ -59,7 +59,7 @@ export default async function DemandaPage({
             {d.is_recurring && <RecurringBadge />}
             {d.is_test && <TestBadge />}
           </div>
-          <h1 className="mt-2 text-xl font-semibold tracking-tight text-ink sm:text-2xl">{d.summary}</h1>
+          <h1 className="mt-2 text-xl font-extrabold leading-tight tracking-tight text-ink sm:text-2xl">{d.summary}</h1>
           <p className="text-sm text-muted">
             <Link href={`/clientes/${d.clients.id}`} className="text-navy hover:underline">
               {d.clients.client_code} — {d.clients.legal_name}

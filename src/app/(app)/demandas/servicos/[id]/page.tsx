@@ -30,7 +30,7 @@ export default async function ServicoPage({ params, searchParams }: { params: Pr
 
   return (
     <>
-      <Link href="/demandas/servicos" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-navy">
+      <Link href="/demandas/servicos" className="mb-4 hidden items-center gap-1 text-sm text-muted hover:text-navy lg:inline-flex">
         <ArrowLeft size={16} /> Serviços contratados
       </Link>
       <header className="mb-6">
@@ -39,7 +39,7 @@ export default async function ServicoPage({ params, searchParams }: { params: Pr
           <ContractStatusPill status={c.status} />
           {c.is_test && <TestBadge />}
         </div>
-        <h1 className="mt-1 break-words text-2xl font-semibold tracking-tight text-ink">{c.clients?.legal_name}</h1>
+        <h1 className="mt-1 break-words text-xl font-extrabold leading-tight tracking-tight text-ink sm:text-2xl">{c.clients?.legal_name}</h1>
         <p className="mt-1 text-sm text-muted">
           <Link href={`/orcamentos/${c.quote_id}`} className="underline hover:text-navy">
             {c.quotes?.quote_code}

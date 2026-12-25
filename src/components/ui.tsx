@@ -104,7 +104,7 @@ export function Card({ title, actions, children }: { title?: string; actions?: R
 
 export function DefinitionList({ items }: { items: { label: string; value: React.ReactNode }[] }) {
   return (
-    <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+    <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:gap-x-6 lg:grid-cols-3">
       {items.map((i) => (
         <div key={i.label} className="min-w-0">
           <dt className="text-xs font-semibold text-muted">{i.label}</dt>
