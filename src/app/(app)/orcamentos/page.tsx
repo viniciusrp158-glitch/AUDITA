@@ -35,7 +35,7 @@ export default async function OrcamentosPage({ searchParams }: { searchParams: P
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-x-4">
         <PageHeader
           title="Orçamentos"
           description="Cotações calculadas pela metodologia AUDDOC011 (uma por demanda). Para iniciar, abra a demanda e use “Criar cotação”."
@@ -52,7 +52,7 @@ export default async function OrcamentosPage({ searchParams }: { searchParams: P
             <input
               name="q"
               defaultValue={q}
-              placeholder="Código (PROP-…, DEM-…), resumo ou cliente"
+              placeholder="PROP-…, DEM-…, resumo ou cliente"
               className="w-full min-h-11 rounded-full border border-line bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-navy focus:ring-2 focus:ring-navy/15"
             />
           </span>
@@ -117,7 +117,7 @@ export default async function OrcamentosPage({ searchParams }: { searchParams: P
         <>
           <div className="hidden overflow-hidden rounded-3xl border border-line/70 bg-white shadow-card md:block">
             <table className="w-full text-left text-sm">
-              <thead className="bg-navy text-xs uppercase tracking-wide text-white">
+              <thead className="border-b border-line/70 bg-tint/60 text-xs text-muted">
                 <tr>
                   <th className="px-4 py-2.5 font-semibold">Código</th>
                   <th className="px-4 py-2.5 font-semibold">Demanda</th>

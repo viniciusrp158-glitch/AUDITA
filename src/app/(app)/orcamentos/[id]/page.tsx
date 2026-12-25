@@ -135,7 +135,7 @@ export default async function OrcamentoPage({
           {expired && <ExpiredBadge />}
           {quote.is_test && <TestBadge />}
         </div>
-        <h1 className="mt-2 break-words text-2xl font-semibold tracking-tight text-ink">{quote.demands.summary}</h1>
+        <h1 className="mt-2 break-words text-xl font-extrabold leading-tight tracking-tight text-ink sm:text-2xl">{quote.demands.summary}</h1>
         <p className="mt-1 text-sm text-muted">
           <Link href={`/clientes/${quote.clients.id}`} className="hover:text-navy hover:underline">
             {quote.clients.client_code} — {quote.clients.trade_name || quote.clients.legal_name}

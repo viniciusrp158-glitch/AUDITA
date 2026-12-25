@@ -17,7 +17,7 @@ export default async function NovoItemPage({ params }: { params: Promise<{ id: s
   if (quote.status !== "rascunho") redirect(`/orcamentos/${id}`);
   return (
     <>
-      <Link href={`/orcamentos/${id}`} className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-navy">
+      <Link href={`/orcamentos/${id}`} className="mb-4 hidden items-center gap-1 text-sm text-muted hover:text-navy lg:inline-flex">
         <ArrowLeft size={16} /> {quote.quote_code}
       </Link>
       <PageHeader title="Novo item" description="Horas e custos diretos do serviço; o preço é calculado pelo motor AUDDOC011 com os parâmetros da cotação." />
