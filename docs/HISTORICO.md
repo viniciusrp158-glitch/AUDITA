@@ -2349,5 +2349,9 @@ Desempenho: pesquisa "construção até 50 km" com o banco frio levou 47 s; depo
   com as 7 seções, cabeçalho e rodapé na Rev.02; prévia em PDF e as 6 páginas conferidas em imagem. Cosmético: o
   título "7. Controle de revisões" fica no fim da página 5 e a tabela na 6 (o gerador não prende o título à tabela).
   SHA-256 do arquivo gerado: `9e90067c…dacbed`.
-- **Registro na Biblioteca:** pendente (sessão principal: backup e `publicar-revisao.sh rascunho`). A Rev.00 continua
-  vigente até a aprovação do Diretor.
+- **Registro na Biblioteca (25/12/2026, 18h20):** backup completo antes (`audita-sistema-backup`, arquivos de
+  `2026-12-25_1816`, gzip do banco íntegro; a limpeza dos backups antigos avisou falta de permissão na pasta `/root`, sem
+  efeito no backup: na próxima vez, rodar a partir de `/tmp`), depois `publicar-revisao.sh rascunho AUDDOC020 Rev.02`:
+  envio ao Storage 200 e revisão registrada como rascunho, SHA-256 `9e90067c…dacbed` igual ao conferido. Situação no
+  banco: Rev.00 vigente, Rev.01 rascunho, Rev.02 rascunho. Falta o Diretor cancelar o rascunho da Rev.01 e aprovar a
+  Rev.02 na Biblioteca; a Rev.00 continua vigente até lá.
