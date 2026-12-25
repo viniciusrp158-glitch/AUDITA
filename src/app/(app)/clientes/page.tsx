@@ -60,7 +60,7 @@ export default async function ClientesPage({
       </Fab>
 
       <form className="mb-4 flex flex-wrap items-end gap-3" role="search">
-        <label className="min-w-64 flex-1">
+        <label className="min-w-48 flex-1">
           <span className="sr-only">Pesquisar</span>
           <span className="relative block">
             <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
@@ -95,7 +95,7 @@ export default async function ClientesPage({
       </Suspense>
 
       {error ? (
-        <p role="alert" className="rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
+        <p role="alert" className="rounded-2xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
           Não foi possível carregar os clientes.
         </p>
       ) : (

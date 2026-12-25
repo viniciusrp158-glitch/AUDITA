@@ -218,7 +218,7 @@ export default async function IndicadoresPage({
       )}
 
       {!ind ? (
-        <p role="alert" className="mb-6 rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
+        <p role="alert" className="mb-6 rounded-2xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
           Não foi possível calcular os indicadores.
         </p>
       ) : (

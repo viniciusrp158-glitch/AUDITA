@@ -120,10 +120,10 @@ export function FormDraft({ formRef, storageKey, exclude = [] }: { formRef: Reac
 
   if (pending)
     return (
-      <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-warn/40 bg-warn/10 px-3 py-2 text-sm text-ink">
+      <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-warn/40 bg-warn/10 px-4 py-3 text-sm text-ink">
         <span>Há um rascunho não enviado deste formulário, salvo neste aparelho em {time(pending.at)}.</span>
         <span className="flex gap-2">
-          <button type="button" onClick={restore} className="rounded-md bg-navy px-3 py-1.5 text-xs font-semibold text-white">
+          <button type="button" onClick={restore} className="rounded-full bg-navy px-3 py-1.5 text-xs font-semibold text-white">
             Recuperar rascunho
           </button>
           <button type="button" onClick={discard} className="rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink">
