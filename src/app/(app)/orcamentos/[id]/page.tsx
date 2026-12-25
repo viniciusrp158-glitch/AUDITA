@@ -33,6 +33,7 @@ import { getContractByQuote } from "@/lib/execucao/queries";
 import { createContractAction } from "../../demandas/servicos/actions";
 import { QuoteContentForm } from "./quote-forms";
 import { withBase } from "@/lib/base-path";
+import { TrackVisit } from "@/components/recent";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -122,7 +123,8 @@ export default async function OrcamentoPage({
 
   return (
     <>
-      <Link href="/orcamentos" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-navy">
+      <TrackVisit kind="orcamento" title={quote.clients.trade_name || quote.clients.legal_name} detail={quote.quote_code} />
+      <Link href="/orcamentos" className="mb-4 hidden items-center gap-1 text-sm text-muted hover:text-navy lg:inline-flex">
         <ArrowLeft size={16} /> Orçamentos
       </Link>
       <header className="mb-6">

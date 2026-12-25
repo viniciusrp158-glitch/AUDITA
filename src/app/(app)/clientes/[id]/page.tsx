@@ -23,6 +23,7 @@ import {
   setUnitStatusAction,
 } from "../actions";
 import { ClientStatusForm, ContactForm, UnitForm } from "./child-forms";
+import { TrackVisit } from "@/components/recent";
 
 const TABS = [
   { id: "dados", label: "Dados" },
@@ -86,7 +87,8 @@ export default async function ClientePage({
 
   return (
     <>
-      <Link href="/clientes" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-navy">
+      <TrackVisit kind="cliente" title={client.trade_name || client.legal_name} detail={client.client_code} />
+      <Link href="/clientes" className="mb-4 hidden items-center gap-1 text-sm text-muted hover:text-navy lg:inline-flex">
         <ArrowLeft size={14} /> Clientes
       </Link>
 

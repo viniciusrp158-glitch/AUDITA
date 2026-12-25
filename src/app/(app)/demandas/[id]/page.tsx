@@ -16,6 +16,7 @@ import { getDemandEvents, getDemandOr404 } from "@/lib/demands/queries";
 import { formatDateTime, formatDay, todaySaoPaulo } from "@/lib/format";
 import { addEventAction, changeStatusAction } from "../actions";
 import { EventForm, StatusForm } from "./demand-forms";
+import { TrackVisit } from "@/components/recent";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -43,7 +44,8 @@ export default async function DemandaPage({
 
   return (
     <>
-      <Link href="/demandas" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-navy">
+      <TrackVisit kind="demanda" title={d.summary} detail={`${d.demand_code} · ${d.clients.trade_name || d.clients.legal_name}`} />
+      <Link href="/demandas" className="mb-4 hidden items-center gap-1 text-sm text-muted hover:text-navy lg:inline-flex">
         <ArrowLeft size={14} /> Demandas
       </Link>
 

@@ -12,6 +12,7 @@ import { isMobile, KIND_LABEL, OUTCOME_LABEL, STAGE_LABEL, templateForNiche, typ
 import { getLead, getReleasedServices } from "@/lib/prospect/queries";
 import { BAND_LABEL, SIZE_LABEL, type ScoreBand } from "@/lib/prospect/score";
 import { ConfirmedContactForm, ContactPanel, LinkClientForm, StageForm, SuppressForm } from "./lead-forms";
+import { TrackVisit } from "@/components/recent";
 
 export const metadata = { title: "Lead" };
 
@@ -58,7 +59,8 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
 
   return (
     <>
-      <Link href="/prospeccao/funil" className="text-sm font-semibold text-muted hover:text-navy">
+      <TrackVisit kind="lead" title={name} detail={[STAGE_LABEL[lead.stage as Stage], lead.municipality].filter(Boolean).join(" · ")} />
+      <Link href="/prospeccao/funil" className="hidden text-sm font-semibold text-muted hover:text-navy lg:inline">
         ← Funil
       </Link>
       <header className="mb-6 mt-2 flex flex-wrap items-center justify-between gap-4">
