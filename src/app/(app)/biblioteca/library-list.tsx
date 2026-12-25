@@ -75,7 +75,7 @@ export function LibraryList({ rows, expandAll }: { rows: LibRow[]; expandAll: bo
     <>
       <div className="hidden overflow-hidden rounded-3xl border border-line/70 bg-white shadow-card md:block">
         <table className="w-full text-left text-sm">
-          <thead className="bg-navy text-xs uppercase tracking-wide text-white">
+          <thead className="border-b border-line/70 bg-tint/60 text-xs text-muted">
             <tr>
               <th className="px-4 py-2.5 font-semibold">Código</th>
               <th className="px-4 py-2.5 font-semibold">Título</th>

@@ -23,7 +23,7 @@ export default async function ListaMestraPage({ searchParams }: { searchParams: 
 
   return (
     <>
-      <Link href="/biblioteca" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-navy">
+      <Link href="/biblioteca" className="mb-4 hidden items-center gap-1 text-sm text-muted hover:text-navy lg:inline-flex">
         <ArrowLeft size={14} /> Biblioteca
       </Link>
       <PageHeader

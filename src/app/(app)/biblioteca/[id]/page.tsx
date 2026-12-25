@@ -54,7 +54,7 @@ export default async function BibliotecaDocPage({
 
   return (
     <>
-      <Link href="/biblioteca" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-navy">
+      <Link href="/biblioteca" className="mb-4 hidden items-center gap-1 text-sm text-muted hover:text-navy lg:inline-flex">
         <ArrowLeft size={16} /> Biblioteca
       </Link>
       <header className="mb-6">
@@ -63,7 +63,7 @@ export default async function BibliotecaDocPage({
           {vigente ? <LibStatusPill status="vigente" /> : <span className="text-xs font-semibold text-warn">Sem revisão vigente</span>}
           {doc.status === "inativo" && <span className="text-xs text-muted">Documento inativo</span>}
         </div>
-        <h1 className="mt-2 break-words text-2xl font-semibold tracking-tight text-ink">{doc.title}</h1>
+        <h1 className="mt-2 break-words text-xl font-extrabold leading-tight tracking-tight text-ink sm:text-2xl">{doc.title}</h1>
         <p className="mt-1 text-sm text-muted">
           {doc.family} · {PHASES[doc.phase].label}
           {parent && (

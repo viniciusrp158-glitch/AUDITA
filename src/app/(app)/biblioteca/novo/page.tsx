@@ -13,7 +13,7 @@ export default async function NovoDocumentoPage() {
   const [parents, { families }] = await Promise.all([listParentOptions(), listLibrary({})]);
   return (
     <>
-      <Link href="/biblioteca" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-navy">
+      <Link href="/biblioteca" className="mb-4 hidden items-center gap-1 text-sm text-muted hover:text-navy lg:inline-flex">
         <ArrowLeft size={16} /> Biblioteca
       </Link>
       <PageHeader title="Novo documento" description="Cadastre o documento oficial; o arquivo é enviado em seguida, como revisão." />

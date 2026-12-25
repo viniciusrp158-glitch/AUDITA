@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Plus, Search } from "lucide-react";
 import { PageHeader } from "@/components/page";
-import { ButtonLink } from "@/components/ui";
+import { ButtonLink, Fab } from "@/components/ui";
 import { requireAppUser } from "@/lib/auth";
 import { ADMIN_ONLY } from "@/lib/permissions";
 import { PHASES, type Phase } from "@/lib/library/labels";
@@ -29,23 +29,28 @@ export default async function BibliotecaPage({ searchParams }: { searchParams: P
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-x-4">
         <PageHeader
           title="Biblioteca"
           description="Documentos oficiais AUDDOC e anexos aprovados, com revisões preservadas. Arquivos privados, baixados por link temporário."
         />
         {me.role === "admin" && (
-          <ButtonLink href="/biblioteca/novo">
+          <ButtonLink href="/biblioteca/novo" desktopOnly>
             <Plus size={16} /> Novo documento
           </ButtonLink>
         )}
       </div>
+      {me.role === "admin" && (
+        <Fab href="/biblioteca/novo">
+          <Plus size={20} strokeWidth={2.5} /> Novo documento
+        </Fab>
+      )}
 
       {/* Aviso da lista mestra só quando há algo a fazer (a lista continua no AUDDOC019 e em /biblioteca/lista-mestra) */}
       {!master.upToDate && (
         <Link
           href="/biblioteca/lista-mestra"
-          className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-warn/40 bg-warn/10 px-3 py-2 text-sm"
+          className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-warn/40 bg-warn/10 px-4 py-3 text-sm"
           data-testid="master-list-banner"
         >
           <span className="text-ink">
@@ -57,7 +62,7 @@ export default async function BibliotecaPage({ searchParams }: { searchParams: P
       )}
 
       {drafts.length > 0 && (
-        <section aria-label="Aguardando sua aprovação" className="mb-4 rounded-md border border-warn/40 bg-warn/10 px-3 py-2 text-sm">
+        <section aria-label="Aguardando sua aprovação" className="mb-4 rounded-2xl border border-warn/40 bg-warn/10 px-4 py-3 text-sm">
           <p className="font-semibold text-ink">Aguardando sua aprovação</p>
           <ul className="mt-1 space-y-1">
             {drafts.map((d) => (
@@ -80,7 +85,7 @@ export default async function BibliotecaPage({ searchParams }: { searchParams: P
       )}
 
       <form className="mb-4 flex flex-wrap items-end gap-3" role="search">
-        <label className="min-w-0 flex-1 basis-64">
+        <label className="min-w-0 flex-1 basis-48">
           <span className="sr-only">Pesquisar</span>
           <span className="relative block">
             <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
@@ -120,7 +125,7 @@ export default async function BibliotecaPage({ searchParams }: { searchParams: P
       </form>
 
       {error ? (
-        <p role="alert" className="rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
+        <p role="alert" className="rounded-2xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
           Não foi possível carregar a biblioteca.
         </p>
       ) : (
