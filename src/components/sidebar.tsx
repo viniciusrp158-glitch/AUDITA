@@ -40,7 +40,7 @@ export function Sidebar({ userName, userEmail, role, isMaster, theme, badges = {
     <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 p-3 pr-0 lg:block" aria-label="Menu principal">
       <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-line/70 bg-white shadow-card">
         <div className="flex flex-col gap-1 px-5 pb-2 pt-4">
-          <Link href={homeFor(role)} aria-label="Ir para o início" className="self-start">
+          <Link href={homeFor(role)} aria-label="AUDITA, página inicial" className="self-start">
             <Logo width={116} />
           </Link>
           <Signature />
@@ -145,7 +145,7 @@ export function MobileTopBar({ role }: { role: Role }) {
         ) : (
           <span className="w-2" aria-hidden />
         )}
-        <Link href={homeFor(role)} aria-label="Ir para o início" className="flex min-w-0 flex-1 items-center">
+        <Link href={homeFor(role)} aria-label="AUDITA, página inicial" className="flex min-w-0 flex-1 items-center">
           <Logo width={92} />
         </Link>
         <GlobalSearch compact />

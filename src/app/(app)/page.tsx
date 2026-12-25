@@ -85,7 +85,7 @@ export default async function InicioPage() {
       </header>
 
       {/* Botões grandes em círculo: o que mais se usa no dia */}
-      <nav aria-label="Atalhos principais" className="grid grid-cols-4 gap-2 sm:max-w-xl">
+      <nav aria-label="Acesso rápido" className="grid grid-cols-4 gap-2 sm:max-w-xl">
         {CIRCLES.filter((c) => canSee(user.role, c.href)).map(({ href, label, icon: Icon, tone }) => (
           <Link key={href} href={href} className="group flex min-w-0 flex-col items-center gap-2 text-center">
             <span className={`grid size-[68px] place-items-center rounded-full shadow-card transition group-active:scale-95 sm:size-[76px] ${tone}`}>
