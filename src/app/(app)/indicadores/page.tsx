@@ -1,6 +1,6 @@
 import Decimal from "decimal.js";
 import Link from "next/link";
-import { AlertTriangle, BellRing, CheckCircle2, Circle, CircleDot } from "lucide-react";
+import { AlertTriangle, BellRing, CalendarRange, CheckCircle2, ChevronDown, Circle, CircleDot } from "lucide-react";
 import { ChartCard, HBars, MonthlyColumns, SplitBar, type MonthPoint } from "@/components/charts";
 import { PageHeader } from "@/components/page";
 import { requireAppUser } from "@/lib/auth";
@@ -10,14 +10,12 @@ import { todaySaoPaulo } from "@/lib/format";
 import { PRESETS, resolvePeriod, type PresetKey } from "@/lib/indicators/period";
 import { MONTH_PRESETS, TARGETS } from "@/lib/indicators/targets";
 import { getAlerts, getIndicators, getMonthlySeries } from "@/lib/indicators/queries";
-import { getMyDay } from "@/lib/indicators/meu-dia";
-import { MyDayPanel } from "@/components/my-day";
 import { formatBRL, formatPercent } from "@/lib/pricing/engine";
 import { QUOTE_STATUS, type QuoteStatus } from "@/lib/pricing/labels";
 import { monthlyCash } from "@/lib/execucao/cash";
 import { listCashEntries } from "@/lib/execucao/queries";
 
-export const metadata = { title: "Início" };
+export const metadata = { title: "Indicadores" };
 
 type Status = "concluido" | "em_validacao" | "previsto";
 
@@ -62,11 +60,12 @@ function Kpi({
 }) {
   const body = (
     <>
-      <p className="text-[11px] font-medium uppercase tracking-wide text-muted sm:text-xs">{label}</p>
-      <p className="mt-1 break-words text-lg font-semibold tabular-nums text-navy sm:text-2xl" data-testid={testid}>
+      <p className="text-xs font-semibold text-muted">{label}</p>
+      <p className="mt-1 break-words text-xl font-bold tabular-nums tracking-tight text-navy sm:text-2xl" data-testid={testid}>
         {value}
       </p>
-      {sub && <p className="mt-1 text-xs text-muted">{sub}</p>}
+      {/* No celular, só o número e a meta (o detalhe aparece no computador) */}
+      {sub && <p className="mt-1 hidden text-xs text-muted sm:block">{sub}</p>}
       {target && (
         <p className="mt-1 text-xs font-medium text-green-dark" data-testid={`${testid}-target`}>
           {target}
@@ -75,22 +74,22 @@ function Kpi({
     </>
   );
   return href ? (
-    <Link href={href} className="block min-w-0 rounded-xl border border-line bg-white p-3 transition hover:border-navy/40 sm:p-4">
+    <Link href={href} className="block min-w-0 rounded-3xl border border-line/70 bg-white p-4 shadow-card transition hover:border-navy/30 active:scale-[0.99]">
       {body}
     </Link>
   ) : (
-    <div className="min-w-0 rounded-xl border border-line bg-white p-3 sm:p-4">{body}</div>
+    <div className="min-w-0 rounded-3xl border border-line/70 bg-white p-4 shadow-card">{body}</div>
   );
 }
 
-export default async function InicioPage({
+/** Indicadores gerenciais (antigo painel do Início, movido no V2 em 25/12/2026 — AUDDOC017 §14). */
+export default async function IndicadoresPage({
   searchParams,
 }: {
   searchParams: Promise<{ periodo?: string; de?: string; ate?: string; teste?: string }>;
 }) {
-  const user = await requireAppUser(ADMIN_ONLY);
+  await requireAppUser(ADMIN_ONLY);
   const sp = await searchParams;
-  const primeiroNome = user.fullName.split(" ")[0];
   const today = todaySaoPaulo();
   const period = resolvePeriod(sp, today);
   const isMonth = MONTH_PRESETS.includes(period.key);
@@ -105,12 +104,11 @@ export default async function InicioPage({
   // Dados de teste: fora por padrão em produção; no desenvolvimento (só há dados fictícios) entram por padrão, com aviso.
   const includeTest = sp.teste === "1" ? true : sp.teste === "0" ? false : !isProduction;
   const cashYear = Number(today.slice(0, 4));
-  const [ind, alerts, monthly, cashEntries, myDay] = await Promise.all([
+  const [ind, alerts, monthly, cashEntries] = await Promise.all([
     getIndicators(period.from, period.to, includeTest),
     getAlerts(today, includeTest),
     getMonthlySeries(period.to < today ? period.to : today, includeTest),
     listCashEntries(cashYear),
-    getMyDay(today, includeTest),
   ]);
   // RF-30: entradas e saídas efetivas do caixa (mês corrente e acumulado do exercício)
   const cash = monthlyCash(includeTest ? cashEntries : cashEntries.filter((e) => !e.is_test), cashYear);
@@ -140,17 +138,15 @@ export default async function InicioPage({
 
   return (
     <>
-      <PageHeader title={`Olá, ${primeiroNome}`} description="O que pede ação hoje e os indicadores calculados a partir dos registros do sistema (AUDDOC017 §14)." />
+      <PageHeader title="Indicadores" description="Calculados a partir dos registros do sistema (AUDDOC017 §14)." />
 
-      <MyDayPanel day={myDay} />
-
-      <form className="mb-4 flex flex-wrap items-end gap-3" aria-label="Período dos indicadores">
+      <form className="mb-3 flex flex-wrap items-end gap-2" aria-label="Período dos indicadores">
         <label className="min-w-0 flex-1 basis-44 sm:flex-none">
-          <span className="mb-1 block text-xs font-medium text-muted">Período</span>
+          <span className="mb-1 block text-xs font-semibold text-muted">Período</span>
           <select
             name="periodo"
             defaultValue={period.key}
-            className="w-full rounded-md border border-line bg-white px-3 py-2 text-sm outline-none focus:border-navy"
+            className="min-h-11 w-full rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-ink outline-none focus:border-navy"
           >
             {(Object.keys(PRESETS) as PresetKey[]).map((k) => (
               <option key={k} value={k}>
@@ -159,31 +155,42 @@ export default async function InicioPage({
             ))}
           </select>
         </label>
-        <label className="min-w-0 flex-1 basis-36 sm:flex-none">
-          <span className="mb-1 block text-xs font-medium text-muted">De (personalizado)</span>
-          <input type="date" name="de" defaultValue={period.from} className="w-full rounded-md border border-line bg-white px-3 py-2 text-sm" />
-        </label>
-        <label className="min-w-0 flex-1 basis-36 sm:flex-none">
-          <span className="mb-1 block text-xs font-medium text-muted">Até (personalizado)</span>
-          <input type="date" name="ate" defaultValue={period.to} className="w-full rounded-md border border-line bg-white px-3 py-2 text-sm" />
-        </label>
         <input type="hidden" name="teste" value={includeTest ? "1" : "0"} />
-        <button type="submit" className="rounded-md border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:border-navy/40">
+        <button type="submit" className="min-h-11 rounded-full bg-navy px-5 text-sm font-bold text-white transition active:scale-95">
           Aplicar
         </button>
-        <Link href={qs({ teste: includeTest ? "0" : "1" })} className="pb-2 text-xs font-medium text-navy hover:underline" data-testid="toggle-test">
-          {includeTest ? "Excluir dados de teste" : "Incluir dados de teste"}
-        </Link>
+        {/* Datas do período personalizado: recolhidas para não ocupar a tela do celular */}
+        <details className="group w-full sm:w-auto" open={period.key === "personalizado"}>
+          <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-navy hover:bg-tint">
+            <CalendarRange size={16} aria-hidden /> Datas personalizadas
+            <ChevronDown size={15} className="transition group-open:rotate-180" aria-hidden />
+          </summary>
+          <div className="mt-2 grid grid-cols-2 gap-2 sm:flex">
+            <label className="min-w-0">
+              <span className="mb-1 block text-xs font-semibold text-muted">De</span>
+              <input type="date" name="de" defaultValue={period.from} className="min-h-11 w-full rounded-2xl border border-line bg-white px-3 py-2 text-sm" />
+            </label>
+            <label className="min-w-0">
+              <span className="mb-1 block text-xs font-semibold text-muted">Até</span>
+              <input type="date" name="ate" defaultValue={period.to} className="min-h-11 w-full rounded-2xl border border-line bg-white px-3 py-2 text-sm" />
+            </label>
+          </div>
+        </details>
       </form>
 
-      <p className="mb-4 text-sm text-muted" data-testid="period-label">
-        Período: <strong className="text-ink">{period.label}</strong>
-        {includeTest ? (
-          <span className="ml-2 rounded-full bg-warn/10 px-2 py-0.5 text-xs font-semibold text-warn">Inclui dados de TESTE</span>
-        ) : (
-          <span className="ml-2 text-xs">Sem dados de teste</span>
-        )}
-      </p>
+      <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <p className="text-sm text-muted" data-testid="period-label">
+          <strong className="text-ink">{period.label}</strong>
+          {includeTest ? (
+            <span className="ml-2 rounded-full bg-warn/10 px-2 py-0.5 text-xs font-semibold text-warn">Inclui dados de TESTE</span>
+          ) : (
+            <span className="ml-2 text-xs">Sem dados de teste</span>
+          )}
+        </p>
+        <Link href={qs({ teste: includeTest ? "0" : "1" })} className="text-xs font-semibold text-navy hover:underline" data-testid="toggle-test">
+          {includeTest ? "Excluir dados de teste" : "Incluir dados de teste"}
+        </Link>
+      </div>
 
       {alerts.length > 0 && (
         <section className="mb-6 space-y-2" aria-label="Alertas" data-testid="alerts">
@@ -195,7 +202,7 @@ export default async function InicioPage({
               key={a.text}
               href={a.href}
               data-testid="alert"
-              className={`flex items-start gap-2 rounded-md border border-danger/30 bg-alert-bg px-3 py-2.5 text-sm font-medium text-alert-ink hover:underline ${
+              className={`flex items-start gap-2 rounded-2xl border border-danger/30 bg-alert-bg px-3.5 py-3 text-sm font-medium text-alert-ink hover:underline ${
                 a.kind === "warning" ? "border-l-4 border-l-danger" : ""
               }`}
             >
@@ -216,8 +223,8 @@ export default async function InicioPage({
         </p>
       ) : (
         <>
-          <section className="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-label="Indicadores">
-            <Kpi label="Clientes ativos" value={ind.clients_active} sub="Situação atual" href="/clientes" testid="kpi-clients" />
+          <h2 className="mb-2 text-lg font-bold tracking-tight text-ink">Vendas</h2>
+          <section className="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-label="Indicadores de vendas">
             <Kpi
               label="Propostas em aberto"
               value={ind.quotes_open_now}
@@ -262,6 +269,11 @@ export default async function InicioPage({
               testid="kpi-ticket"
               target={`Meta: ${formatBRL(TARGETS.avgTicket)}`}
             />
+          </section>
+
+          <h2 className="mb-2 mt-6 text-lg font-bold tracking-tight text-ink">Clientes e demandas</h2>
+          <section className="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-label="Indicadores de clientes e demandas">
+            <Kpi label="Clientes ativos" value={ind.clients_active} sub="Situação atual" href="/clientes" testid="kpi-clients" />
             <Kpi
               label="Demandas pendentes"
               value={ind.demands.pending}
@@ -281,8 +293,10 @@ export default async function InicioPage({
 
           <section className="mt-6" aria-label="Caixa efetivo" data-testid="cash-kpis">
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-sm font-semibold text-ink">Caixa efetivo — {cashMonthLabel}</h2>
-              <Link href="/caixa" className="text-xs font-semibold text-navy underline">
+              <h2 className="text-lg font-bold tracking-tight text-ink">
+                Caixa <span className="text-sm font-semibold text-muted">· {cashMonthLabel}</span>
+              </h2>
+              <Link href="/caixa" className="text-sm font-semibold text-navy hover:underline">
                 Abrir caixa gerencial
               </Link>
             </div>
@@ -292,12 +306,11 @@ export default async function InicioPage({
               <Kpi label="Resultado de caixa do mês" value={cashNow.balance === null ? "sem lançamentos" : formatBRL(cashNow.balance)} sub="Recebido − pago" href="/caixa" testid="kpi-cash-result" />
               <Kpi label={`Saldo acumulado ${cashYear}`} value={formatBRL(cashTotals.balance)} sub="Soma dos meses do exercício" href="/caixa" testid="kpi-cash-balance" />
             </div>
-            <p className="mt-2 text-xs text-muted">AUDDOC011 §7: o caixa mostra só movimentações efetivas; não demonstra lucro contábil nem DRE.</p>
+            <p className="mt-2 hidden text-xs text-muted sm:block">AUDDOC011 §7: o caixa mostra só movimentações efetivas; não demonstra lucro contábil nem DRE.</p>
           </section>
 
           <p className="mt-3 text-xs text-muted">
-            Valor cotado e valor aceito são valores de propostas, <strong>não dinheiro recebido</strong>. Valores únicos e mensais nunca são somados.
-            O caixa (entradas e saídas efetivas) está previsto para a versão 1.1 (AUDDOC017 RF-18).
+            Cotado e aceito são valores de propostas, <strong>não dinheiro recebido</strong>. Valores únicos e mensais nunca são somados.
           </p>
 
           <div className="mt-6 grid gap-4 lg:grid-cols-2">
@@ -381,8 +394,11 @@ export default async function InicioPage({
         </>
       )}
 
-      <details className="mt-6 rounded-xl border border-line bg-white">
-        <summary className="cursor-pointer px-5 py-3 text-sm font-semibold text-ink">Andamento do desenvolvimento</summary>
+      <details className="group mt-6 rounded-3xl border border-line/70 bg-white shadow-card">
+        <summary className="flex min-h-12 cursor-pointer items-center gap-2 px-5 py-3 text-sm font-semibold text-ink">
+          <span className="flex-1">Andamento do desenvolvimento</span>
+          <ChevronDown size={16} className="text-muted transition group-open:rotate-180" aria-hidden />
+        </summary>
         <ol className="divide-y divide-line border-t border-line">
           {INCREMENTOS.map((inc) => {
             const s = STATUS[inc.status];

@@ -37,8 +37,8 @@ export function ChartCard({
   className?: string;
 }) {
   return (
-    <section className={`rounded-xl border border-line bg-white p-4 sm:p-5 ${className}`} aria-label={title} data-testid={testid}>
-      <h2 className="text-sm font-semibold text-ink">{title}</h2>
+    <section className={`rounded-3xl border border-line/70 bg-white p-4 shadow-card sm:p-5 ${className}`} aria-label={title} data-testid={testid}>
+      <h2 className="text-[15px] font-bold leading-snug text-ink">{title}</h2>
       <div className="mt-4">{children}</div>
       <p className="mt-4 border-t border-line pt-3 text-xs leading-relaxed text-muted">
         <strong className="font-semibold text-ink">Como ler: </strong>
