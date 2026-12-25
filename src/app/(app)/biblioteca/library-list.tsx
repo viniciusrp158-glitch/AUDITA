@@ -73,7 +73,7 @@ export function LibraryList({ rows, expandAll }: { rows: LibRow[]; expandAll: bo
 
   return (
     <>
-      <div className="hidden overflow-hidden rounded-xl border border-line bg-white md:block">
+      <div className="hidden overflow-hidden rounded-3xl border border-line/70 bg-white shadow-card md:block">
         <table className="w-full text-left text-sm">
           <thead className="bg-navy text-xs uppercase tracking-wide text-white">
             <tr>
@@ -135,7 +135,7 @@ export function LibraryList({ rows, expandAll }: { rows: LibRow[]; expandAll: bo
           const ax = annexesOf(d.id);
           return (
             <li key={d.id}>
-              <div className="rounded-xl border border-line bg-white p-3">
+              <div className="rounded-3xl border border-line/70 bg-white shadow-card p-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-xs font-semibold text-navy">{d.doc_code}</span>
                   <Situation r={d} />

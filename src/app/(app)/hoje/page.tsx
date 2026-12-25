@@ -49,15 +49,16 @@ export default async function HojePage() {
           </div>
         )}
 
-        <article className="relative overflow-hidden rounded-3xl bg-marinho p-5 text-white shadow-float dark:ring-1 dark:ring-white/10" data-testid="por-onde-comecar">
+        <article className="relative overflow-hidden rounded-3xl bg-marinho p-5 text-branco shadow-float dark:ring-1 dark:ring-branco/10" data-testid="por-onde-comecar">
           <p className="text-xs font-bold uppercase tracking-wider text-green">Por onde começar</p>
-          <h2 className="mt-2 text-[20px] font-extrabold leading-snug">
-            <span aria-hidden className="mr-1.5">
+          <p className="mt-2 text-sm font-semibold text-branco/80">
+            <span aria-hidden className="mr-1">
               {start.emoji}
             </span>
-            {start.title}
-          </h2>
-          {start.detail && <p className="mt-1 line-clamp-2 text-sm text-white/75">{start.detail}</p>}
+            {start.eyebrow}
+          </p>
+          <h2 className="mt-0.5 line-clamp-2 text-[19px] font-extrabold leading-snug">{start.title}</h2>
+          {start.detail && <p className="mt-1 line-clamp-2 text-sm text-branco/75">{start.detail}</p>}
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <Link
               href={start.href}
@@ -70,13 +71,13 @@ export default async function HojePage() {
                 href={whatsappLink(start.whatsapp, "") ?? undefined}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white/12 px-4 text-sm font-bold text-white"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-branco/12 px-4 text-sm font-bold text-branco"
               >
                 <MessageCircle size={18} aria-hidden /> WhatsApp
               </a>
             )}
             {start.phone && (
-              <a href={`tel:+55${start.phone}`} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white/12 px-4 text-sm font-bold text-white">
+              <a href={`tel:+55${start.phone}`} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-branco/12 px-4 text-sm font-bold text-branco">
                 <Phone size={18} aria-hidden /> Ligar
               </a>
             )}

@@ -12,7 +12,7 @@ const UF_OPTIONS = [{ value: "", label: "Selecione" }, ...UFS.map((u) => ({ valu
 
 function Section({ n, title, hint, children }: { n: number; title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-xl border border-line bg-white p-5 sm:p-6">
+    <section className="rounded-3xl border border-line/70 bg-white shadow-card p-5 sm:p-6">
       <h2 className="text-base font-semibold text-navy">
         {n}. {title}
       </h2>
@@ -188,7 +188,7 @@ export function RegistrationForm({
         <TextAreaField label="Informações adicionais" name="notes" defaultValue={v.notes} error={e.notes} rows={3} maxLength={4000} />
       </Section>
 
-      <section className="rounded-xl border border-line bg-white p-5 sm:p-6">
+      <section className="rounded-3xl border border-line/70 bg-white shadow-card p-5 sm:p-6">
         <h2 className="text-base font-semibold text-navy">7. {termsTitle}</h2>
         <details className="group mt-3 rounded-lg border border-line bg-surface">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-semibold text-navy">

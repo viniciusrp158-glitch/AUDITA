@@ -51,7 +51,7 @@ function DayList({
   dateTime?: boolean;
 }) {
   return (
-    <div className="flex min-w-0 flex-col rounded-xl border border-line bg-white">
+    <div className="flex min-w-0 flex-col rounded-3xl border border-line/70 bg-white shadow-card">
       <h3 className="flex items-center gap-2 border-b border-line px-4 py-2.5 text-sm font-semibold text-ink">
         <Icon size={16} className="text-navy" aria-hidden />
         <span className="flex-1">{title}</span>

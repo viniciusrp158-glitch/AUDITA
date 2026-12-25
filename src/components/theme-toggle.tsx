@@ -53,7 +53,8 @@ export function ThemeToggle({ initial, compact = false }: { initial: ThemeValue;
             }`}
           >
             <Icon size={compact ? 15 : 17} aria-hidden />
-            <span className="truncate">{short}</span>
+            {/* Na barra lateral (compacto), só o ícone; o nome aparece ao passar o mouse e para o leitor de tela */}
+            {!compact && <span className="truncate">{short}</span>}
           </button>
         );
       })}

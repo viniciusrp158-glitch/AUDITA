@@ -17,7 +17,7 @@ export function BatchEmailPanel({ group, groupLabel, left, block }: { group: str
   const [msg, setMsg] = useState<{ kind: "info" | "error"; text: string } | null>(null);
   if (group === "precisa_contato") return null;
   return (
-    <section aria-label="E-mail em lote" className="mb-4 rounded-2xl border border-line bg-white p-3 sm:p-4">
+    <section aria-label="E-mail em lote" className="mb-4 rounded-3xl border border-line/70 bg-white shadow-card p-3 sm:p-4">
       <div className="flex flex-wrap items-center gap-2">
         <Mail size={18} className="text-navy" aria-hidden />
         <p className="min-w-0 flex-1 text-sm text-ink">

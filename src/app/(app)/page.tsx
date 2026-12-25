@@ -51,16 +51,16 @@ export default async function InicioPage() {
   const slides: Slide[] = [
     {
       href: "/hoje",
-      title: pend > 0 ? `${pend} ${pend === 1 ? "coisa pede" : "coisas pedem"} ação hoje` : "Hoje está tudo em dia",
+      title: pend > 0 ? `${pend} ${pend === 1 ? "pendência" : "pendências"} hoje` : "Hoje está tudo em dia",
       sub: goal ? `${goal.today} de ${goal.goal} contatos` : undefined,
       icon: CalendarCheck2,
       card: "bg-green text-on-green",
-      chip: "bg-white/45",
+      chip: "bg-branco/45",
       testid: "slide-hoje",
     },
-    { href: "/treinamentos", title: "Audita Academy", sub: "Cursos e alunos", icon: GraduationCap, card: "bg-marinho text-white dark:ring-1 dark:ring-white/10", chip: "bg-white/15", testid: "slide-academy" },
-    { href: "/biblioteca", title: "Biblioteca de documentos", icon: BookOpen, card: "bg-blue/15 text-ink", chip: "bg-white/70 dark:bg-white/10", testid: "slide-biblioteca" },
-    { href: "/caixa", title: "Caixa do mês", sub: "Entradas e saídas", icon: Wallet, card: "bg-tint text-ink", chip: "bg-white/80 dark:bg-white/10", testid: "slide-caixa" },
+    { href: "/treinamentos", title: "Audita Academy", sub: "Cursos e alunos", icon: GraduationCap, card: "bg-marinho text-branco dark:ring-1 dark:ring-branco/10", chip: "bg-branco/15", testid: "slide-academy" },
+    { href: "/biblioteca", title: "Biblioteca de documentos", icon: BookOpen, card: "bg-blue/15 text-ink", chip: "bg-branco/70 dark:bg-branco/10", testid: "slide-biblioteca" },
+    { href: "/caixa", title: "Caixa do mês", sub: "Entradas e saídas", icon: Wallet, card: "bg-tint text-ink", chip: "bg-branco/80 dark:bg-branco/10", testid: "slide-caixa" },
     { href: "/indicadores", title: "Indicadores e metas", icon: ChartColumn, card: "bg-white text-ink border border-line/70", chip: "bg-tint", testid: "slide-indicadores" },
   ].filter((s) => canSee(user.role, s.href));
 

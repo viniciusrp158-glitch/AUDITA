@@ -21,7 +21,7 @@ export default async function NichosPage() {
         title="Nichos e palavras-chave"
         description="Cada nicho liga códigos de CNAE da Receita aos serviços liberados no catálogo. Serviços que deixarem de estar liberados não são sugeridos."
       />
-      <div className="mb-6 overflow-x-auto rounded-xl border border-line bg-white">
+      <div className="mb-6 overflow-x-auto rounded-3xl border border-line/70 bg-white shadow-card">
         <table className="w-full text-left text-sm">
           <thead className="bg-navy text-xs uppercase tracking-wide text-white">
             <tr>
@@ -64,7 +64,7 @@ export default async function NichosPage() {
       <section aria-label="Editar nichos" className="mb-6 space-y-2">
         <h2 className="text-sm font-semibold text-ink">Editar ou criar nichos</h2>
         {[...niches, null].map((n) => (
-          <details key={n?.id ?? "novo"} className="rounded-xl border border-line bg-white">
+          <details key={n?.id ?? "novo"} className="rounded-3xl border border-line/70 bg-white shadow-card">
             <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-ink">{n ? n.name : "+ Novo nicho"}</summary>
             <div className="border-t border-line p-4">
               <NicheForm

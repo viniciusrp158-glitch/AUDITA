@@ -101,7 +101,7 @@ export default async function OportunidadesPage({ searchParams }: { searchParams
             }}
           />
           {/* Computador: a fila do grupo ao lado, para escolher outra empresa */}
-          <aside aria-label="Próximas empresas" className="hidden rounded-2xl border border-line bg-white lg:block">
+          <aside aria-label="Próximas empresas" className="hidden rounded-3xl border border-line/70 bg-white shadow-card lg:block">
             <h2 className="border-b border-line px-4 py-2.5 text-sm font-semibold text-ink">Próximas do grupo</h2>
             <ol className="max-h-[70vh] divide-y divide-line overflow-y-auto">
               {rows.map((r, k) => {

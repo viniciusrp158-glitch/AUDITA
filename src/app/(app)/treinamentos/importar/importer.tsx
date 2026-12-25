@@ -259,7 +259,7 @@ export function PackageImporter({ existing }: { existing: ExistingCourse[] }) {
           {code.toUpperCase()} v{version}: {a?.modules.length} módulos e {a?.plan.files.length} arquivos. {result.questions}
         </p>
         <p className="text-sm text-muted">A versão está em rascunho. Confira os módulos, cole os links do YouTube, defina as regras das avaliações e publique.</p>
-        <Link href={`/treinamentos/${result.courseId}?v=${result.versionId}`} className="inline-flex self-start rounded-md bg-navy px-4 py-2.5 text-sm font-semibold text-white hover:bg-navy-700">
+        <Link href={`/treinamentos/${result.courseId}?v=${result.versionId}`} className="inline-flex self-start min-h-11 rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white hover:bg-navy-700">
           Abrir o treinamento
         </Link>
       </section>
@@ -269,7 +269,7 @@ export function PackageImporter({ existing }: { existing: ExistingCourse[] }) {
   const busy = phase === "reading" || phase === "importing";
   return (
     <div className="flex flex-col gap-5">
-      <section className="max-w-3xl rounded-xl border border-line bg-white p-5">
+      <section className="max-w-3xl rounded-3xl border border-line/70 bg-white shadow-card p-5">
         <label className={`flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed border-line px-4 py-8 text-center ${busy ? "pointer-events-none opacity-60" : "hover:border-navy/40"}`}>
           <FileArchive size={28} className="text-navy" aria-hidden />
           <span className="text-sm font-semibold text-ink">{fileName || "Escolher o arquivo .zip do treinamento"}</span>
@@ -301,7 +301,7 @@ export function PackageImporter({ existing }: { existing: ExistingCourse[] }) {
 
       {a && (phase === "review" || phase === "importing") && (
         <div className="flex flex-col gap-4" data-testid="package-review">
-          <section className="rounded-xl border border-line bg-white p-5">
+          <section className="rounded-3xl border border-line/70 bg-white shadow-card p-5">
             <h2 className="mb-3 text-sm font-semibold text-ink">Treinamento</h2>
             <div className="grid gap-3 sm:grid-cols-[8rem_7rem_1fr]">
               <label className="flex flex-col gap-1 text-sm">
@@ -331,7 +331,7 @@ export function PackageImporter({ existing }: { existing: ExistingCourse[] }) {
             </p>
           </section>
 
-          <section className="overflow-hidden rounded-xl border border-line bg-white">
+          <section className="overflow-hidden rounded-3xl border border-line/70 bg-white shadow-card">
             <h2 className="border-b border-line px-5 py-3 text-sm font-semibold text-ink" data-testid="package-summary">
               {a.modules.length} módulos · {a.plan.files.length} arquivos ({formatBytes(a.plan.files.reduce((s, f) => s + f.size, 0))}) ·{" "}
               {a.modules.reduce((s, m) => s + m.objectives + m.open, 0)} questões
@@ -394,7 +394,7 @@ export function PackageImporter({ existing }: { existing: ExistingCourse[] }) {
           )}
 
           {phase === "importing" ? (
-            <section className="rounded-xl border border-line bg-white p-5" aria-live="polite" data-testid="import-progress">
+            <section className="rounded-3xl border border-line/70 bg-white shadow-card p-5" aria-live="polite" data-testid="import-progress">
               <p className="text-sm font-semibold text-ink">{status}</p>
               {progress.total > 0 && (
                 <>
@@ -412,7 +412,7 @@ export function PackageImporter({ existing }: { existing: ExistingCourse[] }) {
                     {failed.length} {failed.length === 1 ? "arquivo não foi enviado" : "arquivos não foram enviados"}: {failed.slice(0, 5).join(", ")}
                     {failed.length > 5 ? "…" : ""}
                   </Alert>
-                  <button type="button" onClick={() => void retry()} className="self-start rounded-md bg-navy px-4 py-2 text-sm font-semibold text-white">
+                  <button type="button" onClick={() => void retry()} className="self-start min-h-11 rounded-full bg-navy px-5 py-2 text-sm font-bold text-white">
                     Tentar de novo os que faltaram
                   </button>
                 </div>

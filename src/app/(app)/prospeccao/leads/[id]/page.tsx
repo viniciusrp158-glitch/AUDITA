@@ -76,7 +76,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
             </p>
           </div>
         </div>
-        <a href={`https://www.google.com/maps/search/?api=1&query=${mapsQuery}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-md border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:border-navy/40">
+        <a href={`https://www.google.com/maps/search/?api=1&query=${mapsQuery}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 min-h-11 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:border-navy/40">
           Ver no Google Maps <ExternalLink size={14} />
         </a>
       </header>

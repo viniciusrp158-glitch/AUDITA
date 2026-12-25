@@ -22,7 +22,7 @@ export default async function FunilPage({ searchParams }: { searchParams: Promis
   const weekAgo = Date.now() - 7 * 86_400_000;
   const stale = (l: (typeof rows)[number]) =>
     !["identificada", "importado", "cliente", "perdido"].includes(l.stage) && (!l.last_activity_at || new Date(l.last_activity_at).getTime() < weekAgo);
-  const sel = "rounded-md border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-navy";
+  const sel = "min-h-11 rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-navy";
   const columns = STAGES.map((s) => ({
     ...s,
     cards: rows.filter((r) => r.stage === s.value).sort((a, b) => Number(stale(b)) - Number(stale(a)) || (b.score ?? 0) - (a.score ?? 0)),
@@ -77,7 +77,7 @@ export default async function FunilPage({ searchParams }: { searchParams: Promis
         <label className="flex items-center gap-2 text-sm text-ink">
           <input type="checkbox" name="meus" value="1" defaultChecked={sp.meus === "1"} className="size-5 md:size-4" /> Só os meus
         </label>
-        <button type="submit" className="rounded-md border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:border-navy/40">
+        <button type="submit" className="min-h-11 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:border-navy/40">
           Filtrar
         </button>
       </form>

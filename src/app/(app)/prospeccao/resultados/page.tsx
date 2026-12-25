@@ -67,7 +67,7 @@ export default async function ResultadosPage({ searchParams }: { searchParams: P
 
       <section aria-label="Indicadores" className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {kpis.map((k) => (
-          <div key={k.label} className="rounded-xl border border-line bg-white p-3">
+          <div key={k.label} className="rounded-3xl border border-line/70 bg-white shadow-card p-3">
             <p className="text-xs font-medium text-muted">{k.label}</p>
             <p className="mt-1 text-2xl font-bold tabular-nums text-ink">{num(k.value)}</p>
             <p className="mt-0.5 text-[11px] leading-snug text-muted">{k.hint}</p>

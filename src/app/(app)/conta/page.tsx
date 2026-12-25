@@ -28,7 +28,7 @@ function Section({
   testid?: string;
 }) {
   return (
-    <details className="group rounded-xl border border-line bg-white" data-testid={testid}>
+    <details className="group rounded-3xl border border-line/70 bg-white shadow-card" data-testid={testid}>
       <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl px-4 py-4 hover:bg-surface/60 sm:px-6 [&::-webkit-details-marker]:hidden">
         <Icon size={22} className="shrink-0 text-navy" aria-hidden />
         <span className="flex-1 text-base font-semibold text-ink">{title}</span>
@@ -81,7 +81,7 @@ export default async function ContaPage() {
       </div>
 
       <div className="space-y-3">
-        <section className="mb-3 flex flex-wrap items-center gap-4 rounded-xl border border-line bg-white p-4 sm:p-6" aria-label="Resumo da conta">
+        <section className="mb-3 flex flex-wrap items-center gap-4 rounded-3xl border border-line/70 bg-white shadow-card p-4 sm:p-6" aria-label="Resumo da conta">
           <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-surface text-navy" aria-hidden>
             <UserRound size={30} />
           </span>
@@ -127,7 +127,7 @@ export default async function ContaPage() {
             </div>
             <Link
               href="/atualizar-senha"
-              className="rounded-md border border-line bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-navy/40"
+              className="min-h-11 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-navy/40"
             >
               Alterar
             </Link>

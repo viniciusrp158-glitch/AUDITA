@@ -107,9 +107,9 @@ export function activeTab(pathname: string, tabs: Tab[]): string | null {
   return activeHref(pathname, tabs.map((t) => t.href));
 }
 
-/** Primeiro nome para saudações e a inicial do avatar. */
+/** Primeiro nome para saudações e a inicial do avatar (ignora marcas como "[TESTE]" no começo do nome). */
 export function firstName(fullName: string): string {
-  return fullName.trim().split(/\s+/)[0] ?? "";
+  return fullName.replace(/^(\s*\[[^\]]*\])+/, "").trim().split(/\s+/)[0] ?? "";
 }
 export function initialOf(fullName: string): string {
   return (firstName(fullName)[0] ?? "?").toLocaleUpperCase("pt-BR");

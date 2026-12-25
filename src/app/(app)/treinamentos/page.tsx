@@ -48,11 +48,11 @@ export default async function TreinamentosPage({ searchParams }: { searchParams:
               name="q"
               defaultValue={q}
               placeholder="Código (L01…) ou título"
-              className="w-full rounded-md border border-line bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-navy focus:ring-2 focus:ring-navy/15"
+              className="w-full min-h-11 rounded-full border border-line bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-navy focus:ring-2 focus:ring-navy/15"
             />
           </span>
         </label>
-        <button type="submit" className="rounded-md border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:border-navy/40">
+        <button type="submit" className="min-h-11 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:border-navy/40">
           Pesquisar
         </button>
       </form>
@@ -77,7 +77,7 @@ export default async function TreinamentosPage({ searchParams }: { searchParams:
               <li key={c.id}>
                 <Link
                   href={`/treinamentos/${c.id}`}
-                  className="flex h-full flex-col gap-3 rounded-xl border border-line bg-white p-5 transition hover:border-navy/40"
+                  className="flex h-full flex-col gap-3 rounded-3xl border border-line/70 bg-white shadow-card p-5 transition hover:border-navy/40"
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <CodeBadge code={c.course_code} />

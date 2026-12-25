@@ -196,7 +196,7 @@ export function ModuleControls({
       else router.refresh();
     });
   }
-  const btn = "inline-flex items-center gap-1 rounded-md border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-navy/40 disabled:opacity-50";
+  const btn = "inline-flex items-center gap-1 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-navy/40 disabled:opacity-50";
   return (
     <div className="flex flex-wrap items-center gap-2">
       {!isOrientation && (
@@ -346,7 +346,7 @@ export function FileSlot({
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={pending}
-            className="inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-navy/40 disabled:cursor-wait disabled:opacity-70"
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-navy/40 disabled:cursor-wait disabled:opacity-70"
           >
             <Upload size={14} />
             {pending ? step || "Enviando…" : files.length && !info.multiple ? "Substituir" : info.multiple ? "Enviar imagens" : "Enviar arquivo"}

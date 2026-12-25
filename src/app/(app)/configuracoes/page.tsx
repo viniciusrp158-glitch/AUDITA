@@ -44,12 +44,12 @@ export default async function ConfiguracoesPage() {
               {item.href ? (
                 <Link
                   href={item.href}
-                  className="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 transition hover:border-navy/40"
+                  className="flex items-center gap-3 rounded-3xl border border-line/70 bg-white shadow-card px-4 py-3 transition hover:border-navy/40"
                 >
                   {body}
                 </Link>
               ) : (
-                <div className="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 opacity-80">{body}</div>
+                <div className="flex items-center gap-3 rounded-3xl border border-line/70 bg-white shadow-card px-4 py-3 opacity-80">{body}</div>
               )}
             </li>
           );

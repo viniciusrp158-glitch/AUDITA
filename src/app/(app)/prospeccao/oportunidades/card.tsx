@@ -108,7 +108,7 @@ export function OpportunityCard({
   const btn = "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-sm font-semibold transition active:scale-[0.98]";
 
   return (
-    <article aria-label="Empresa em análise" className="rounded-2xl border border-line bg-white p-4 shadow-sm sm:p-5">
+    <article aria-label="Empresa em análise" className="rounded-3xl border border-line/70 bg-white p-4 shadow-card sm:p-5">
       <header className="flex items-start gap-3">
         <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-navy text-lg font-bold tabular-nums text-white" title="Nota (0 a 100)">
           {item.score}
@@ -194,7 +194,7 @@ export function OpportunityCard({
 
       <details className="mt-3 text-sm">
         <summary className="cursor-pointer text-xs font-semibold text-navy">Ver / ajustar a mensagem do WhatsApp</summary>
-        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={8} maxLength={1500} aria-label="Mensagem do WhatsApp" className="mt-2 w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-navy" />
+        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={8} maxLength={1500} aria-label="Mensagem do WhatsApp" className="mt-2 w-full min-h-11 rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-navy" />
       </details>
 
       {msg &&

@@ -14,10 +14,10 @@ export const metadata = { title: "Perfil" };
 type Big = { href: string; label: string; sub: string; icon: LucideIcon; tone: string };
 
 const BIG: Big[] = [
-  { href: "/conta", label: "Minha conta", sub: "Dados, senha e segurança", icon: UserRound, tone: "bg-green text-on-green" },
-  { href: "/configuracoes", label: "Configurações", sub: "Parâmetros e serviços", icon: Settings, tone: "bg-marinho text-white" },
+  { href: "/conta", label: "Minha conta", sub: "Senha e dados", icon: UserRound, tone: "bg-green text-on-green" },
+  { href: "/configuracoes", label: "Configurações", sub: "Parâmetros", icon: Settings, tone: "bg-marinho text-branco" },
   { href: "/biblioteca", label: "Biblioteca", sub: "Documentos AUDDOC", icon: BookOpen, tone: "bg-blue/15 text-blue" },
-  { href: "/perfil/ajuda", label: "Ajuda", sub: "Como usar no celular", icon: CircleHelp, tone: "bg-warn/15 text-warn" },
+  { href: "/perfil/ajuda", label: "Ajuda", sub: "Dicas rápidas", icon: CircleHelp, tone: "bg-warn/15 text-warn" },
 ];
 
 /**
@@ -54,7 +54,7 @@ export default async function PerfilPage() {
             <Link
               key={href}
               href={href}
-              className="flex aspect-[1/0.92] flex-col justify-between rounded-3xl border border-line/70 bg-white p-4 shadow-card transition active:scale-[0.97] lg:aspect-[4/3]"
+              className="flex min-h-[142px] flex-col justify-between gap-3 rounded-3xl border border-line/70 bg-white p-4 shadow-card transition active:scale-[0.97]"
             >
               <span className={`grid size-14 place-items-center rounded-2xl ${tone}`} aria-hidden>
                 <Icon size={26} strokeWidth={1.9} />

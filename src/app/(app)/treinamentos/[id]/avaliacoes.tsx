@@ -94,7 +94,7 @@ export function GabaritoReader({ courseId, moduleId, versionId, label }: { cours
           type="button"
           onClick={read}
           disabled={pending}
-          className="inline-flex items-center gap-2 rounded-md border border-line bg-white px-3 py-2 text-sm font-semibold text-navy hover:bg-surface disabled:opacity-60"
+          className="inline-flex items-center gap-2 min-h-11 rounded-lg border border-line bg-white px-3 py-2 text-sm font-semibold text-navy hover:bg-surface disabled:opacity-60"
         >
           <FileSearch size={16} aria-hidden /> {pending && !readings ? "Lendo…" : label}
         </button>
@@ -147,7 +147,7 @@ export function GabaritoReader({ courseId, moduleId, versionId, label }: { cours
                 type="button"
                 onClick={save}
                 disabled={pending}
-                className="inline-flex items-center gap-2 rounded-md bg-navy px-4 py-2.5 text-sm font-semibold text-white hover:bg-navy-700 disabled:opacity-60"
+                className="inline-flex items-center gap-2 min-h-11 rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white hover:bg-navy-700 disabled:opacity-60"
               >
                 {pending ? "Gravando…" : `Gravar ${total} ${total === 1 ? "questão" : "questões"}`}
               </button>

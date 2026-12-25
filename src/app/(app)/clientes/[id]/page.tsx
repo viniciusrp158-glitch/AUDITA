@@ -124,7 +124,7 @@ export default async function ClientePage({
           ...(user.role === "admin" ? [{ label: "Serviços ativos", value: String(s.activeContracts), href: `${base}?aba=linha&tipo=servico` }] : []),
           { label: "Último contato", value: s.lastContact ? formatDate(s.lastContact) : "—", href: `${base}?aba=linha` },
         ].map((k) => (
-          <Link key={k.label} href={k.href} className="rounded-xl border border-line bg-white px-3 py-2.5 hover:border-navy/40">
+          <Link key={k.label} href={k.href} className="rounded-3xl border border-line/70 bg-white shadow-card px-3 py-2.5 hover:border-navy/40">
             <dt className="text-xs text-muted">{k.label}</dt>
             <dd className="mt-0.5 text-lg font-semibold tabular-nums text-ink">{k.value}</dd>
           </Link>

@@ -22,7 +22,7 @@ function DownloadLink({ r, label }: { r: LibRevision; label?: string }) {
   return (
     <a
       href={withBase(`/biblioteca/arquivo/${r.id}`)}
-      className="inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-3 py-1.5 text-xs font-semibold text-navy hover:border-navy/40"
+      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-navy hover:border-navy/40"
       title={`SHA-256 ${r.sha256}`}
     >
       <Download size={14} /> {label ?? "Baixar"} <span className="font-normal text-muted">({formatBytes(r.size_bytes)})</span>

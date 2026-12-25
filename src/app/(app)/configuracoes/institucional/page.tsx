@@ -42,7 +42,7 @@ export default async function InstitucionalPage({
           {draft ? (
             <Link
               href={`/configuracoes/institucional/${draft.id}`}
-              className="inline-flex items-center gap-2 rounded-md bg-navy px-4 py-2 text-sm font-semibold text-white hover:bg-navy-700"
+              className="inline-flex items-center gap-2 min-h-11 rounded-full bg-navy px-5 py-2 text-sm font-bold text-white hover:bg-navy-700"
             >
               Continuar rascunho (versão {draft.version})
             </Link>
@@ -94,7 +94,7 @@ export default async function InstitucionalPage({
         <section>
           <h2 className="mb-3 text-sm font-semibold text-ink">Versões</h2>
           {list.length === 0 ? (
-            <p className="rounded-xl border border-line bg-white px-4 py-10 text-center text-sm text-muted">
+            <p className="rounded-3xl border border-line/70 bg-white shadow-card px-4 py-10 text-center text-sm text-muted">
               Nenhuma versão cadastrada.
             </p>
           ) : (
@@ -105,7 +105,7 @@ export default async function InstitucionalPage({
                   <li key={p.id}>
                     <Link
                       href={`/configuracoes/institucional/${p.id}`}
-                      className="block rounded-xl border border-line bg-white p-4 transition hover:border-navy/40"
+                      className="block rounded-3xl border border-line/70 bg-white shadow-card p-4 transition hover:border-navy/40"
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-xs font-semibold text-navy">

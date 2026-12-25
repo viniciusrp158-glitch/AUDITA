@@ -30,7 +30,7 @@ export default async function RegioesPage({ searchParams }: { searchParams: Prom
         title="Regiões e Índice de Oportunidade (IOC)"
         description={`Empresas-alvo da base pública de CNPJ por município${refreshedAt ? ` (resumo de ${formatDateTime(refreshedAt)})` : ""}. Escolha os nichos e o raio; clique no município para pesquisar as empresas.`}
       />
-      <form className="mb-6 flex flex-wrap items-end gap-4 rounded-xl border border-line bg-white p-4">
+      <form className="mb-6 flex flex-wrap items-end gap-4 rounded-3xl border border-line/70 bg-white shadow-card p-4">
         <fieldset className="flex flex-wrap gap-x-4 gap-y-2">
           <legend className="mb-1 w-full text-sm font-medium text-ink">Nichos</legend>
           {niches.map((n) => (
@@ -41,7 +41,7 @@ export default async function RegioesPage({ searchParams }: { searchParams: Prom
         </fieldset>
         <label className="text-sm font-medium text-ink">
           Raio
-          <select name="raio" defaultValue={String(maxKm)} className="mt-1 block rounded-md border border-line bg-white px-3 py-2 text-sm text-ink">
+          <select name="raio" defaultValue={String(maxKm)} className="mt-1 block min-h-11 rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink">
             {ranges.map((r) => (
               <option key={r.value} value={r.value}>
                 {r.label}
@@ -49,7 +49,7 @@ export default async function RegioesPage({ searchParams }: { searchParams: Prom
             ))}
           </select>
         </label>
-        <button type="submit" className="rounded-md bg-navy px-4 py-2 text-sm font-semibold text-white hover:bg-navy-700">
+        <button type="submit" className="min-h-11 rounded-full bg-navy px-5 py-2 text-sm font-bold text-white hover:bg-navy-700">
           Atualizar
         </button>
       </form>
@@ -59,7 +59,7 @@ export default async function RegioesPage({ searchParams }: { searchParams: Prom
       {chosen.length > 0 && refreshedAt && (
         <section aria-label="Empresas-alvo por nicho" className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {chosen.map((n) => (
-            <div key={n.id} className="rounded-xl border border-line bg-white p-4">
+            <div key={n.id} className="rounded-3xl border border-line/70 bg-white shadow-card p-4">
               <p className="text-xs font-medium text-muted">{n.name}</p>
               <p className="mt-1 text-2xl font-bold tabular-nums text-ink">{fmt(sumBy(n.id))}</p>
               <p className="text-xs text-muted">empresas-alvo {maxKm > 0 ? `até ${maxKm} km` : "no Estado"}</p>
@@ -70,7 +70,7 @@ export default async function RegioesPage({ searchParams }: { searchParams: Prom
 
       <div className="grid gap-6 lg:grid-cols-5">
         <section className="min-w-0 lg:col-span-3">
-          <div className="overflow-x-auto rounded-xl border border-line bg-white">
+          <div className="overflow-x-auto rounded-3xl border border-line/70 bg-white shadow-card">
             <table className="w-full text-left text-sm">
               <thead className="bg-navy text-xs uppercase tracking-wide text-white">
                 <tr>

@@ -131,7 +131,7 @@ export function ItemForm({
               name="service_id"
               defaultValue={values.service_id}
               key={`svc-${values.service_id}`}
-              className="w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-navy focus:ring-2 focus:ring-navy/15"
+              className="w-full min-h-11 rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-navy focus:ring-2 focus:ring-navy/15"
             >
               <option value="">— Item sem serviço do catálogo —</option>
               {families.map((fam) => (
@@ -268,7 +268,7 @@ export function ItemForm({
 
       {!canPrice ? (
         <aside className="min-w-0 lg:sticky lg:top-4 lg:self-start" aria-label="Cálculo do preço">
-          <section className="rounded-xl border border-line bg-white p-4 text-sm" data-testid="price-restricted">
+          <section className="rounded-3xl border border-line/70 bg-white shadow-card p-4 text-sm" data-testid="price-restricted">
             <p className="font-semibold text-ink">Preço calculado pelo administrador</p>
             <p className="mt-1 text-xs text-muted">
               Informe o escopo, as horas e os custos diretos. Preço, margem, contingência e desconto ficam com o administrador (AUDDOC017 §10).
@@ -278,7 +278,7 @@ export function ItemForm({
         </aside>
       ) : (
       <aside className="min-w-0 lg:sticky lg:top-4 lg:self-start" aria-label="Prévia do cálculo">
-        <section className="rounded-xl border border-line bg-white">
+        <section className="rounded-3xl border border-line/70 bg-white shadow-card">
           <div className="border-b border-line bg-navy px-4 py-2.5 text-sm font-semibold text-white">Prévia AUDDOC011</div>
           <div className="space-y-3 p-4 text-sm">
             <div data-testid="item-status" className="flex flex-wrap gap-1">

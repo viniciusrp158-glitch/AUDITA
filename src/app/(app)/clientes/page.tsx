@@ -65,7 +65,7 @@ export default async function ClientesPage({
               name="q"
               defaultValue={q}
               placeholder="Pesquisar por nome, código (CLI-0001) ou CNPJ/CPF"
-              className="w-full rounded-md border border-line bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-navy focus:ring-2 focus:ring-navy/15"
+              className="w-full min-h-11 rounded-full border border-line bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-navy focus:ring-2 focus:ring-navy/15"
             />
           </span>
         </label>
@@ -74,7 +74,7 @@ export default async function ClientesPage({
           <select
             name="situacao"
             defaultValue={situacao}
-            className="rounded-md border border-line bg-white px-3 py-2 text-sm outline-none focus:border-navy"
+            className="min-h-11 rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none focus:border-navy"
           >
             {SITUACOES.map((s) => (
               <option key={s.value} value={s.value}>
@@ -83,7 +83,7 @@ export default async function ClientesPage({
             ))}
           </select>
         </label>
-        <button type="submit" className="rounded-md border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:border-navy/40">
+        <button type="submit" className="min-h-11 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:border-navy/40">
           Filtrar
         </button>
       </form>
@@ -100,7 +100,7 @@ export default async function ClientesPage({
         <ul className="space-y-2 md:hidden" aria-label="Clientes">
           {rows.map((c) => (
             <li key={c.id}>
-              <Link href={`/clientes/${c.id}`} className="block rounded-xl border border-line bg-white p-3 active:bg-surface">
+              <Link href={`/clientes/${c.id}`} className="block rounded-3xl border border-line/70 bg-white shadow-card p-3 active:bg-surface">
                 <span className="flex items-center justify-between gap-2">
                   <CodeBadge code={c.client_code} />
                   <span className="flex items-center gap-1.5">
@@ -117,12 +117,12 @@ export default async function ClientesPage({
             </li>
           ))}
           {rows.length === 0 && (
-            <li className="rounded-xl border border-line bg-white px-4 py-10 text-center text-sm text-muted">
+            <li className="rounded-3xl border border-line/70 bg-white shadow-card px-4 py-10 text-center text-sm text-muted">
               {q ? "Nenhum cliente encontrado para esta pesquisa." : "Nenhum cliente cadastrado ainda."}
             </li>
           )}
         </ul>
-        <div className="hidden overflow-x-auto rounded-xl border border-line bg-white md:block">
+        <div className="hidden overflow-x-auto rounded-3xl border border-line/70 bg-white shadow-card md:block">
           <table className="w-full text-left text-sm">
             <thead className="bg-navy text-xs uppercase tracking-wide text-white">
               <tr>

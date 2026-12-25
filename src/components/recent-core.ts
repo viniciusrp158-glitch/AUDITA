@@ -17,7 +17,7 @@ export const RECENT_KIND: Record<RecentKind, { label: string; icon: LucideIcon; 
   lead: { label: "Lead", icon: Target, tile: "bg-green text-on-green" },
   cliente: { label: "Cliente", icon: Building2, tile: "bg-blue/15 text-blue" },
   demanda: { label: "Demanda", icon: ClipboardList, tile: "bg-warn/15 text-warn" },
-  orcamento: { label: "Orçamento", icon: Calculator, tile: "bg-marinho text-white" },
+  orcamento: { label: "Orçamento", icon: Calculator, tile: "bg-marinho text-branco" },
 };
 
 const KINDS = Object.keys(RECENT_KIND) as RecentKind[];

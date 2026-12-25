@@ -28,6 +28,8 @@
   --color-marinho: #031b35;
   --color-marinho-700: #0b2a4d;
   --color-on-green: #031b35;
+  /* Branco de verdade (o token "white" é a cor dos cartões e escurece no tema escuro) */
+  --color-branco: #ffffff;
   /* Fundo suave de círculos, chips e miniaturas (azul-marinho bem claro; no escuro, um degrau acima do cartão) */
   --color-tint: #e9eff6;
 

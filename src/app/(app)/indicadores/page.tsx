@@ -168,11 +168,11 @@ export default async function IndicadoresPage({
           <div className="mt-2 grid grid-cols-2 gap-2 sm:flex">
             <label className="min-w-0">
               <span className="mb-1 block text-xs font-semibold text-muted">De</span>
-              <input type="date" name="de" defaultValue={period.from} className="min-h-11 w-full rounded-2xl border border-line bg-white px-3 py-2 text-sm" />
+              <input type="date" name="de" defaultValue={period.from} className="min-h-11 w-full rounded-3xl border border-line/70 bg-white shadow-card px-3 py-2 text-sm" />
             </label>
             <label className="min-w-0">
               <span className="mb-1 block text-xs font-semibold text-muted">Até</span>
-              <input type="date" name="ate" defaultValue={period.to} className="min-h-11 w-full rounded-2xl border border-line bg-white px-3 py-2 text-sm" />
+              <input type="date" name="ate" defaultValue={period.to} className="min-h-11 w-full rounded-3xl border border-line/70 bg-white shadow-card px-3 py-2 text-sm" />
             </label>
           </div>
         </details>

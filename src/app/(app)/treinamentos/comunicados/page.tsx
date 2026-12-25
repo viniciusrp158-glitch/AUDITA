@@ -36,11 +36,11 @@ export default async function ComunicadosPage() {
         description="Avisos que aparecem em Notificações na Audita Academy (audita.seg.br/treinamentos), para todos os alunos ou para os alunos de um curso. Os avisos automáticos (curso liberado, avaliação, certificado, pagamento) saem sozinhos."
       />
       <div className="flex flex-wrap items-start gap-5">
-        <section className="flex min-w-0 flex-[1_1_420px] flex-col gap-3 rounded-xl border border-line bg-white p-5">
+        <section className="flex min-w-0 flex-[1_1_420px] flex-col gap-3 rounded-3xl border border-line/70 bg-white shadow-card p-5">
           <h2 className="text-base font-semibold text-ink">Novo comunicado</h2>
           <NoticeForm courses={cursos} />
         </section>
-        <section className="flex min-w-0 flex-[1_1_420px] flex-col gap-3 rounded-xl border border-line bg-white p-5" data-testid="notices-sent">
+        <section className="flex min-w-0 flex-[1_1_420px] flex-col gap-3 rounded-3xl border border-line/70 bg-white shadow-card p-5" data-testid="notices-sent">
           <h2 className="text-base font-semibold text-ink">Enviados</h2>
           {rows.length === 0 ? (
             <p className="text-sm text-muted">Nenhum comunicado enviado.</p>

@@ -223,7 +223,7 @@ export default async function TreinamentoPage({
       </header>
 
       {readOnly && version && tab !== "venda" && tab !== "versoes" && tab !== "alunos" && (
-        <div className="mb-4 flex items-start gap-2 rounded-md border border-line bg-white px-3 py-2 text-sm text-muted">
+        <div className="mb-4 flex items-start gap-2 min-h-11 rounded-lg border border-line bg-white px-3 py-2 text-sm text-muted">
           <Lock size={16} className="mt-0.5 shrink-0" aria-hidden />
           <span>
             Versão {version.version_label} {VERSION_STATUS[version.status].label.toLowerCase()}: somente consulta.{" "}
@@ -271,7 +271,7 @@ export default async function TreinamentoPage({
             )}
           </div>
           <aside className="flex flex-[1_1_280px] flex-col gap-3">
-            <section className="rounded-xl border border-line bg-white p-4">
+            <section className="rounded-3xl border border-line/70 bg-white shadow-card p-4">
               <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">Antes de publicar</h2>
               <ul className="flex flex-col gap-2 text-sm">
                 {checks.map((c) => (
@@ -283,19 +283,19 @@ export default async function TreinamentoPage({
               </ul>
             </section>
             {!readOnly && (
-              <section className="rounded-xl border border-line bg-white p-4">
+              <section className="rounded-3xl border border-line/70 bg-white shadow-card p-4">
                 <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Questões das avaliações</h2>
                 <p className="mb-3 text-sm text-muted">Lê o “Gabarito comentado” de cada módulo e mostra a conferência antes de gravar.</p>
                 <GabaritoReader courseId={course.id} versionId={version.id} label="Ler os gabaritos de todos os módulos" />
               </section>
             )}
-            <section className="rounded-xl border border-line bg-white p-4 text-sm text-muted">
+            <section className="rounded-3xl border border-line/70 bg-white shadow-card p-4 text-sm text-muted">
               Cada módulo segue <strong className="text-ink">Apostila → Videoaula → Avaliação</strong>. O aluno avança um módulo por vez; o certificado sai ao concluir todos.
             </section>
           </aside>
         </div>
       ) : tab === "ficha" ? (
-        <section className="max-w-4xl rounded-xl border border-line bg-white p-5">
+        <section className="max-w-4xl rounded-3xl border border-line/70 bg-white shadow-card p-5">
           <FichaForm
             action={updateFichaAction.bind(null, course.id, version.id)}
             readOnly={readOnly}
@@ -319,7 +319,7 @@ export default async function TreinamentoPage({
       ) : tab === "documentos" ? (
         <ul className="grid gap-3 md:grid-cols-2">
           {COURSE_KINDS.map((k) => (
-            <li key={k} className="rounded-xl border border-line bg-white p-4">
+            <li key={k} className="rounded-3xl border border-line/70 bg-white shadow-card p-4">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold text-ink">{FILE_KINDS[k].label}</h2>
                 <Chip ok={FILE_KINDS[k].audience === "aluno"} muted={FILE_KINDS[k].audience === "equipe"}>
@@ -334,7 +334,7 @@ export default async function TreinamentoPage({
       ) : tab === "alunos" ? (
         <StudentsTab courseId={course.id} accessDays={course.access_days} published={Boolean(published)} />
       ) : tab === "venda" ? (
-        <section className="max-w-3xl rounded-xl border border-line bg-white p-5">
+        <section className="max-w-3xl rounded-3xl border border-line/70 bg-white shadow-card p-5">
           <CommercialForm
             action={updateCommercialAction.bind(null, course.id)}
             initial={{
@@ -351,7 +351,7 @@ export default async function TreinamentoPage({
         <div className="flex flex-col gap-4">
           <ul className="flex flex-col gap-2" data-testid="version-list">
             {versions.map((v) => (
-              <li key={v.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 text-sm">
+              <li key={v.id} className="flex flex-wrap items-center gap-3 rounded-3xl border border-line/70 bg-white shadow-card px-4 py-3 text-sm">
                 <span className="font-semibold text-ink">v{v.version_label}</span>
                 <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${VERSION_STATUS[v.status].cls}`}>{VERSION_STATUS[v.status].label}</span>
                 <span className="text-muted">{v.published_at ? `Publicada em ${formatDateTime(v.published_at)}` : `Criada em ${formatDateTime(v.created_at)}`}</span>
@@ -364,7 +364,7 @@ export default async function TreinamentoPage({
           </ul>
           {draft ? (
             <div className="grid gap-4 lg:grid-cols-2">
-              <section className="rounded-xl border border-line bg-white p-5">
+              <section className="rounded-3xl border border-line/70 bg-white shadow-card p-5">
                 <h2 className="mb-1 text-sm font-semibold text-ink">Publicar a versão {draft.version_label}</h2>
                 <p className="mb-3 text-sm text-muted">
                   Exige carga horária, pelo menos um módulo além da Ambientação e a apostila em todos os módulos ativos.
@@ -372,13 +372,13 @@ export default async function TreinamentoPage({
                 </p>
                 <PublishForm action={publishVersionAction.bind(null, course.id, draft.id)} />
               </section>
-              <section className="rounded-xl border border-line bg-white p-5">
+              <section className="rounded-3xl border border-line/70 bg-white shadow-card p-5">
                 <h2 className="mb-3 text-sm font-semibold text-ink">Cancelar o rascunho {draft.version_label}</h2>
                 <CancelVersionForm action={cancelVersionAction.bind(null, course.id, draft.id)} />
               </section>
             </div>
           ) : published ? (
-            <section className="rounded-xl border border-line bg-white p-5">
+            <section className="rounded-3xl border border-line/70 bg-white shadow-card p-5">
               <h2 className="mb-1 text-sm font-semibold text-ink">Atualizar materiais</h2>
               <p className="mb-3 text-sm text-muted">A nova versão copia a ficha técnica, os módulos e os arquivos da versão {published.version_label}; a publicada continua valendo até a nova ser publicada.</p>
               <NewVersionForm action={newVersionAction.bind(null, course.id)} suggestion={bumpVersion(published.version_label)} />

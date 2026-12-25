@@ -126,7 +126,7 @@ export function FormDraft({ formRef, storageKey, exclude = [] }: { formRef: Reac
           <button type="button" onClick={restore} className="rounded-md bg-navy px-3 py-1.5 text-xs font-semibold text-white">
             Recuperar rascunho
           </button>
-          <button type="button" onClick={discard} className="rounded-md border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink">
+          <button type="button" onClick={discard} className="rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink">
             Descartar
           </button>
         </span>

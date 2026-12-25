@@ -7,7 +7,7 @@ import { ClipboardCheck, Mail, MessageCircle, Phone } from "lucide-react";
 import { ACTIVITY_KINDS, OUTCOMES, renderTemplate, STAGES, TEMPLATES, whatsappLink } from "@/lib/prospect/labels";
 import { linkLeadToClientAction, moveStageAction, registerActivityAction, suppressAction, updateContactAction, type ProspectState } from "../../actions";
 
-const input = "w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-navy focus:ring-2 focus:ring-navy/15";
+const input = "w-full min-h-11 rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-navy focus:ring-2 focus:ring-navy/15";
 const label = "block text-sm font-medium text-ink";
 const err = (s: ProspectState, k: string) => (s.fieldErrors?.[k] ? <span className="mt-1 block text-xs text-danger">{s.fieldErrors[k]}</span> : null);
 
@@ -132,14 +132,14 @@ export function ContactPanel({
           <span className="rounded-md border border-dashed border-line px-3 py-2 text-center text-xs text-muted">Sem celular para WhatsApp — confirme o número abaixo</span>
         )}
         {phone ? (
-          <a href={`tel:+55${phone}`} onClick={() => setKind("ligacao")} className="rounded-md border border-line bg-white px-4 py-2.5 text-center text-sm font-semibold text-ink hover:border-navy/40">
+          <a href={`tel:+55${phone}`} onClick={() => setKind("ligacao")} className="min-h-11 rounded-full border border-line bg-white px-4 py-2.5 text-center text-sm font-semibold text-ink hover:border-navy/40">
             Ligar
           </a>
         ) : (
           <span className="rounded-md border border-dashed border-line px-3 py-2 text-center text-xs text-muted">Sem telefone</span>
         )}
         {mail ? (
-          <a href={mail} onClick={() => setKind("email")} className="rounded-md border border-line bg-white px-4 py-2.5 text-center text-sm font-semibold text-ink hover:border-navy/40">
+          <a href={mail} onClick={() => setKind("email")} className="min-h-11 rounded-full border border-line bg-white px-4 py-2.5 text-center text-sm font-semibold text-ink hover:border-navy/40">
             Escrever e-mail
           </a>
         ) : (

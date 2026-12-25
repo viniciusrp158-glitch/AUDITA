@@ -21,7 +21,7 @@ export function AnonymizeForm({ action }: { action: (prev: AnonState, fd: FormDa
         minLength={5}
         maxLength={500}
         defaultValue="Prazo de guarda vencido (caderno J4)"
-        className="w-full rounded-md border border-line bg-white px-3 py-2 text-sm"
+        className="w-full min-h-11 rounded-lg border border-line bg-white px-3 py-2 text-sm"
       />
       <CheckboxField name="confirm" label="Confirmo: a anonimização não pode ser desfeita." />
       <SubmitButton pendingText="Anonimizando…" variant="danger">Anonimizar</SubmitButton>

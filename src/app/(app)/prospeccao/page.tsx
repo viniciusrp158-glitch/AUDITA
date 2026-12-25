@@ -23,7 +23,7 @@ export default async function ProspeccaoPage() {
   const goal = (label: string, value: number, target: number) => {
     const pct = Math.min(100, Math.round((value / target) * 100));
     return (
-      <div key={label} className="rounded-xl border border-line bg-white p-4">
+      <div key={label} className="rounded-3xl border border-line/70 bg-white shadow-card p-4">
         <p className="text-xs font-medium text-muted">{label} (7 dias)</p>
         <p className="mt-1 text-2xl font-bold tabular-nums text-ink">
           {value}

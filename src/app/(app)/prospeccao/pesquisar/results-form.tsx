@@ -37,7 +37,7 @@ export function ResultsForm({ rows }: { rows: ResultRow[] }) {
     <form action={action} className="space-y-3">
       {state.error && <Alert kind="error">{state.error}</Alert>}
       {state.ok && <Alert kind="info">{state.ok}</Alert>}
-      <div className="overflow-x-auto rounded-xl border border-line bg-white">
+      <div className="overflow-x-auto rounded-3xl border border-line/70 bg-white shadow-card">
         <table className="w-full text-left text-sm">
           <thead className="bg-navy text-xs uppercase tracking-wide text-white">
             <tr>
