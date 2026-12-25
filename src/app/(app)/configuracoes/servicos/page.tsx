@@ -42,7 +42,7 @@ export default async function CatalogoPage({
 
   return (
     <>
-      <Link href="/configuracoes" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-navy">
+      <Link href="/configuracoes" className="mb-4 hidden items-center gap-1 text-sm text-muted hover:text-navy lg:inline-flex">
         <ArrowLeft size={14} /> Configurações
       </Link>
       <PageHeader
@@ -65,7 +65,7 @@ export default async function CatalogoPage({
       </div>
 
       <form className="mb-4 flex flex-wrap items-end gap-3" role="search">
-        <label className="min-w-0 flex-1 basis-64">
+        <label className="min-w-0 flex-1 basis-48">
           <span className="sr-only">Pesquisar</span>
           <span className="relative block">
             <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
@@ -105,7 +105,7 @@ export default async function CatalogoPage({
       </form>
 
       {error ? (
-        <p role="alert" className="rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
+        <p role="alert" className="rounded-2xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
           Não foi possível carregar o catálogo.
         </p>
       ) : (
@@ -113,7 +113,7 @@ export default async function CatalogoPage({
           {/* Computador: tabela */}
           <div className="hidden overflow-hidden rounded-3xl border border-line/70 bg-white shadow-card md:block">
             <table className="w-full text-left text-sm">
-              <thead className="bg-navy text-xs uppercase tracking-wide text-white">
+              <thead className="border-b border-line/70 bg-tint/60 text-xs text-muted">
                 <tr>
                   <th className="px-4 py-2.5 font-semibold">Código</th>
                   <th className="px-4 py-2.5 font-semibold">Serviço / oferta</th>

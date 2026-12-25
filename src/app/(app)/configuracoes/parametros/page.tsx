@@ -24,10 +24,10 @@ export default async function ParametrosPage({ searchParams }: { searchParams: P
 
   return (
     <>
-      <Link href="/configuracoes" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-navy">
+      <Link href="/configuracoes" className="mb-4 hidden items-center gap-1 text-sm text-muted hover:text-navy lg:inline-flex">
         <ArrowLeft size={16} /> Configurações
       </Link>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-x-4">
         <PageHeader
           title="Parâmetros financeiros"
           description="Aba “Parâmetros” do AUDDOC011-ANX01, em versões. A versão vigente é usada nos novos orçamentos e não pode ser alterada; mudanças geram nova versão."

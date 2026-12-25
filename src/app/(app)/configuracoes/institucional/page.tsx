@@ -29,11 +29,11 @@ export default async function InstitucionalPage({
     <>
       <Link
         href="/configuracoes"
-        className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-navy"
+        className="mb-4 hidden items-center gap-1 text-sm text-muted hover:text-navy lg:inline-flex"
       >
         <ArrowLeft size={16} /> Configurações
       </Link>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-x-4">
         <PageHeader
           title="Dados institucionais"
           description="Razão social, CNPJ, endereço e contatos da AUDITA usados como “Empresa proponente” nas propostas. Em versões: a vigente vale para as novas revisões; mudanças geram nova versão."

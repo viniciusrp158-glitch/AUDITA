@@ -32,7 +32,7 @@ export default async function AtividadesPage({ searchParams }: { searchParams: P
         description="Registro somente de inclusão: alterações de cadastro e eventos de acesso. Não contém senhas nem tokens."
       />
       {error ? (
-        <p role="alert" className="rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
+        <p role="alert" className="rounded-2xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
           Não foi possível carregar o registro de atividades.
         </p>
       ) : (
@@ -58,7 +58,7 @@ export default async function AtividadesPage({ searchParams }: { searchParams: P
         </ul>
         <div className="hidden overflow-x-auto rounded-3xl border border-line/70 bg-white shadow-card md:block">
           <table className="w-full text-left text-sm">
-            <thead className="bg-navy text-xs uppercase tracking-wide text-white">
+            <thead className="border-b border-line/70 bg-tint/60 text-xs text-muted">
               <tr>
                 <th className="px-4 py-2.5 font-semibold">Data e hora</th>
                 <th className="px-4 py-2.5 font-semibold">Ação</th>
