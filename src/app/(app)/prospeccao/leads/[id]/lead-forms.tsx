@@ -72,7 +72,7 @@ export function ContactPanel({
       <div
         role="group"
         aria-label="Ações rápidas"
-        className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 grid grid-cols-4 gap-1.5 border-t border-line bg-white px-2 py-2 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] lg:hidden"
+        className="fixed inset-x-3 bottom-[calc(var(--tabbar-space)+0.25rem)] z-20 grid grid-cols-4 gap-1.5 rounded-3xl border border-line/70 bg-glass p-1.5 shadow-float lg:hidden"
       >
         {wa || waLandline ? (
           <a
@@ -81,35 +81,35 @@ export function ContactPanel({
             rel="noopener noreferrer"
             onClick={() => setKind("whatsapp")}
             aria-label={wa ? "Abrir no WhatsApp" : "Tentar no WhatsApp pelo fixo do cadastro"}
-            className={`flex min-h-12 flex-col items-center justify-center rounded-md text-xs font-semibold ${wa ? "bg-ok text-white" : "border border-ok text-ok"}`}
+            className={`flex min-h-12 flex-col items-center justify-center rounded-[22px] text-xs font-semibold ${wa ? "bg-ok text-white" : "border border-ok text-ok"}`}
           >
             <MessageCircle size={18} /> WhatsApp
             {!wa && <span className="text-[10px] font-medium leading-none">pelo fixo</span>}
           </a>
         ) : (
-          <span className="flex min-h-12 flex-col items-center justify-center rounded-md border border-dashed border-line text-[11px] text-muted">
+          <span className="flex min-h-12 flex-col items-center justify-center rounded-[22px] border border-dashed border-line text-[11px] text-muted">
             <MessageCircle size={18} /> Sem celular
           </span>
         )}
         {phone ? (
-          <a href={`tel:+55${phone}`} onClick={() => setKind("ligacao")} aria-label="Ligar" className="flex min-h-12 flex-col items-center justify-center rounded-md border border-line text-xs font-semibold text-ink">
+          <a href={`tel:+55${phone}`} onClick={() => setKind("ligacao")} aria-label="Ligar" className="flex min-h-12 flex-col items-center justify-center rounded-[22px] border border-line text-xs font-semibold text-ink">
             <Phone size={18} /> Ligar
           </a>
         ) : (
-          <span className="flex min-h-12 flex-col items-center justify-center rounded-md border border-dashed border-line text-[11px] text-muted">
+          <span className="flex min-h-12 flex-col items-center justify-center rounded-[22px] border border-dashed border-line text-[11px] text-muted">
             <Phone size={18} /> Sem telefone
           </span>
         )}
         {mail ? (
-          <a href={mail} onClick={() => setKind("email")} aria-label="Escrever e-mail" className="flex min-h-12 flex-col items-center justify-center rounded-md border border-line text-xs font-semibold text-ink">
+          <a href={mail} onClick={() => setKind("email")} aria-label="Escrever e-mail" className="flex min-h-12 flex-col items-center justify-center rounded-[22px] border border-line text-xs font-semibold text-ink">
             <Mail size={18} /> E-mail
           </a>
         ) : (
-          <span className="flex min-h-12 flex-col items-center justify-center rounded-md border border-dashed border-line text-[11px] text-muted">
+          <span className="flex min-h-12 flex-col items-center justify-center rounded-[22px] border border-dashed border-line text-[11px] text-muted">
             <Mail size={18} /> Sem e-mail
           </span>
         )}
-        <a href="#registrar" className="flex min-h-12 flex-col items-center justify-center rounded-md bg-navy text-xs font-semibold text-white">
+        <a href="#registrar" className="flex min-h-12 flex-col items-center justify-center rounded-[22px] bg-navy text-xs font-semibold text-white">
           <ClipboardCheck size={18} /> Registrar
         </a>
       </div>

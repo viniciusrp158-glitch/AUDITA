@@ -100,7 +100,7 @@ export function ResultsForm({ rows }: { rows: ResultRow[] }) {
         </table>
       </div>
       {/* No celular fica acima da barra de atalhos (3,5 rem + área segura) */}
-      <div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-navy px-4 py-3 text-white shadow-lg lg:bottom-3">
+      <div className="sticky bottom-[calc(var(--tabbar-space)+0.25rem)] z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-navy px-4 py-3 text-white shadow-lg lg:bottom-3">
         <span className="text-sm">
           <strong>{picked.size}</strong> {picked.size === 1 ? "selecionada" : "selecionadas"} · entram como &quot;Lead importado&quot;, já com a nota
         </span>

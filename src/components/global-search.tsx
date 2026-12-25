@@ -68,28 +68,28 @@ export function GlobalSearch({ compact = false }: { compact?: boolean }) {
   return (
     <>
       {compact ? (
-        <button type="button" onClick={() => setOpen(true)} aria-label="Buscar" className="rounded-md p-2.5 text-navy hover:bg-surface">
-          <Search size={20} />
+        <button type="button" onClick={() => setOpen(true)} aria-label="Buscar" className="grid size-11 shrink-0 place-items-center rounded-full bg-tint text-navy transition active:scale-95">
+          <Search size={20} aria-hidden />
         </button>
       ) : (
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="flex w-full items-center gap-2 rounded-md border border-line bg-surface/40 px-3 py-2 text-left text-sm text-muted hover:border-navy/40"
+          className="flex w-full items-center gap-2 rounded-full bg-tint px-3.5 py-2 text-left text-sm text-muted transition hover:text-ink"
         >
           <Search size={16} />
           <span className="flex-1">Buscar…</span>
-          <kbd className="rounded border border-line bg-white px-1.5 text-[10px] font-semibold">Ctrl K</kbd>
+          <kbd className="rounded-md bg-white px-1.5 text-[10px] font-semibold">Ctrl K</kbd>
         </button>
       )}
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-3 pt-[8vh] sm:p-6 sm:pt-[12vh]" onClick={close}>
+        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/45 p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] backdrop-blur-sm sm:p-6 sm:pt-[12vh]" onClick={close}>
           <div
             role="dialog"
             aria-modal="true"
             aria-label="Busca global"
-            className="w-full max-w-xl overflow-hidden rounded-xl border border-line bg-white shadow-xl"
+            className="anim-rise w-full max-w-xl overflow-hidden rounded-3xl border border-line bg-white shadow-float"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-2 border-b border-line px-3">
@@ -113,7 +113,7 @@ export function GlobalSearch({ compact = false }: { compact?: boolean }) {
                 aria-label="Termo da busca"
                 className="min-w-0 flex-1 bg-transparent py-3.5 text-base text-ink outline-none sm:text-sm"
               />
-              <button type="button" onClick={close} aria-label="Fechar busca" className="rounded-md p-2 text-muted hover:bg-surface">
+              <button type="button" onClick={close} aria-label="Fechar busca" className="grid size-11 place-items-center rounded-full text-muted hover:bg-tint">
                 <X size={18} />
               </button>
             </div>
@@ -134,7 +134,7 @@ export function GlobalSearch({ compact = false }: { compact?: boolean }) {
                         aria-selected={i === sel}
                         onMouseEnter={() => setSel(i)}
                         onClick={() => go(h)}
-                        className={`block w-full rounded-md px-3 py-2.5 text-left ${i === sel ? "bg-navy text-white" : "text-ink hover:bg-surface"}`}
+                        className={`block w-full rounded-2xl px-3 py-2.5 text-left ${i === sel ? "bg-navy text-white" : "text-ink hover:bg-tint"}`}
                       >
                         <span className="block truncate text-sm font-medium">{h.title}</span>
                         {h.detail && <span className={`block truncate text-xs ${i === sel ? "text-white/80" : "text-muted"}`}>{h.detail}</span>}

@@ -45,6 +45,11 @@ export const NAV_ROLES: Record<string, Role[]> = {
   "/biblioteca": ["admin"],
   "/treinamentos": ["admin"],
   "/configuracoes": ["admin"],
+  // Visual V2 (25/12/2026), páginas novas sem dado novo: "Hoje" junta o que já se vê em Prospecção, Demandas e
+  // Orçamentos (quem prospecta); "Indicadores" é o antigo painel do Início (só administrador, como antes).
+  // O Perfil vale para qualquer nível ativo, como "Minha conta".
+  "/hoje": ["admin", "operador"],
+  "/indicadores": ["admin"],
 };
 
 export function homeFor(role: Role): string {

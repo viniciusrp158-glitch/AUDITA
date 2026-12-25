@@ -258,7 +258,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
         </div>
       </div>
       {/* Celular: espaço para a barra de ações rápidas não cobrir o fim da página */}
-      <div aria-hidden className="h-16 lg:hidden" />
+      <div aria-hidden className="h-20 lg:hidden" />
     </>
   );
 }

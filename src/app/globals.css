@@ -47,7 +47,7 @@
   --app-shadow-float: 0 12px 32px -10px rgb(3 27 53 / 0.35), 0 2px 6px rgb(3 27 53 / 0.08);
   --app-glass: rgb(255 255 255 / 0.82);
   /* Espaço ocupado pela barra inferior flutuante do celular (altura + folga + área segura do iPhone) */
-  --tabbar-space: calc(4.75rem + env(safe-area-inset-bottom));
+  --tabbar-space: calc(5.25rem + env(safe-area-inset-bottom));
 }
 @media (min-width: 1024px) {
   :root {

@@ -1,180 +1,78 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import {
-  BookOpen,
-  Building2,
-  Calculator,
-  ClipboardList,
-  Crown,
-  GraduationCap,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  Settings,
-  Target,
-  UserRound,
-  Wallet,
-  Wrench,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { ChevronLeft, Crown, UserRound } from "lucide-react";
 import { Logo, Signature } from "@/components/brand";
 import { GlobalSearch } from "@/components/global-search";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { signOut } from "@/app/login/actions";
-import { NAV_ROLES, ROLE_LABEL, type Role } from "@/lib/permissions";
+import { activeHref, activeTab, navGroupsFor, tabsFor } from "@/components/nav-items";
+import { SignOutButton } from "@/components/sign-out";
+import { ThemeToggle, type ThemeValue } from "@/components/theme-toggle";
+import { Avatar } from "@/components/ui";
+import { ROLE_LABEL, homeFor, type Role } from "@/lib/permissions";
 
-type Item = { href: string; label: string; icon: LucideIcon; short?: string };
+export { NAV, NAV_GROUPS } from "@/components/nav-items";
 
-/** Menu por área (Frente A, A3): Comercial, Operação e Gestão. Serviços em execução e Caixa, antes escondidos dentro
- *  de Demandas e do Início, ganham item próprio. Cada item só aparece para o nível que tem acesso (NAV_ROLES). */
-export const NAV_GROUPS: { title: string | null; items: Item[] }[] = [
-  { title: null, items: [{ href: "/", label: "Início", icon: LayoutDashboard }] },
-  {
-    title: "Comercial",
-    items: [
-      { href: "/prospeccao", label: "Prospecção", icon: Target },
-      { href: "/clientes", label: "Clientes", icon: Building2 },
-      { href: "/demandas", label: "Demandas", icon: ClipboardList },
-      { href: "/orcamentos", label: "Orçamentos", icon: Calculator },
-    ],
-  },
-  {
-    title: "Operação",
-    items: [
-      { href: "/demandas/servicos", label: "Serviços em execução", icon: Wrench, short: "Serviços" },
-      { href: "/treinamentos", label: "Audita Academy", icon: GraduationCap },
-    ],
-  },
-  {
-    title: "Gestão",
-    items: [
-      { href: "/caixa", label: "Caixa", icon: Wallet },
-      { href: "/biblioteca", label: "Biblioteca", icon: BookOpen },
-      { href: "/configuracoes", label: "Configurações", icon: Settings },
-    ],
-  },
-];
-export const NAV: Item[] = NAV_GROUPS.flatMap((g) => g.items);
-
-/** Atalhos da barra inferior no celular (A10), na ordem de preferência; entram os 4 primeiros que o nível acessa. */
-const BOTTOM = ["/", "/prospeccao", "/clientes", "/demandas", "/orcamentos"];
-
-/** O item ativo é o de endereço mais longo que contém a página (Serviços em execução ganha de Demandas). */
-function activeHref(pathname: string, hrefs: string[]): string | null {
-  let best: string | null = null;
-  for (const h of hrefs) {
-    const hit = h === "/" ? pathname === "/" : pathname === h || pathname.startsWith(`${h}/`);
-    if (hit && (!best || h.length > best.length)) best = h;
-  }
-  return best;
-}
-
-export function Sidebar({
-  userName,
-  userEmail,
-  role,
-  isMaster,
-  theme,
-  badges = {},
-  badgeTitles = {},
-}: {
+type ShellProps = {
   userName: string;
   userEmail: string;
   role: Role;
   isMaster: boolean;
-  theme: "auto" | "claro" | "escuro";
+  theme: ThemeValue;
   badges?: Record<string, number>;
   /** Texto de ajuda de cada selo (ao passar o mouse). */
   badgeTitles?: Record<string, string>;
-}) {
+};
+
+/**
+ * Casca do sistema (V2, 25/12/2026). No computador, a barra lateral com o menu completo por área. No celular, uma
+ * barra superior compacta (com Voltar nas telas internas, já que o app instalado não tem o botão do navegador) e a
+ * barra inferior flutuante em pílula (Início · Hoje · Prospectar · Perfil). O menu completo de módulos fica no Início
+ * e no Perfil; nada fica inacessível.
+ */
+export function Sidebar({ userName, userEmail, role, isMaster, theme, badges = {}, badgeTitles = {} }: ShellProps) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  const can = (href: string) => NAV_ROLES[href]?.includes(role);
-  const groups = NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => can(i.href)) })).filter((g) => g.items.length);
+  const groups = navGroupsFor(role);
   const all = groups.flatMap((g) => g.items);
-  const active = activeHref(pathname, all.map((i) => i.href).concat("/conta"));
-  const bottom = BOTTOM.filter(can).slice(0, 4).map((h) => all.find((i) => i.href === h)!);
-
-  // Fecha o menu do celular ao trocar de página (inclusive pelo voltar do navegador)
-  useEffect(() => setOpen(false), [pathname]);
-
-  const badge = (href: string) =>
-    (badges[href] ?? 0) > 0 && (
-      <span className="rounded-full bg-warn px-1.5 text-xs font-bold text-white" title={badgeTitles[href] ?? String(badges[href])}>
-        {badges[href]}
-      </span>
-    );
+  const active = activeHref(pathname, all.map((i) => i.href).concat("/conta", "/perfil"));
 
   return (
-    <>
-      {/* Barra superior no celular */}
-      <div className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-line bg-white px-4 py-2.5 lg:hidden">
-        <Logo width={104} />
-        <div className="flex items-center gap-1">
-          <GlobalSearch compact />
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            aria-label="Abrir menu"
-            aria-expanded={open}
-            className="rounded-md p-2.5 text-navy hover:bg-surface"
-          >
-            <Menu size={22} />
-          </button>
+    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 p-3 pr-0 lg:block" aria-label="Menu principal">
+      <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-line/70 bg-white shadow-card">
+        <div className="flex flex-col gap-1 px-5 pb-2 pt-4">
+          <Link href={homeFor(role)} aria-label="Ir para o início" className="self-start">
+            <Logo width={116} />
+          </Link>
+          <Signature />
         </div>
-      </div>
-
-      {open && <div className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={() => setOpen(false)} />}
-
-      <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] flex-col border-r border-line bg-white transition-transform lg:sticky lg:top-0 lg:bottom-auto lg:h-screen lg:w-64 lg:translate-x-0 ${
-          open ? "translate-x-0" : "-translate-x-full"
-        }`}
-        aria-label="Menu principal"
-      >
-        <div className="flex items-start justify-between px-5 pb-3 pt-5">
-          <div className="flex flex-col gap-1">
-            <Logo width={128} />
-            <Signature />
-          </div>
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            aria-label="Fechar menu"
-            className="rounded-md p-2 text-muted hover:bg-surface lg:hidden"
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        <div className="hidden px-3 pb-2 lg:block">
+        <div className="px-3 pb-1">
           <GlobalSearch />
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 pb-3">
+        <nav className="flex-1 overflow-y-auto px-3 pb-2">
           {groups.map((g) => (
-            <div key={g.title ?? "inicio"} className={g.title ? "mt-3" : ""}>
-              {g.title && <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted">{g.title}</p>}
-              <div className="space-y-0.5">
+            <div key={g.title ?? "inicio"} className={g.title ? "mt-2.5" : "mt-1"}>
+              {g.title && <p className="px-3 pb-0.5 text-[11px] font-semibold uppercase tracking-wider text-muted">{g.title}</p>}
+              <div className="space-y-px">
                 {g.items.map(({ href, label, icon: Icon }) => {
                   const on = active === href;
+                  const n = badges[href] ?? 0;
                   return (
                     <Link
                       key={href}
                       href={href}
-                      onClick={() => setOpen(false)}
                       aria-current={on ? "page" : undefined}
-                      className={`group flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition lg:py-1.5 ${
-                        on ? "bg-navy font-semibold text-white" : "text-ink hover:bg-surface"
+                      className={`group flex items-center gap-3 rounded-full px-3 py-[7px] text-sm transition ${
+                        on ? "bg-navy font-semibold text-white" : "text-ink hover:bg-tint"
                       }`}
                     >
-                      <Icon size={18} className={on ? "text-green" : "text-muted group-hover:text-navy"} />
+                      <Icon size={18} className={on ? "text-green" : "text-muted group-hover:text-navy"} aria-hidden />
                       <span className="flex-1">{label}</span>
-                      {badge(href)}
+                      {n > 0 && (
+                        <span className="rounded-full bg-danger px-1.5 text-xs font-bold text-white dark:text-marinho" title={badgeTitles[href] ?? String(n)}>
+                          {n}
+                        </span>
+                      )}
                     </Link>
                   );
                 })}
@@ -183,65 +81,127 @@ export function Sidebar({
           ))}
         </nav>
 
-        <div className="border-t border-line px-5 py-3" data-testid="user-box">
-          <p className="truncate text-sm font-semibold text-ink" title={userName}>
-            {userName}
-          </p>
-          <p className="truncate text-xs text-muted" title={userEmail}>
-            {userEmail}
-          </p>
-          <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-muted">
-            {isMaster && <Crown size={12} className="text-green-dark" aria-hidden />}
-            {isMaster ? "Usuário mestre" : ROLE_LABEL[role]}
-          </p>
-          <div className="mt-2 flex items-center gap-1">
+        <div className="space-y-2 border-t border-line px-3 pb-3 pt-2.5" data-testid="user-box">
+          <Link
+            href="/perfil"
+            aria-current={active === "/perfil" ? "page" : undefined}
+            className="flex items-center gap-2.5 rounded-2xl px-2 py-1 hover:bg-tint"
+            title={userEmail}
+          >
+            <Avatar name={userName} size={34} />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold text-ink">{userName}</span>
+              <span className="flex items-center gap-1 truncate text-[11px] font-medium text-muted">
+                {isMaster && <Crown size={12} className="text-green-dark" aria-hidden />}
+                {isMaster ? "Usuário mestre" : ROLE_LABEL[role]}
+              </span>
+            </span>
+          </Link>
+          <div className="flex items-center gap-1">
             <Link
               href="/conta"
-              onClick={() => setOpen(false)}
               aria-current={active === "/conta" ? "page" : undefined}
-              className="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted hover:bg-surface hover:text-navy"
+              className="flex flex-1 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-semibold text-muted hover:bg-tint hover:text-navy"
             >
-              <UserRound size={16} /> Minha conta
+              <UserRound size={15} aria-hidden /> Minha conta
             </Link>
-            <form action={signOut}>
-              <button
-                type="submit"
-                className="flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted hover:bg-surface hover:text-navy"
-              >
-                <LogOut size={16} /> Sair
-              </button>
-            </form>
+            <SignOutButton
+              iconSize={15}
+              className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-semibold text-muted hover:bg-tint hover:text-navy"
+            />
           </div>
+          <ThemeToggle initial={theme} compact />
         </div>
-        <ThemeToggle initial={theme} />
-      </aside>
+      </div>
+    </aside>
+  );
+}
 
-      {/* Barra inferior no celular (A10): os atalhos mais usados ao alcance do polegar e o menu completo */}
-      <nav
-        aria-label="Atalhos"
-        className="fixed inset-x-0 bottom-0 z-20 grid border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
-        style={{ gridTemplateColumns: `repeat(${bottom.length + 1}, minmax(0, 1fr))` }}
+/** Barra superior compacta do celular: Voltar (telas internas), logotipo e busca. No Início, o cabeçalho é a própria tela. */
+export function MobileTopBar({ role }: { role: Role }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  if (pathname === "/") return null;
+  const parts = pathname.split("/").filter(Boolean);
+  const nested = parts.length >= 2;
+  const parent = `/${parts.slice(0, -1).join("/")}`;
+  const back = () => {
+    // Veio de outra tela do sistema: volta para ela; aberto direto (ex.: pela notificação): sobe um nível
+    if (window.history.length > 1 && document.referrer.startsWith(window.location.origin)) router.back();
+    else router.push(parent);
+  };
+  return (
+    <header className="sticky top-0 z-30 border-b border-line/60 bg-glass pt-[env(safe-area-inset-top)] lg:hidden">
+      <div className="flex h-14 items-center gap-1 px-2">
+        {nested ? (
+          <button
+            type="button"
+            onClick={back}
+            aria-label="Voltar"
+            className="grid size-11 shrink-0 place-items-center rounded-full text-navy active:bg-tint"
+          >
+            <ChevronLeft size={26} aria-hidden />
+          </button>
+        ) : (
+          <span className="w-2" aria-hidden />
+        )}
+        <Link href={homeFor(role)} aria-label="Ir para o início" className="flex min-w-0 flex-1 items-center">
+          <Logo width={92} />
+        </Link>
+        <GlobalSearch compact />
+      </div>
+    </header>
+  );
+}
+
+/** Barra inferior flutuante em pílula (celular). A aba ativa ganha uma pílula mais clara por trás; Hoje mostra o selo
+ *  de pendências e Perfil, a inicial do nome em círculo. */
+export function TabBar({ userName, role, badges = {} }: { userName: string; role: Role; badges?: Record<string, number> }) {
+  const pathname = usePathname();
+  const tabs = tabsFor(role);
+  const active = activeTab(pathname, tabs);
+  return (
+    <nav
+      aria-label="Atalhos"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-3 pb-[calc(env(safe-area-inset-bottom)+0.625rem)] lg:hidden"
+    >
+      <div
+        className="pointer-events-auto grid w-full max-w-md gap-1 rounded-full border border-line/60 bg-glass p-1.5 shadow-float"
+        style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
       >
-        {bottom.map(({ href, label, short, icon: Icon }) => {
+        {tabs.map(({ href, label, icon: Icon, kind }) => {
           const on = active === href;
+          const n = badges[href] ?? 0;
           return (
             <Link
               key={href}
               href={href}
               aria-current={on ? "page" : undefined}
-              className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-[11px] ${on ? "font-semibold text-navy" : "text-muted"}`}
+              className={`relative flex h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] transition active:scale-95 ${
+                on ? "bg-navy/10 font-bold text-navy" : "font-medium text-muted"
+              }`}
             >
-              <Icon size={20} className={on ? "text-green-dark" : ""} />
-              <span className="max-w-full truncate">{short ?? label}</span>
-              {(badges[href] ?? 0) > 0 && <span className="absolute right-[22%] top-1.5 size-2 rounded-full bg-warn" aria-hidden />}
+              {kind === "perfil" ? (
+                <Avatar name={userName} size={24} className={on ? "ring-2 ring-navy/70 ring-offset-1 ring-offset-transparent" : ""} />
+              ) : (
+                Icon && <Icon size={22} strokeWidth={on ? 2.4 : 2} aria-hidden />
+              )}
+              <span className="max-w-full truncate">{label}</span>
+              {n > 0 && (
+                <>
+                  <span
+                    aria-hidden
+                    className="absolute left-1/2 top-1 ml-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-danger px-1 text-[10px] font-bold leading-none text-white dark:text-marinho"
+                  >
+                    {n > 99 ? "99+" : n}
+                  </span>
+                  <span className="sr-only">, {n} pendência(s)</span>
+                </>
+              )}
             </Link>
           );
         })}
-        <button type="button" onClick={() => setOpen(true)} className="flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-[11px] text-muted">
-          <Menu size={20} />
-          <span>Mais</span>
-        </button>
-      </nav>
-    </>
+      </div>
+    </nav>
   );
 }

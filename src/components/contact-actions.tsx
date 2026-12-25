@@ -60,7 +60,7 @@ export function ContactActions({
       <div
         role="group"
         aria-label="Ações rápidas"
-        className={`fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 grid gap-1.5 border-t border-line bg-white px-2 py-2 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] lg:hidden ${primary ? "grid-cols-4" : "grid-cols-3"}`}
+        className={`fixed inset-x-3 bottom-[calc(var(--tabbar-space)+0.25rem)] z-20 grid gap-1.5 rounded-3xl border border-line/70 bg-glass p-1.5 shadow-float lg:hidden ${primary ? "grid-cols-4" : "grid-cols-3"}`}
       >
         {items.map(({ key, href, label, sub, icon: Icon, external, aria }) =>
           href ? (
@@ -69,19 +69,19 @@ export function ContactActions({
               href={href}
               aria-label={aria}
               {...(external && { target: "_blank", rel: "noopener noreferrer" })}
-              className={`flex min-h-12 flex-col items-center justify-center rounded-md text-xs font-semibold ${key === "wa" ? (mobile ? "bg-ok text-white" : "border border-ok text-ok") : "border border-line text-ink"}`}
+              className={`flex min-h-12 flex-col items-center justify-center rounded-[22px] text-xs font-semibold ${key === "wa" ? (mobile ? "bg-ok text-white" : "border border-ok text-ok") : "border border-line text-ink"}`}
             >
               <Icon size={18} /> {label}
               {sub && <span className="text-[10px] font-medium leading-none">{sub}</span>}
             </a>
           ) : (
-            <span key={key} className="flex min-h-12 flex-col items-center justify-center rounded-md border border-dashed border-line text-[11px] text-muted">
+            <span key={key} className="flex min-h-12 flex-col items-center justify-center rounded-[22px] border border-dashed border-line text-[11px] text-muted">
               <Icon size={18} /> Sem {key === "mail" ? "e-mail" : key === "tel" ? "telefone" : "número"}
             </span>
           ),
         )}
         {primary && (
-          <Link href={primary.href} className="flex min-h-12 flex-col items-center justify-center rounded-md bg-navy text-xs font-semibold text-white">
+          <Link href={primary.href} className="flex min-h-12 flex-col items-center justify-center rounded-[22px] bg-navy text-xs font-semibold text-white">
             <Plus size={18} /> {primary.label}
           </Link>
         )}
@@ -92,5 +92,5 @@ export function ContactActions({
 
 /** Espaço no fim da página para a barra fixa do celular não cobrir o conteúdo. */
 export function ContactActionsSpacer() {
-  return <div aria-hidden className="h-16 lg:hidden" />;
+  return <div aria-hidden className="h-20 lg:hidden" />;
 }

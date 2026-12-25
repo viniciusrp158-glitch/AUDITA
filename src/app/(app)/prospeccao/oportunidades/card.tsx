@@ -209,7 +209,7 @@ export function OpportunityCard({
         ))}
 
       {channel ? (
-        <section aria-label="Como foi o contato" className="sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-10 -mx-4 mt-4 border-t border-line bg-white px-4 py-3 sm:-mx-5 sm:px-5 lg:static lg:mx-0 lg:border-0 lg:p-0">
+        <section aria-label="Como foi o contato" className="sticky bottom-[var(--tabbar-space)] z-10 -mx-4 mt-4 border-t border-line bg-white px-4 py-3 sm:-mx-5 sm:px-5 lg:static lg:mx-0 lg:border-0 lg:p-0">
           <p className="mb-2 text-sm font-semibold text-ink">Como foi? (um toque registra e passa para a próxima)</p>
           <div className="grid grid-cols-2 gap-2">
             {RESULTS[channel].map((r) => (
@@ -231,7 +231,7 @@ export function OpportunityCard({
           </button>
         </section>
       ) : (
-        <section aria-label="Contatar" className="sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-10 -mx-4 mt-4 border-t border-line bg-white px-4 py-3 sm:-mx-5 sm:px-5 lg:static lg:mx-0 lg:border-0 lg:p-0 grid grid-cols-3 gap-2">
+        <section aria-label="Contatar" className="sticky bottom-[var(--tabbar-space)] z-10 -mx-4 mt-4 border-t border-line bg-white px-4 py-3 sm:-mx-5 sm:px-5 lg:static lg:mx-0 lg:border-0 lg:p-0 grid grid-cols-3 gap-2">
           {wa ? (
             <a href={wa} target="_blank" rel="noopener noreferrer" onClick={() => setChannel("whatsapp")} className={`${btn} bg-ok text-white`}>
               <MessageCircle size={20} /> WhatsApp

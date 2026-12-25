@@ -76,3 +76,17 @@ export function DefinitionList({ items }: { items: { label: string; value: React
     </dl>
   );
 }
+
+/** Avatar com a inicial do nome em círculo verde (texto sobre verde sempre azul-marinho — AUDDOC003). */
+export function Avatar({ name, size = 32, className = "" }: { name: string; size?: number; className?: string }) {
+  const initial = (name.trim().split(/\s+/)[0]?.[0] ?? "?").toLocaleUpperCase("pt-BR");
+  return (
+    <span
+      aria-hidden
+      className={`grid shrink-0 place-items-center rounded-full bg-green font-bold text-on-green ${className}`}
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.45) }}
+    >
+      {initial}
+    </span>
+  );
+}

@@ -250,7 +250,7 @@ export function ItemForm({
 
         {/* Celular/tablet: resumo fixo do cálculo enquanto preenche (a prévia completa fica ao final) */}
         {canPrice && (
-        <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-3 border-t border-line bg-white/95 px-4 py-2 sm:-mx-8 sm:px-8 backdrop-blur lg:hidden">
+        <div className="sticky bottom-[var(--tabbar-space)] z-10 -mx-4 flex items-center justify-between gap-3 border-t border-line bg-white/95 px-4 py-2 sm:-mx-8 sm:px-8 backdrop-blur lg:hidden">
           <ItemStatusPill status={calc.status} />
           <span className="text-sm font-semibold tabular-nums text-navy">{formatBRL(r.finalPrice)}</span>
         </div>
