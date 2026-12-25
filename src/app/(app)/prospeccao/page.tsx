@@ -23,13 +23,13 @@ export default async function ProspeccaoPage() {
   const goal = (label: string, value: number, target: number) => {
     const pct = Math.min(100, Math.round((value / target) * 100));
     return (
-      <div key={label} className="rounded-3xl border border-line/70 bg-white shadow-card p-4">
-        <p className="text-xs font-medium text-muted">{label} (7 dias)</p>
+      <div key={label} className="rounded-3xl border border-line/70 bg-white p-4 shadow-card">
+        <p className="text-xs font-semibold text-muted">{label} (7 dias)</p>
         <p className="mt-1 text-2xl font-bold tabular-nums text-ink">
           {value}
           <span className="text-sm font-medium text-muted"> / {target}</span>
         </p>
-        <div className="mt-2 h-1.5 rounded-full bg-surface">
+        <div className="mt-2 h-1.5 rounded-full bg-tint">
           <div className={`h-1.5 rounded-full ${pct >= 100 ? "bg-ok" : "bg-navy"}`} style={{ width: `${pct}%` }} />
         </div>
       </div>
@@ -38,40 +38,43 @@ export default async function ProspeccaoPage() {
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageHeader
-          title="Prospecção"
-          description={pub ? `Base pública de CNPJ da Receita Federal — publicação ${pub.reference} (${pub.rows_loaded.toLocaleString("pt-BR")} empresas-alvo em SP).` : "A base pública de CNPJ ainda não foi carregada."}
-        />
-        <ButtonLink href="/prospeccao/pesquisar">
-          <Search size={16} /> Pesquisar empresas
-        </ButtonLink>
-      </div>
+      <PageHeader
+        title="Prospecção"
+        description={pub ? `Base pública de CNPJ da Receita Federal — publicação ${pub.reference} (${pub.rows_loaded.toLocaleString("pt-BR")} empresas-alvo em SP).` : "A base pública de CNPJ ainda não foi carregada."}
+        actions={
+          <ButtonLink href="/prospeccao/pesquisar" variant="secondary">
+            <Search size={16} /> Pesquisar empresas
+          </ButtonLink>
+        }
+      />
 
       {/* Meta do dia (RP-23): o que fazer agora, em uma olhada */}
-      <section aria-label="Meta de hoje" className={`mb-4 rounded-2xl p-4 text-white sm:p-5 ${done ? "bg-ok" : "bg-navy"}`}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <section aria-label="Meta de hoje" className={`mb-4 rounded-3xl p-5 shadow-float ${done ? "bg-green text-on-green" : "bg-marinho text-branco dark:ring-1 dark:ring-branco/10"}`}>
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-sm font-medium opacity-80">{done ? "Meta de hoje batida! 🔥" : "Meta de hoje"}</p>
-            <p className="text-3xl font-bold tabular-nums">
+            <p className="text-sm font-semibold opacity-80">{done ? "Meta de hoje batida! 🔥" : "Meta de hoje"}</p>
+            <p className="text-3xl font-extrabold tabular-nums">
               {g.today}
               <span className="text-lg font-medium opacity-80"> / {g.goal} contatos</span>
             </p>
           </div>
-          <div className="text-right text-sm">
+          <div className="text-sm sm:text-right">
             <p className="font-semibold">{g.streak > 0 ? `🔥 ${g.streak} ${g.streak === 1 ? "dia" : "dias"} seguidos` : "Comece sua sequência hoje"}</p>
             <p className="opacity-80">{g.weekDays} de 5 dias da semana com a meta</p>
           </div>
         </div>
-        <div className="mt-3 h-2 rounded-full bg-white/25">
-          <div className="h-2 rounded-full bg-white transition-all" style={{ width: `${pctToday}%` }} />
+        <div className={`mt-3 h-2 rounded-full ${done ? "bg-marinho/20" : "bg-branco/20"}`}>
+          <div className={`h-2 rounded-full transition-all ${done ? "bg-marinho" : "bg-green"}`} style={{ width: `${pctToday}%` }} />
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
-          <Link href="/prospeccao/oportunidades?grupo=quente" className="rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-navy">
+          <Link
+            href="/prospeccao/oportunidades?grupo=quente"
+            className={`inline-flex min-h-12 items-center rounded-full px-5 text-sm font-extrabold transition active:scale-95 ${done ? "bg-marinho text-branco" : "bg-green text-on-green"}`}
+          >
             🔥 Contatar os Quentes ({opp.counts.quente.toLocaleString("pt-BR")})
           </Link>
           {d.due.length > 0 && (
-            <a href="#retornos" className="rounded-xl border border-white/50 px-4 py-2.5 text-sm font-semibold">
+            <a href="#retornos" className="inline-flex min-h-12 items-center rounded-full border border-current/30 px-4 text-sm font-bold">
               {d.due.length} retorno(s) para hoje
             </a>
           )}
@@ -92,7 +95,7 @@ export default async function ProspeccaoPage() {
               <ul className="-my-2 divide-y divide-line">
                 {d.due.map((l) => (
                   <li key={l.id} className="flex flex-wrap items-center gap-3 py-3">
-                    <span className="grid size-10 place-items-center rounded-lg bg-surface text-sm font-bold text-ink">{l.score ?? "—"}</span>
+                    <span className="grid size-11 place-items-center rounded-2xl bg-tint text-sm font-bold text-ink">{l.score ?? "—"}</span>
                     <div className="min-w-0 flex-1">
                       <Link href={`/prospeccao/leads/${l.id}`} className="font-medium text-ink hover:text-navy hover:underline">
                         {l.trade_name || l.legal_name}

@@ -22,7 +22,7 @@ export type ResultRow = {
 };
 
 const KNOWN = { lead: "Já no funil", cliente: "Já é cliente", nao_contatar: "Não contatar" } as const;
-const tone = (s: number) => (s >= 80 ? "bg-ok/10 text-ok" : s >= 65 ? "bg-blue/10 text-navy" : "bg-surface text-muted");
+const tone = (s: number) => (s >= 80 ? "bg-ok/10 text-ok" : s >= 65 ? "bg-blue/10 text-navy" : "bg-tint text-muted");
 
 export function ResultsForm({ rows }: { rows: ResultRow[] }) {
   const [state, action, pending] = useActionState<ProspectState, FormData>(addLeadsAction, {});
@@ -31,7 +31,7 @@ export function ResultsForm({ rows }: { rows: ResultRow[] }) {
   const toggle = (c: string) => setPicked((p) => (p.has(c) ? new Set([...p].filter((x) => x !== c)) : new Set([...p, c])));
   const allOn = selectable.length > 0 && selectable.every((r) => picked.has(r.cnpj));
 
-  if (!rows.length) return <p className="rounded-xl border border-dashed border-line bg-white p-6 text-sm text-muted">Nenhuma empresa com esses filtros.</p>;
+  if (!rows.length) return <p className="rounded-3xl border border-dashed border-line bg-white p-6 text-sm text-muted">Nenhuma empresa com esses filtros.</p>;
 
   return (
     <form action={action} className="space-y-3">
@@ -39,7 +39,7 @@ export function ResultsForm({ rows }: { rows: ResultRow[] }) {
       {state.ok && <Alert kind="info">{state.ok}</Alert>}
       <div className="overflow-x-auto rounded-3xl border border-line/70 bg-white shadow-card">
         <table className="w-full text-left text-sm">
-          <thead className="bg-navy text-xs uppercase tracking-wide text-white">
+          <thead className="border-b border-line/70 bg-tint/60 text-xs font-semibold text-muted">
             <tr>
               <th className="px-3 py-2.5">
                 <input
@@ -65,7 +65,7 @@ export function ResultsForm({ rows }: { rows: ResultRow[] }) {
                 onClick={(e) => {
                   if (!r.known && !(e.target instanceof HTMLInputElement)) toggle(r.cnpj);
                 }}
-                className={r.known ? "bg-surface/50" : picked.has(r.cnpj) ? "cursor-pointer bg-blue/5" : "cursor-pointer hover:bg-surface/60"}
+                className={r.known ? "bg-surface/50" : picked.has(r.cnpj) ? "cursor-pointer bg-green/10" : "cursor-pointer hover:bg-surface/60"}
               >
                 <td className="px-3 py-2.5">
                   {r.known ? null : (
@@ -73,7 +73,7 @@ export function ResultsForm({ rows }: { rows: ResultRow[] }) {
                   )}
                 </td>
                 <td className="px-3 py-2.5">
-                  <span className={`inline-block min-w-9 rounded-md px-1.5 py-0.5 text-center font-bold tabular-nums ${tone(r.score)}`} title={BAND_LABEL[r.band]}>
+                  <span className={`inline-block min-w-9 rounded-lg px-1.5 py-0.5 text-center font-bold tabular-nums ${tone(r.score)}`} title={BAND_LABEL[r.band]}>
                     {r.score}
                   </span>
                 </td>
@@ -99,15 +99,16 @@ export function ResultsForm({ rows }: { rows: ResultRow[] }) {
           </tbody>
         </table>
       </div>
-      {/* No celular fica acima da barra de atalhos (3,5 rem + área segura) */}
-      <div className="sticky bottom-[calc(var(--tabbar-space)+0.25rem)] z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-navy px-4 py-3 text-white shadow-lg lg:bottom-3">
+      {/* No celular fica acima da barra de atalhos, ao alcance do polegar */}
+      <div className="sticky bottom-[calc(var(--tabbar-space)+0.25rem)] z-10 flex items-center justify-between gap-3 rounded-3xl bg-marinho py-2 pl-5 pr-2 text-branco shadow-float lg:bottom-3">
         <span className="text-sm">
-          <strong>{picked.size}</strong> {picked.size === 1 ? "selecionada" : "selecionadas"} · entram como &quot;Lead importado&quot;, já com a nota
+          <strong>{picked.size}</strong> {picked.size === 1 ? "selecionada" : "selecionadas"}
+          <span className="hidden sm:inline"> · entram como &quot;Lead importado&quot;, já com a nota</span>
         </span>
         <button
           type="submit"
           disabled={!picked.size || pending}
-          className="rounded-md bg-white px-4 py-2 text-sm font-bold text-navy transition disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-11 shrink-0 rounded-full bg-green px-5 py-2 text-sm font-extrabold text-on-green transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {pending ? "Enviando…" : "Enviar ao funil"}
         </button>

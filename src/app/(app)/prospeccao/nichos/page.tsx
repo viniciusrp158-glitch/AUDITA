@@ -22,8 +22,8 @@ export default async function NichosPage() {
         description="Cada nicho liga códigos de CNAE da Receita aos serviços liberados no catálogo. Serviços que deixarem de estar liberados não são sugeridos."
       />
       <div className="mb-6 overflow-x-auto rounded-3xl border border-line/70 bg-white shadow-card">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-navy text-xs uppercase tracking-wide text-white">
+        <table className="table-cards w-full divide-y divide-line text-left text-sm">
+          <thead className="border-b border-line/70 bg-tint/60 text-xs text-muted">
             <tr>
               <th className="px-4 py-2.5 font-semibold">Nicho</th>
               <th className="px-4 py-2.5 font-semibold">CNAE (início do código)</th>
@@ -40,21 +40,21 @@ export default async function NichosPage() {
                   </Link>
                   {n.isEntry && <span className="ml-2 rounded-full bg-ok/10 px-2 py-0.5 text-xs font-semibold text-ok">Entrada</span>}
                 </td>
-                <td className="px-4 py-3 font-mono text-xs text-muted">{n.cnaePrefixes.join(", ")}</td>
-                <td className="px-4 py-3">
+                <td data-label="CNAE (início do código)" className="cell-full px-4 py-3 font-mono text-xs text-muted">{n.cnaePrefixes.join(", ")}</td>
+                <td data-label="Serviços ligados" className="cell-full px-4 py-3">
                   <ul className="flex flex-wrap gap-1.5">
                     {n.serviceCodes.map((c) => (
                       <li
                         key={c}
                         title={released.names.get(c) ?? "Não liberado no catálogo: não é sugerido"}
-                        className={`rounded-md border px-1.5 py-0.5 font-mono text-xs ${released.codes.has(c) ? "border-line text-ink" : "border-dashed border-line text-muted line-through"}`}
+                        className={`rounded-lg border px-1.5 py-0.5 font-mono text-xs ${released.codes.has(c) ? "border-line text-ink" : "border-dashed border-line text-muted line-through"}`}
                       >
                         {c}
                       </li>
                     ))}
                   </ul>
                 </td>
-                <td className="px-4 py-3 text-muted">{n.status === "ativo" ? "Ativo" : "Inativo"}</td>
+                <td data-label="Situação" className="px-4 py-3 text-muted">{n.status === "ativo" ? "Ativo" : "Inativo"}</td>
               </tr>
             ))}
           </tbody>

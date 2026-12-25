@@ -72,7 +72,7 @@ export default async function RegioesPage({ searchParams }: { searchParams: Prom
         <section className="min-w-0 lg:col-span-3">
           <div className="overflow-x-auto rounded-3xl border border-line/70 bg-white shadow-card">
             <table className="w-full text-left text-sm">
-              <thead className="bg-navy text-xs uppercase tracking-wide text-white">
+              <thead className="border-b border-line/70 bg-tint/60 text-xs text-muted">
                 <tr>
                   <th className="px-3 py-2.5 font-semibold">IOC</th>
                   <th className="px-3 py-2.5 font-semibold">Município</th>

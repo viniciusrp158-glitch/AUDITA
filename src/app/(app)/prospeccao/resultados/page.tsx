@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ExportLink } from "@/components/board";
 import { Alert } from "@/components/form";
 import { PageHeader } from "@/components/page";
-import { Card } from "@/components/ui";
+import { Card, tabCls } from "@/components/ui";
 import { requireAppUser } from "@/lib/auth";
 import { KIND_LABEL, STAGE_LABEL, type ActivityKind, type Stage } from "@/lib/prospect/labels";
 import { getProspectResults, isPeriod, PERIODS } from "@/lib/prospect/results";
@@ -32,31 +32,28 @@ export default async function ResultadosPage({ searchParams }: { searchParams: P
     { label: "Clientes", value: t.clients, hint: "Leads que viraram cliente" },
   ];
   const maxFunnel = Math.max(1, ...r.funnel.map((f) => f.reached));
-  const th = "px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted";
+  const th = "px-3 py-2 text-left text-xs font-semibold text-muted";
   const td = "px-3 py-2 tabular-nums";
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageHeader
-          title="Resultados da prospecção"
-          description="Números do período escolhido: do que foi pesquisado até os clientes conquistados, com conversão por etapa, nicho e canal (AUDDOC020 RP-13)."
-        />
+      <PageHeader
+        title="Resultados da prospecção"
+        description="Números do período escolhido: do que foi pesquisado até os clientes conquistados, com conversão por etapa, nicho e canal (AUDDOC020 RP-13)."
+      />
+
+      {/* Período e exportação na mesma faixa (no celular, desliza para o lado) */}
+      <div className="no-scrollbar -mx-4 mb-5 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+        <nav className="flex gap-2" aria-label="Período">
+          {PERIODS.map((p) => (
+            <Link key={p.value} href={`?periodo=${p.value}`} aria-current={p.value === period ? "page" : undefined} className={tabCls(p.value === period)}>
+              {p.label}
+            </Link>
+          ))}
+        </nav>
+        <span className="ml-auto" />
         <ExportLink href={`/prospeccao/resultados/exportar?periodo=${period}`} />
       </div>
-
-      <nav className="mb-5 flex flex-wrap gap-1.5" aria-label="Período">
-        {PERIODS.map((p) => (
-          <Link
-            key={p.value}
-            href={`?periodo=${p.value}`}
-            aria-current={p.value === period ? "page" : undefined}
-            className={`rounded-full border px-3 py-1 text-sm ${p.value === period ? "border-navy bg-navy font-semibold text-white" : "border-line bg-white text-muted hover:text-navy"}`}
-          >
-            {p.label}
-          </Link>
-        ))}
-      </nav>
 
       {r.error && (
         <div className="mb-4">
@@ -67,10 +64,10 @@ export default async function ResultadosPage({ searchParams }: { searchParams: P
 
       <section aria-label="Indicadores" className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {kpis.map((k) => (
-          <div key={k.label} className="rounded-3xl border border-line/70 bg-white shadow-card p-3">
-            <p className="text-xs font-medium text-muted">{k.label}</p>
-            <p className="mt-1 text-2xl font-bold tabular-nums text-ink">{num(k.value)}</p>
-            <p className="mt-0.5 text-[11px] leading-snug text-muted">{k.hint}</p>
+          <div key={k.label} className="rounded-3xl border border-line/70 bg-white p-4 shadow-card">
+            <p className="text-xs font-semibold text-muted">{k.label}</p>
+            <p className="mt-1 text-2xl font-extrabold tabular-nums text-ink">{num(k.value)}</p>
+            <p className="mt-0.5 line-clamp-1 text-[11px] leading-snug text-muted sm:line-clamp-none">{k.hint}</p>
           </div>
         ))}
       </section>
@@ -85,7 +82,7 @@ export default async function ResultadosPage({ searchParams }: { searchParams: P
                 {r.funnel.map((f) => (
                   <li key={f.stage} className="grid grid-cols-[minmax(0,11rem)_1fr_4.5rem] items-center gap-2 text-sm">
                     <span className="truncate text-muted">{STAGE_LABEL[f.stage as Stage]}</span>
-                    <span className="h-2.5 rounded-full bg-surface">
+                    <span className="h-2.5 rounded-full bg-tint">
                       <span className="block h-2.5 rounded-full bg-navy" style={{ width: `${Math.round((f.reached / maxFunnel) * 100)}%` }} />
                     </span>
                     <span className="text-right tabular-nums">
@@ -103,8 +100,8 @@ export default async function ResultadosPage({ searchParams }: { searchParams: P
           {r.byChannel.length === 0 ? (
             <p className="text-sm text-muted">Nenhum contato registrado neste período.</p>
           ) : (
-            <div className="-mx-5 overflow-x-auto">
-              <table className="w-full text-sm" aria-label="Resultados por canal">
+            <div className="-mx-4 overflow-x-auto sm:-mx-5">
+              <table className="table-cards w-full divide-y divide-line text-sm" aria-label="Resultados por canal">
                 <thead>
                   <tr className="border-b border-line">
                     <th className={th}>Canal</th>
@@ -118,10 +115,10 @@ export default async function ResultadosPage({ searchParams }: { searchParams: P
                   {r.byChannel.map((c) => (
                     <tr key={c.kind}>
                       <td className="px-3 py-2">{KIND_LABEL[c.kind as ActivityKind] ?? c.kind}</td>
-                      <td className={`${td} text-right`}>{num(c.records)}</td>
-                      <td className={`${td} text-right`}>{num(c.replies)}</td>
-                      <td className={`${td} text-right`}>{pctTxt(c.replies, c.records)}</td>
-                      <td className={`${td} text-right`}>{num(c.meetings)}</td>
+                      <td data-label="Registros" className={`${td} text-right`}>{num(c.records)}</td>
+                      <td data-label="Respostas" className={`${td} text-right`}>{num(c.replies)}</td>
+                      <td data-label="Taxa" className={`${td} text-right`}>{pctTxt(c.replies, c.records)}</td>
+                      <td data-label="Reuniões" className={`${td} text-right`}>{num(c.meetings)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -138,8 +135,8 @@ export default async function ResultadosPage({ searchParams }: { searchParams: P
               Ainda sem leads vindos das Oportunidades neste período. A comparação aparece assim que os contatos começarem pelo modo prospecção.
             </p>
           ) : (
-            <div className="-mx-5 overflow-x-auto">
-              <table className="w-full min-w-[30rem] text-sm" aria-label="Chance estimada × resposta real">
+            <div className="-mx-4 overflow-x-auto sm:-mx-5">
+              <table className="table-cards w-full divide-y divide-line text-sm md:min-w-[30rem]" aria-label="Chance estimada × resposta real">
                 <thead>
                   <tr className="border-b border-line">
                     <th className={th}>Grupo no contato</th>
@@ -154,11 +151,11 @@ export default async function ResultadosPage({ searchParams }: { searchParams: P
                   {r.byChance.map((c) => (
                     <tr key={c.group}>
                       <td className="px-3 py-2">{CHANCE_LABEL[c.group] ?? c.group}</td>
-                      <td className={`${td} text-right`}>{num(c.leads)}</td>
-                      <td className={`${td} text-right`}>{num(c.replied)}</td>
-                      <td className={`${td} text-right`}>{pctTxt(c.replied, c.contacted)}</td>
-                      <td className={`${td} text-right`}>{num(c.meetings)}</td>
-                      <td className={`${td} text-right`}>{num(c.clients)}</td>
+                      <td data-label="Leads" className={`${td} text-right`}>{num(c.leads)}</td>
+                      <td data-label="Responderam" className={`${td} text-right`}>{num(c.replied)}</td>
+                      <td data-label="Taxa" className={`${td} text-right`}>{pctTxt(c.replied, c.contacted)}</td>
+                      <td data-label="Reuniões" className={`${td} text-right`}>{num(c.meetings)}</td>
+                      <td data-label="Clientes" className={`${td} text-right`}>{num(c.clients)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -177,8 +174,8 @@ export default async function ResultadosPage({ searchParams }: { searchParams: P
           {r.byNiche.length === 0 ? (
             <p className="text-sm text-muted">Nenhum lead entrou no funil neste período.</p>
           ) : (
-            <div className="-mx-5 overflow-x-auto">
-              <table className="w-full min-w-[34rem] text-sm" aria-label="Resultados por nicho">
+            <div className="-mx-4 overflow-x-auto sm:-mx-5">
+              <table className="table-cards w-full divide-y divide-line text-sm md:min-w-[34rem]" aria-label="Resultados por nicho">
                 <thead>
                   <tr className="border-b border-line">
                     <th className={th}>Nicho</th>
@@ -194,12 +191,12 @@ export default async function ResultadosPage({ searchParams }: { searchParams: P
                   {r.byNiche.map((n) => (
                     <tr key={n.niche_id ?? "sem"}>
                       <td className="px-3 py-2">{n.niche_id ? (r.nicheName.get(n.niche_id) ?? "—") : "Sem nicho"}</td>
-                      <td className={`${td} text-right`}>{num(n.leads)}</td>
-                      <td className={`${td} text-right`}>{num(n.contacted)}</td>
-                      <td className={`${td} text-right`}>{num(n.replied)}</td>
-                      <td className={`${td} text-right`}>{num(n.proposals)}</td>
-                      <td className={`${td} text-right`}>{num(n.clients)}</td>
-                      <td className={`${td} text-right`}>{pctTxt(n.clients, n.leads)}</td>
+                      <td data-label="Leads" className={`${td} text-right`}>{num(n.leads)}</td>
+                      <td data-label="Contatados" className={`${td} text-right`}>{num(n.contacted)}</td>
+                      <td data-label="Responderam" className={`${td} text-right`}>{num(n.replied)}</td>
+                      <td data-label="Propostas" className={`${td} text-right`}>{num(n.proposals)}</td>
+                      <td data-label="Clientes" className={`${td} text-right`}>{num(n.clients)}</td>
+                      <td data-label="Conversão" className={`${td} text-right`}>{pctTxt(n.clients, n.leads)}</td>
                     </tr>
                   ))}
                 </tbody>

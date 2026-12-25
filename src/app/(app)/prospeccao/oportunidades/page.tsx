@@ -39,7 +39,7 @@ export default async function OportunidadesPage({ searchParams }: { searchParams
         description="Empresas do público-alvo já analisadas e separadas pela chance de resposta. Contate, toque no resultado e siga para a próxima."
       />
 
-      <nav aria-label="Grupos de chance" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+      <nav aria-label="Grupos de chance" className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
         {GROUPS.map((g) => {
           const on = g.value === group;
           return (
@@ -48,10 +48,10 @@ export default async function OportunidadesPage({ searchParams }: { searchParams
               href={href(g.value)}
               aria-current={on ? "page" : undefined}
               title={g.hint}
-              className={`flex shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-sm ${on ? "border-navy bg-navy font-semibold text-white" : "border-line bg-white text-ink"}`}
+              className={`flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm transition active:scale-[0.97] ${on ? "border-navy bg-navy font-bold text-white" : "border-line/70 bg-white text-ink shadow-card"}`}
             >
               <span aria-hidden>{g.emoji}</span> {g.label}
-              <span className={`rounded-full px-2 text-xs font-bold tabular-nums ${on ? "bg-white/20" : "bg-surface"}`}>{counts[g.value].toLocaleString("pt-BR")}</span>
+              <span className={`rounded-full px-2 text-xs font-bold tabular-nums ${on ? "bg-white/20" : "bg-tint"}`}>{counts[g.value].toLocaleString("pt-BR")}</span>
             </Link>
           );
         })}

@@ -35,7 +35,7 @@ export function BatchEmailPanel({ group, groupLabel, left, block }: { group: str
                 value={n}
                 onChange={(e) => setN(Math.min(left, Math.max(1, Number(e.target.value) || 1)))}
                 aria-label="Quantidade de e-mails"
-                className="w-16 rounded-md border border-line px-2 py-1.5 text-sm tabular-nums"
+                className="min-h-10 w-16 rounded-lg border border-line px-2 py-1.5 text-sm tabular-nums"
               />
             </label>
             <button
@@ -48,14 +48,19 @@ export function BatchEmailPanel({ group, groupLabel, left, block }: { group: str
                   router.refresh();
                 })
               }
-              className="rounded-md bg-navy px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
+              className="min-h-10 rounded-full bg-navy px-4 py-2 text-sm font-bold text-white disabled:opacity-60"
             >
               {pending ? "Enviando…" : `Enviar ${n}`}
             </button>
           </>
         )}
       </div>
-      {block && <p className="mt-2 text-xs text-muted">{block}</p>}
+      {/* No celular, o motivo do bloqueio fica em até 2 linhas; no computador, completo */}
+      {block && (
+        <p className="mt-2 line-clamp-2 text-xs text-muted sm:line-clamp-none" title={block}>
+          {block}
+        </p>
+      )}
       {msg && (
         <div className="mt-2">
           <Alert kind={msg.kind}>{msg.text}</Alert>

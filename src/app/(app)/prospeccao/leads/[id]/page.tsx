@@ -50,7 +50,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
 
   const field = (label: string, value: string | null | undefined, tag?: string) => (
     <div>
-      <dt className="text-xs font-medium uppercase tracking-wide text-muted">{label}</dt>
+      <dt className="text-xs font-semibold text-muted">{label}</dt>
       <dd className="mt-0.5 break-words text-sm text-ink">{value || <span className="text-muted">Não disponível</span>}</dd>
       {value && tag && <span className="text-[11px] font-semibold text-ok">{tag}</span>}
     </div>
@@ -63,11 +63,13 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
       <Link href="/prospeccao/funil" className="hidden text-sm font-semibold text-muted hover:text-navy lg:inline">
         ← Funil
       </Link>
-      <header className="mb-6 mt-2 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <span className="grid size-14 place-items-center rounded-xl bg-surface text-xl font-bold tabular-nums text-ink">{lead.score ?? "—"}</span>
-          <div>
-            <h1 className="text-xl font-semibold text-ink">
+      <header className="mb-5 mt-1 flex flex-wrap items-center justify-between gap-3 lg:mb-6 lg:mt-2">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-marinho text-xl font-extrabold tabular-nums text-branco" title="Nota (0 a 100)">
+            {lead.score ?? "—"}
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-[22px] font-extrabold leading-tight tracking-tight text-ink sm:text-2xl">
               {name} {lead.is_test && <TestBadge />}
             </h1>
             <p className="text-sm text-muted">
@@ -76,7 +78,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
             </p>
           </div>
         </div>
-        <a href={`https://www.google.com/maps/search/?api=1&query=${mapsQuery}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 min-h-11 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:border-navy/40">
+        <a href={`https://www.google.com/maps/search/?api=1&query=${mapsQuery}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-[13px] font-semibold text-ink hover:border-navy/40 sm:min-h-11 sm:text-sm">
           Ver no Google Maps <ExternalLink size={14} />
         </a>
       </header>
@@ -112,7 +114,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
                       <span className="font-medium text-ink">{i.label}</span>
                       <span className="block text-xs text-muted">{i.text}</span>
                     </span>
-                    <span className="h-2 rounded-full bg-surface">
+                    <span className="h-2 rounded-full bg-tint">
                       <span className="block h-2 rounded-full bg-navy" style={{ width: `${Math.round((i.points / i.max) * 100)}%` }} />
                     </span>
                     <span className="text-right font-semibold tabular-nums">
@@ -130,7 +132,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
                 <p className="mb-2 text-xs text-muted">Hipóteses pelo segmento, não necessidades confirmadas. Só serviços liberados no catálogo.</p>
                 <ul className="flex flex-wrap gap-2">
                   {lead.suggested_services.map((c) => (
-                    <li key={c} className="rounded-md border border-line px-2 py-1 text-xs">
+                    <li key={c} className="rounded-full border border-line px-2.5 py-1 text-xs">
                       <strong className="font-mono">{c}</strong> {released.names.get(c) ?? ""}
                     </li>
                   ))}
