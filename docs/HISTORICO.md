@@ -2306,3 +2306,21 @@ Desempenho: pesquisa "construção até 50 km" com o banco frio levou 47 s; depo
   "Em breve", o card ocupa metade da largura no computador.
 - **Produção:** imagem `audita-site:20261224-artigo` (só o container `audita-site`), testada na porta privada.
 - **Para voltar:** em `~/audita/audita-sistema`: `cp .env.bak-20261224-artigo .env && docker compose up -d site`.
+
+## Artigos — 25/12/2026 (publicação automática)
+
+- **No ar hoje:** nenhum artigo novo (não há data da pauta em 25/12). Seguem no ar os 5 já publicados, o mais recente
+  [Inspeção de segurança: checklist para pequenas empresas](https://audita.seg.br/artigos/inspecao-de-seguranca-checklist-para-pequenas-empresas/) (24/12).
+  A publicação de hoje só acrescentou o novo agendado em "Em breve".
+- **Agendado:** "Brigada de emergência: como organizar e manter em dia", para 31/12/2026 (aparece em "Em breve"; "CIPA" segue para 29/12).
+  Capa IMG-12; foto no texto img-20; figuras `:::numeros` e `:::etapas` (implantação pelo Anexo D da IT 17). As tabelas ficaram
+  com 3 colunas porque a de 5 colunas ficava espremida no iPhone. "CA do EPI vencido" (pauta de 17/12) continua aguardando decisão do Diretor.
+- **Fontes conferidas em 25/12/2026:** IT 17 – Brigada de incêndio do CBPMESP, **atualizada pela Portaria CCB-021/812/2026 (DOE de
+  07/12/2026)**, lida no PDF oficial da consulta de legislação em vigor (itens 2.1, 4.1 a 4.10, Tabelas A.1 e B.2, notas e Anexo D);
+  comparada com a IT 17/2025: composição, cargas horárias, validade de 1 ano do atestado, reuniões mensais e simulado anual não mudaram.
+  Decreto SP nº 69.118/2024 (ALESP); NR-23 (PDF `nr-23-atualizada-2022.pdf`, Portaria MTP nº 2.769/2022, itens 23.3.1 a 23.3.5);
+  NR-1 (PDF `nr-01-atualizada-2025-i-3.pdf`, itens 1.5.6.1 a 1.5.6.3.1); lista de portarias de SST de 2026, sem alteração da NR-1 nem da NR-23.
+- **Testes:** site 51/51; capturas em `_capturas_artigos/2026-12-25` e do agendado em `_capturas_artigos/2026-12-25-rascunho`
+  (computador 1440 e iPhone 13, sem rolagem lateral).
+- **Produção:** imagem `audita-site:20261225-artigo` (só o container `audita-site`), testada na porta privada; `/artigos/` e o sitemap conferidos (200).
+- **Para voltar:** em `~/audita/audita-sistema`: `cp .env.bak-20261225-artigo .env && docker compose up -d site`.
