@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Avatar } from "@/components/ui";
 import { ChevronDown, Crown, KeyRound, Lock, Palette, ShieldCheck, UserPlus, UserRound, UsersRound } from "lucide-react";
 import { MfaDisable, MfaEnroll } from "@/components/mfa-forms";
 import { createClient } from "@/lib/supabase/server";
@@ -74,7 +75,7 @@ export default async function ContaPage() {
     <>
       <div className="mb-6">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">Minha conta</h1>
+          <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink sm:text-3xl">Minha conta</h1>
           {user.isMaster && <MasterBadge />}
         </div>
         <p className="mt-1 text-sm text-muted">Suas informações, aparência, segurança{user.isMaster ? " e os usuários do sistema AUDITA" : ""}.</p>
@@ -82,11 +83,9 @@ export default async function ContaPage() {
 
       <div className="space-y-3">
         <section className="mb-3 flex flex-wrap items-center gap-4 rounded-3xl border border-line/70 bg-white shadow-card p-4 sm:p-6" aria-label="Resumo da conta">
-          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-surface text-navy" aria-hidden>
-            <UserRound size={30} />
-          </span>
+          <Avatar name={user.fullName} size={64} />
           <div className="min-w-0">
-            <p className="break-words text-lg font-semibold text-ink" data-testid="account-name">
+            <p className="break-words text-lg font-bold text-ink" data-testid="account-name">
               {user.fullName}
             </p>
             <p className="break-all text-sm text-muted">{user.email}</p>
