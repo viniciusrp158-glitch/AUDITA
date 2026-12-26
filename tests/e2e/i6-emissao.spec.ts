@@ -145,8 +145,10 @@ test("FL-02: revisão congelada → emissão DOCX/PDF com marca d'água → down
   await expect(page.locator("header").getByText("Aceita")).toBeVisible();
   await expect(page.getByText(/Proposta PROP-\d{4}-\d{4,} Rev\.00 aceita em/).first()).toBeVisible();
   await page.getByRole("link", { name: "Abrir orçamento" }).click();
+  await page.waitForURL(/\/orcamentos\/[0-9a-f-]{36}/); // V3: a demanda também tem um botão "Mudar situação"
 
-  // Nova revisão (alteração de escopo aceito): Rev.00 preservada; Rev.01 exige motivo
+  // Nova revisão (alteração de escopo aceito): Rev.00 preservada; Rev.01 exige motivo — V3: pela folha "Mudar situação"
+  await page.getByRole("button", { name: "Mudar situação" }).click();
   await page.locator("summary", { hasText: "Nova revisão (alteração de escopo aceito)" }).click();
   await page.getByLabel("Motivo da nova revisão").fill("[Teste] Inclusão de uma terceira turma.");
   await page.getByRole("button", { name: "Abrir nova revisão" }).click();
@@ -181,7 +183,8 @@ test("RF-17: serviço não liberado — revisão permitida, emissão bloqueada c
   await expect(page.getByRole("button", { name: "Emitir proposta" })).toHaveCount(0);
   await page.screenshot({ path: `${SHOTS}/63-emissao-bloqueada.png`, fullPage: true });
 
-  // Cancelamento exige motivo
+  // Cancelamento exige motivo — V3: pela folha "Mudar situação"
+  await page.getByRole("button", { name: "Mudar situação" }).click();
   await page.locator("summary", { hasText: "Cancelar cotação" }).click();
   await page.getByRole("button", { name: "Cancelar cotação" }).click();
   await expect(page.getByText("Informe o motivo.")).toBeVisible();
