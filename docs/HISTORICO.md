@@ -2420,3 +2420,19 @@ aprovação reais foram testadas pela página de exemplo. Capturas em `_telas_v2
 - **Pendente:**
   aprovação dos textos na tela Hoje; `ROBO_ALERTA_EMAIL` não configurado (o aviso de robô parado fica no log e no push
   do guardião).
+
+## 26/12/2026 — Correções V3a pedidas pelo Diretor (logo, Voltar, datas)
+
+- **Logo:** versão em cor (fundo transparente) no tema claro e **negativa** no escuro, sem placa branca (arquivos
+  enviados pelo Diretor, `public/brand/audita-logo-cor.png` e `audita-logo-negativa.png`; versões previstas no
+  AUDDOC003 Rev.01). Regras explícitas `.logo-cor`/`.logo-negativa` no CSS.
+- **Erro 404 ao voltar:** no app instalado o `document.referrer` não muda na navegação interna, e o Voltar "subia um
+  nível" para endereços sem página (ex.: `/prospeccao/leads`). Agora há a pilha de telas visitadas e, sem histórico,
+  a tela-mãe existente (`src/lib/nav/parent.ts`; lead → funil). Teste `tests/unit/v3-voltar.test.ts` (4/4) confere a
+  lista de telas com as páginas reais.
+- **Campos de data no iPhone** saindo da tela: sem aparência nativa e sem largura mínima.
+- **Testes:** typecheck ok; unitários 190/191 (falha antiga `ca12-escopo`); conferência no ambiente de testes
+  (iPhone 13, claro e escuro): logo certa, Voltar do lead aberto direto → funil, Voltar interno → funil, campos de data
+  dentro da tela (largura do documento = 390).
+- **Produção:** backup `2026-12-26_1219`; imagem `audita-sistema:20261226-v3a` testada na porta 3299 e publicada.
+  Para voltar: `AUDITA_WEB_TAG=20261226-v2` (`.env.bak-20261226-v3a`).
