@@ -18,7 +18,7 @@ export const metadata = { title: "Módulo · Treinamentos" };
 
 function Box({ step, title, audience, children }: { step?: string; title: string; audience: "aluno" | "equipe"; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-2 rounded-xl border border-line bg-white p-4">
+    <section className="flex flex-col gap-2 rounded-3xl border border-line/70 bg-white shadow-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xs font-bold uppercase tracking-wide text-green-dark">
           {step ? `${step} · ` : ""}
@@ -90,7 +90,7 @@ export default async function ModuloPage({ params }: { params: Promise<{ id: str
       </header>
 
       {readOnly && (
-        <div className="mb-4 flex items-start gap-2 rounded-md border border-line bg-white px-3 py-2 text-sm text-muted">
+        <div className="mb-4 flex items-start gap-2 min-h-11 rounded-lg border border-line bg-white px-3 py-2 text-sm text-muted">
           <Lock size={16} className="mt-0.5 shrink-0" aria-hidden />
           <span>Versão {VERSION_STATUS[version.status].label.toLowerCase()}: somente consulta. Para alterar, crie uma nova versão.</span>
         </div>
@@ -148,7 +148,7 @@ export default async function ModuloPage({ params }: { params: Promise<{ id: str
         </Box>
       </div>
 
-      <section id="avaliacao" className="mb-5 flex flex-col gap-5 rounded-xl border border-line bg-white p-5" data-testid="assessment-section">
+      <section id="avaliacao" className="mb-5 flex flex-col gap-5 rounded-3xl border border-line/70 bg-white shadow-card p-5" data-testid="assessment-section">
         <div>
           <h2 className="text-sm font-semibold text-ink">Avaliação do módulo</h2>
           <p className="mt-1 text-sm text-muted">
@@ -175,7 +175,7 @@ export default async function ModuloPage({ params }: { params: Promise<{ id: str
         </div>
       </section>
 
-      <section className="max-w-4xl rounded-xl border border-line bg-white p-5">
+      <section className="max-w-4xl rounded-3xl border border-line/70 bg-white shadow-card p-5">
         <h2 className="mb-4 text-sm font-semibold text-ink">Dados do módulo</h2>
         <ModuleForm
           action={updateModuleAction.bind(null, course.id, m.id)}

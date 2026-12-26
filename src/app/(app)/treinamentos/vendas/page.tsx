@@ -95,7 +95,7 @@ export default async function VendasPage() {
       />
 
       <div className="mb-5 flex flex-wrap items-start gap-5">
-        <section className="flex min-w-0 flex-[2_1_480px] flex-col gap-3 rounded-xl border border-line bg-white p-5" data-testid="sales-status">
+        <section className="flex min-w-0 flex-[2_1_480px] flex-col gap-3 rounded-3xl border border-line/70 bg-white shadow-card p-5" data-testid="sales-status">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-base font-semibold text-ink">{st.sales_enabled ? "Vendas abertas" : "Vendas fechadas"}</h2>
             <SalesSwitch open={st.sales_enabled} ready={ready} />
@@ -115,7 +115,7 @@ export default async function VendasPage() {
               : "nenhum treinamento. Marque “Mostrar na vitrine” na aba Venda e preço do treinamento (precisa de versão publicada e preço)."}
           </p>
         </section>
-        <section className="flex min-w-0 flex-[1_1_320px] flex-col gap-4 rounded-xl border border-line bg-white p-5" data-testid="mp-credentials">
+        <section className="flex min-w-0 flex-[1_1_320px] flex-col gap-4 rounded-3xl border border-line/70 bg-white shadow-card p-5" data-testid="mp-credentials">
           <h2 className="text-base font-semibold text-ink">Mercado Pago</h2>
           <p className="text-sm text-muted">
             Em Suas integrações › sua aplicação (Checkout Pro). As credenciais ficam guardadas criptografadas no servidor; aqui aparece só o final.
@@ -143,7 +143,7 @@ export default async function VendasPage() {
         </section>
       </div>
 
-      <section className="mb-5 max-w-4xl rounded-xl border border-line bg-white p-5">
+      <section className="mb-5 max-w-4xl rounded-3xl border border-line/70 bg-white shadow-card p-5">
         <h2 className="mb-4 text-base font-semibold text-ink">Vendedor, suporte e textos legais</h2>
         <SalesSettingsForm
           action={saveSalesSettingsAction}
@@ -160,7 +160,7 @@ export default async function VendasPage() {
         {st.terms_updated_at && <p className="mt-3 text-xs text-muted">Textos legais atualizados em {formatDateTime(st.terms_updated_at)}. Cada pedido guarda a versão aceita.</p>}
       </section>
 
-      <section className="overflow-hidden rounded-xl border border-line bg-white" data-testid="orders">
+      <section className="overflow-hidden rounded-3xl border border-line/70 bg-white shadow-card" data-testid="orders">
         <h2 className="border-b border-line px-5 py-3 text-base font-semibold text-ink">Pedidos ({rows.length})</h2>
         {rows.length === 0 ? (
           <p className="px-5 py-6 text-sm text-muted">Nenhum pedido ainda.</p>

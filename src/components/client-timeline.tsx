@@ -39,7 +39,7 @@ export function ClientTimeline({
     `whitespace-nowrap rounded-full border px-3 py-1 text-xs ${on ? "border-navy bg-navy font-semibold text-white" : "border-line bg-white text-muted hover:text-navy"}`;
 
   return (
-    <section aria-label="Linha do tempo" className="rounded-xl border border-line bg-white p-4 sm:p-5">
+    <section aria-label="Linha do tempo" className="rounded-3xl border border-line/70 bg-white shadow-card p-4 sm:p-5">
       <nav className="mb-4 flex gap-1.5 overflow-x-auto pb-1" aria-label="Tipo de registro">
         <Link href={base} className={chip(!active)} aria-current={!active ? "page" : undefined}>
           Tudo ({events.length})

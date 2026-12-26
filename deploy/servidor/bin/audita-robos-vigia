@@ -1,0 +1,68 @@
+#!/bin/sh
+# Vigia do robô do AUDITA (container audita-robos), no cron do usuário deploy a cada 30 minutos.
+# O Docker reinicia o container quando ele cai (restart: unless-stopped), mas não quando fica "sem saúde" (travado) nem
+# quando alguém o parou e esqueceu. Este vigia: se o container estiver parado, ausente ou sem saúde, sobe/reinicia e
+# confere de novo em 90 s. Avisa por e-mail (audita-email enviar) no máximo 1 vez por dia para cada situação.
+#
+#   audita-robos-vigia            confere e corrige (uso do cron)
+#   audita-robos-vigia status     só mostra a situação
+#
+# Não faz nada se o robô não estiver instalado (sem ~/audita/audita-sistema/robos.env) ou se estiver pausado de
+# propósito (arquivo ~/audita/audita-sistema/robos.pausado — ver deploy/servidor/robos/README.md, "Pausar e voltar").
+# Destinatário do aviso: ROBO_ALERTA_EMAIL no robos.env (sem ele, só registra no log).
+set -u
+C=audita-robos
+DIR=$HOME/audita/audita-sistema
+ESTADO=$HOME/backups/audita-robos-vigia.estado
+HOJE=$(date +%F)
+
+situacao() {
+  s=$(docker inspect -f '{{.State.Status}}{{if .State.Health}} {{.State.Health.Status}}{{end}}' "$C" 2>/dev/null) && [ -n "$s" ] && echo "$s" || echo ausente
+}
+
+if [ "${1:-}" = "status" ]; then
+  echo "audita-robos: $(situacao)"
+  [ -f "$DIR/robos.pausado" ] && echo "pausado de propósito desde $(date -r "$DIR/robos.pausado" '+%d/%m/%Y %H:%M')"
+  exit 0
+fi
+
+[ -f "$DIR/robos.env" ] || exit 0
+[ -f "$DIR/robos.pausado" ] && exit 0
+
+avisar() { # $1 = chave da situação (1 aviso por dia), $2 = assunto, $3 = texto
+  grep -qx "$HOJE $1" "$ESTADO" 2>/dev/null && return 0
+  echo "$HOJE $1" >> "$ESTADO"
+  para=$(grep '^ROBO_ALERTA_EMAIL=' "$DIR/robos.env" | cut -d= -f2- | tr -d "'\" ")
+  if [ -z "$para" ]; then
+    echo "$(date -Is) sem ROBO_ALERTA_EMAIL no robos.env: aviso só no log ($2)"
+    return 0
+  fi
+  if command -v audita-email >/dev/null 2>&1; then A=audita-email; else A=$HOME/audita/bin/audita-email; fi
+  "$A" enviar "$para" "$2" "$3" || echo "$(date -Is) falha ao enviar o aviso por e-mail"
+}
+
+antes=$(situacao)
+case "$antes" in
+  "running healthy"|"running starting") exit 0 ;;
+esac
+
+echo "$(date -Is) $C: $antes → corrigindo"
+case "$antes" in
+  running*) docker restart "$C" >/dev/null 2>&1 ;;
+  *) (cd "$DIR" && docker compose up -d robos >/dev/null 2>&1) || docker start "$C" >/dev/null 2>&1 ;;
+esac
+sleep "${VIGIA_ESPERA:-90}"
+depois=$(situacao)
+echo "$(date -Is) $C: agora $depois"
+
+case "$depois" in
+  "running healthy"|"running starting")
+    avisar reiniciado "AUDITA: robô reiniciado" "O vigia encontrou o robô do AUDITA $antes e o reiniciou às $(date +%H:%M). Ele voltou e está funcionando. Nada a fazer; se repetir, veja: docker logs --tail 100 $C"
+    ;;
+  *)
+    avisar parado "AUDITA: robô parado" "O robô do AUDITA está $depois mesmo depois de reiniciar ($(date '+%d/%m/%Y %H:%M')). Sem ele não saem a fila do dia, o resumo das 8h nem as notificações. Veja: docker logs --tail 100 $C"
+    ;;
+esac
+# Guarda só os últimos 30 dias de avisos
+[ -f "$ESTADO" ] && tail -n 60 "$ESTADO" > "$ESTADO.tmp" && mv "$ESTADO.tmp" "$ESTADO"
+exit 0

@@ -35,7 +35,7 @@ export default async function OrcamentosPage({ searchParams }: { searchParams: P
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-x-4">
         <PageHeader
           title="Orçamentos"
           description="Cotações calculadas pela metodologia AUDDOC011 (uma por demanda). Para iniciar, abra a demanda e use “Criar cotação”."
@@ -45,21 +45,21 @@ export default async function OrcamentosPage({ searchParams }: { searchParams: P
 
       <form className="mb-4 flex flex-wrap items-end gap-3" role="search">
         {board && <input type="hidden" name="visao" value="quadro" />}
-        <label className="min-w-0 flex-1 basis-64">
+        <label className="min-w-0 flex-1 basis-48">
           <span className="sr-only">Pesquisar</span>
           <span className="relative block">
             <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
             <input
               name="q"
               defaultValue={q}
-              placeholder="Código (PROP-…, DEM-…), resumo ou cliente"
-              className="w-full rounded-md border border-line bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-navy focus:ring-2 focus:ring-navy/15"
+              placeholder="PROP-…, DEM-…, resumo ou cliente"
+              className="w-full min-h-11 rounded-full border border-line bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-navy focus:ring-2 focus:ring-navy/15"
             />
           </span>
         </label>
         <label className="min-w-0 flex-1 basis-44 sm:flex-none">
           <span className="sr-only">Situação</span>
-          <select name="situacao" defaultValue={situacao} className="w-full rounded-md border border-line bg-white px-3 py-2 text-sm outline-none focus:border-navy">
+          <select name="situacao" defaultValue={situacao} className="w-full min-h-11 rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none focus:border-navy">
             <option value="">Qualquer situação</option>
             {statusKeys.map((k) => (
               <option key={k} value={k}>
@@ -68,7 +68,7 @@ export default async function OrcamentosPage({ searchParams }: { searchParams: P
             ))}
           </select>
         </label>
-        <button type="submit" className="rounded-md border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:border-navy/40">
+        <button type="submit" className="min-h-11 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:border-navy/40">
           Filtrar
         </button>
         <span className="ml-auto">
@@ -80,7 +80,7 @@ export default async function OrcamentosPage({ searchParams }: { searchParams: P
       </Suspense>
 
       {error ? (
-        <p role="alert" className="rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
+        <p role="alert" className="rounded-2xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
           Não foi possível carregar os orçamentos.
         </p>
       ) : board ? (
@@ -115,9 +115,9 @@ export default async function OrcamentosPage({ searchParams }: { searchParams: P
         </>
       ) : (
         <>
-          <div className="hidden overflow-hidden rounded-xl border border-line bg-white md:block">
+          <div className="hidden overflow-hidden rounded-3xl border border-line/70 bg-white shadow-card md:block">
             <table className="w-full text-left text-sm">
-              <thead className="bg-navy text-xs uppercase tracking-wide text-white">
+              <thead className="border-b border-line/70 bg-tint/60 text-xs text-muted">
                 <tr>
                   <th className="px-4 py-2.5 font-semibold">Código</th>
                   <th className="px-4 py-2.5 font-semibold">Demanda</th>
@@ -159,7 +159,7 @@ export default async function OrcamentosPage({ searchParams }: { searchParams: P
           <ul className="space-y-2 md:hidden">
             {rows.map((r) => (
               <li key={r.id}>
-                <Link href={`/orcamentos/${r.id}`} className="block rounded-xl border border-line bg-white p-3 active:bg-surface">
+                <Link href={`/orcamentos/${r.id}`} className="block rounded-3xl border border-line/70 bg-white shadow-card p-3 active:bg-surface">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-xs font-semibold text-navy">{r.quote_code}</span>
                     <QuoteStatusPill status={r.status} />
@@ -178,7 +178,7 @@ export default async function OrcamentosPage({ searchParams }: { searchParams: P
           </ul>
 
           {rows.length === 0 && (
-            <p className="rounded-xl border border-line bg-white px-4 py-10 text-center text-sm text-muted">
+            <p className="rounded-3xl border border-line/70 bg-white shadow-card px-4 py-10 text-center text-sm text-muted">
               {q || situacao ? "Nenhum orçamento encontrado." :"Nenhum orçamento ainda. Crie a cotação a partir de uma demanda."}
             </p>
           )}

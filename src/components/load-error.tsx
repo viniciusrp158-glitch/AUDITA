@@ -41,7 +41,7 @@ export function LoadError({ reset, digest }: { reset: () => void; digest?: strin
   }, []);
 
   return (
-    <div role="alert" className="mx-auto max-w-lg rounded-xl border border-line bg-white p-6 text-center" data-testid="load-error">
+    <div role="alert" className="mx-auto max-w-lg rounded-3xl border border-line/70 bg-white shadow-card p-6 text-center" data-testid="load-error">
       <h1 className="text-base font-semibold text-ink">Não foi possível carregar esta tela</h1>
       <p className="mt-2 text-sm leading-relaxed text-muted">
         A conexão com o servidor falhou por um instante. Nenhum dado foi perdido. Tente de novo; se o problema
@@ -51,14 +51,14 @@ export function LoadError({ reset, digest }: { reset: () => void; digest?: strin
         <button
           type="button"
           onClick={retry}
-          className="inline-flex items-center gap-2 rounded-md bg-navy px-4 py-2 text-sm font-semibold text-white transition hover:bg-navy-700"
+          className="inline-flex items-center gap-2 min-h-11 rounded-full bg-navy px-5 py-2 text-sm font-bold text-white transition hover:bg-navy-700"
         >
           Tentar de novo
         </button>
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="inline-flex items-center gap-2 rounded-md border border-line bg-white px-4 py-2 text-sm font-semibold text-ink transition hover:border-navy/40"
+          className="inline-flex items-center gap-2 min-h-11 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-ink transition hover:border-navy/40"
         >
           Recarregar a página
         </button>

@@ -45,7 +45,7 @@ export default async function NovoClientePage({ searchParams }: { searchParams: 
               </Alert>
             </div>
           )}
-          <div className="max-w-4xl rounded-xl border border-line bg-white p-6">
+          <div className="max-w-4xl rounded-3xl border border-line/70 bg-white shadow-card p-6">
             <ClientForm
               action={createClientAction}
               submitLabel="Cadastrar cliente"

@@ -25,7 +25,7 @@ export default async function EditarDemandaPage({ params }: { params: Promise<{ 
       <div className="mb-4">
         <CodeBadge code={d.demand_code} />
       </div>
-      <div className="max-w-4xl rounded-xl border border-line bg-white p-4 sm:p-6">
+      <div className="max-w-4xl rounded-3xl border border-line/70 bg-white shadow-card p-4 sm:p-6">
         <DemandForm
           action={updateDemandAction.bind(null, d.id)}
           options={options}

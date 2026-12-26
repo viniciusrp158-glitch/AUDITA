@@ -61,10 +61,10 @@ export function InviteForm() {
             {created.link}
           </code>
           <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" onClick={share} className="inline-flex items-center gap-2 rounded-md bg-navy px-4 py-2 text-sm font-semibold text-white hover:bg-navy-700">
+            <button type="button" onClick={share} className="inline-flex items-center gap-2 min-h-11 rounded-full bg-navy px-5 py-2 text-sm font-bold text-white hover:bg-navy-700">
               <Share2 size={16} /> Compartilhar
             </button>
-            <button type="button" onClick={copy} className="inline-flex items-center gap-2 rounded-md border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:border-navy/40">
+            <button type="button" onClick={copy} className="inline-flex items-center gap-2 min-h-11 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:border-navy/40">
               {copied ? <Check size={16} className="text-ok" /> : <Copy size={16} />} {copied ? "Copiado" : "Copiar mensagem"}
             </button>
           </div>

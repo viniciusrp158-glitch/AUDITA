@@ -3,3 +3,6 @@ proxy/htpasswd/
 borda/letsencrypt/
 **/.env
 **/web.env
+**/robos.env
+**/robos.pausado
+**/robos-dev.env

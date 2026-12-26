@@ -21,9 +21,9 @@ export default async function NichosPage() {
         title="Nichos e palavras-chave"
         description="Cada nicho liga códigos de CNAE da Receita aos serviços liberados no catálogo. Serviços que deixarem de estar liberados não são sugeridos."
       />
-      <div className="mb-6 overflow-x-auto rounded-xl border border-line bg-white">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-navy text-xs uppercase tracking-wide text-white">
+      <div className="mb-6 overflow-x-auto rounded-3xl border border-line/70 bg-white shadow-card">
+        <table className="table-cards w-full divide-y divide-line text-left text-sm">
+          <thead className="border-b border-line/70 bg-tint/60 text-xs text-muted">
             <tr>
               <th className="px-4 py-2.5 font-semibold">Nicho</th>
               <th className="px-4 py-2.5 font-semibold">CNAE (início do código)</th>
@@ -40,21 +40,21 @@ export default async function NichosPage() {
                   </Link>
                   {n.isEntry && <span className="ml-2 rounded-full bg-ok/10 px-2 py-0.5 text-xs font-semibold text-ok">Entrada</span>}
                 </td>
-                <td className="px-4 py-3 font-mono text-xs text-muted">{n.cnaePrefixes.join(", ")}</td>
-                <td className="px-4 py-3">
+                <td data-label="CNAE (início do código)" className="cell-full px-4 py-3 font-mono text-xs text-muted">{n.cnaePrefixes.join(", ")}</td>
+                <td data-label="Serviços ligados" className="cell-full px-4 py-3">
                   <ul className="flex flex-wrap gap-1.5">
                     {n.serviceCodes.map((c) => (
                       <li
                         key={c}
                         title={released.names.get(c) ?? "Não liberado no catálogo: não é sugerido"}
-                        className={`rounded-md border px-1.5 py-0.5 font-mono text-xs ${released.codes.has(c) ? "border-line text-ink" : "border-dashed border-line text-muted line-through"}`}
+                        className={`rounded-lg border px-1.5 py-0.5 font-mono text-xs ${released.codes.has(c) ? "border-line text-ink" : "border-dashed border-line text-muted line-through"}`}
                       >
                         {c}
                       </li>
                     ))}
                   </ul>
                 </td>
-                <td className="px-4 py-3 text-muted">{n.status === "ativo" ? "Ativo" : "Inativo"}</td>
+                <td data-label="Situação" className="px-4 py-3 text-muted">{n.status === "ativo" ? "Ativo" : "Inativo"}</td>
               </tr>
             ))}
           </tbody>
@@ -64,7 +64,7 @@ export default async function NichosPage() {
       <section aria-label="Editar nichos" className="mb-6 space-y-2">
         <h2 className="text-sm font-semibold text-ink">Editar ou criar nichos</h2>
         {[...niches, null].map((n) => (
-          <details key={n?.id ?? "novo"} className="rounded-xl border border-line bg-white">
+          <details key={n?.id ?? "novo"} className="rounded-3xl border border-line/70 bg-white shadow-card">
             <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-ink">{n ? n.name : "+ Novo nicho"}</summary>
             <div className="border-t border-line p-4">
               <NicheForm

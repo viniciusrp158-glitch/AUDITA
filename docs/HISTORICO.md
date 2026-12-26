@@ -2325,6 +2325,118 @@ Desempenho: pesquisa "construção até 50 km" com o banco frio levou 47 s; depo
 - **Produção:** imagem `audita-site:20261225-artigo` (só o container `audita-site`), testada na porta privada; `/artigos/` e o sitemap conferidos (200).
 - **Para voltar:** em `~/audita/audita-sistema`: `cp .env.bak-20261225-artigo .env && docker compose up -d site`.
 
+## V2 — App no celular, ondas 1 e 2 (25/12/2026, ramo `feat/v2-app-visual`, aguardando validação do Diretor)
+
+**Pedido do Diretor:** uso quase só pelo iPhone, imersão no estilo de apps de viagem (Skyscanner como referência, sem
+copiar), telas diretas, notificação das 8h que abre a lista do dia. Espec.: `docs/ESPEC_APP_CELULAR_E_ROBOS.md`.
+
+Entregue:
+- **Onda 1 (visual):** tema Automático/Claro/Escuro sem piscar (Automático = nulo em `app_users.theme`, sem migração);
+  barra inferior flutuante Início · Hoje · Prospectar · Perfil (operador: Clientes no lugar do Início); Início com
+  círculos, carrossel e "Continue de onde parou" (só no aparelho); indicadores em `/indicadores`; Perfil em cartões com
+  todos os módulos; revisão de todas as telas a 390 px (tabelas viram cartões, botão principal flutuante, cabeçalhos curtos).
+- **Onda 2 (com o R1 dos robôs, `feat/r1-robos` juntado):** `/hoje` com `getHoje()` — anel x de 20, "Por onde
+  começar", contato a contato (Abrir WhatsApp com a mensagem pronta e resultado em 1 toque), retornos, "Precisa de
+  você" (aprovar texto ou pedir ajuste com observação obrigatória, lembrete feito, aviso visto), demandas e propostas
+  (até 3 por bloco), rodapé dos robôs só para admin; selo da aba com `getHojeSelo()`; `clearBadge` ao abrir o Hoje;
+  service worker registrado na casca sem pedir permissão; Perfil com "Notificações neste aparelho" no topo.
+  `/hoje/exemplo`: dados fictícios [TESTE], só fora da produção e só admin, nada gravado.
+- Nenhuma regra de permissão ou de negócio alterada; `NAV_ROLES` só ganhou `/hoje` (admin, operador) e `/indicadores` (admin).
+
+Testes (25/12/2026): typecheck e build OK; `eslint src tests` 0 erros; unitários 184/185 (a falha é antiga:
+`ca12-escopo` aponta `tests/e2e-site/site.spec.ts`, não alterado); e2e no ambiente de TESTES: `v2-celular` 4/4,
+`v2-hoje` 6/6, A frente A, I1, I2, I4, I8, P1, P5, P6, P7, P9, V1.1, responsivo (360 e 768) e erro de conexão passando.
+Falhas do ambiente de testes, não do V2: I7 (acervo oficial AUDDOC010/011 e M01 não carregado lá) e I9.1 (o admin de
+teste não é usuário mestre lá). A migração R1 ainda não está aplicada no ambiente de testes, por isso a fila e a
+aprovação reais foram testadas pela página de exemplo. Capturas em `_telas_v2/` (fora do Git).
+
+## AUDDOC020 Rev.02 (rascunho) — robôs da prospecção, rotina do Diretor e tráfego pago (25/12/2026)
+
+- **Decisões do Diretor (25/12/2026):** prospecção diária com 20 contatos por dia útil preparados por robô no servidor,
+  só de empresas que publicam o WhatsApp no próprio site (com a evidência guardada), envio assistido pelo app, sem
+  disparo automático de WhatsApp e sem verificadores de número; cadência de 3 e-mails pelo Brevo (2º, 7º e 14º dia),
+  só para domínio próprio, com descadastro, limite diário e pausa por devolução, textos só depois da aprovação no app;
+  oferta de entrada (diagnóstico gratuito de 30 min: NR-1 com riscos psicossociais, PGR e treinamentos obrigatórios;
+  os treinamentos são a primeira venda); 1 h por dia de vendas e notificação às 8h que abre a tela Hoje; guardião dos
+  robôs; tráfego pago com teto de R$ 80/mês a partir de fevereiro de 2027, teste de 3 meses e robô dedicado
+  (detalhamento em fevereiro); parcerias só em estudo; robôs no servidor atual, sem custo adicional.
+- **Por que Rev.02, e não um novo rascunho da Rev.01:** na Biblioteca o arquivo de uma revisão é permanente (trava
+  `library_revisions_before_write`) e o número não se repete (`unique (document_id, revision)`, inclusive para
+  revisão cancelada). Um rascunho pode ser cancelado (`cancel_library_revision`; o registro e o arquivo ficam), mas
+  não substituído. Caminho adotado: Rev.02 gerada a partir da Rev.01, com todo o conteúdo dela; cancelar o rascunho da
+  Rev.01 (com o OK do Diretor) e aprovar só a Rev.02. A publicação não confere a ordem das revisões: aprovar a Rev.01
+  depois da Rev.02 tornaria a Rev.01 vigente.
+- **AUDDOC020 Rev.02** (`scripts/biblioteca/auddoc020-rev02.ts`, mesmo gerador de Word das revisões anteriores; a
+  diferença para o script da Rev.01 se limita às decisões acima): escopo; seção 2 (custo, WhatsApp, e-mail, meta e 7
+  temas novos); fonte "Site da própria empresa"; Brevo com a cadência; RP-24 a RP-27; RNF-P03 e novo RNF-P07; controle
+  de revisões (Rev.01 como rascunho não aprovado, incorporado à Rev.02).
+- **Conferência:** o Word abriu o arquivo sem erro (6 páginas, 6 tabelas); texto extraído sem caracteres quebrados,
+  com as 7 seções, cabeçalho e rodapé na Rev.02; prévia em PDF e as 6 páginas conferidas em imagem. Cosmético: o
+  título "7. Controle de revisões" fica no fim da página 5 e a tabela na 6 (o gerador não prende o título à tabela).
+  SHA-256 do arquivo gerado: `9e90067c…dacbed`.
+- **Registro na Biblioteca (25/12/2026, 18h20):** backup completo antes (`audita-sistema-backup`, arquivos de
+  `2026-12-25_1816`, gzip do banco íntegro; a limpeza dos backups antigos avisou falta de permissão na pasta `/root`, sem
+  efeito no backup: na próxima vez, rodar a partir de `/tmp`), depois `publicar-revisao.sh rascunho AUDDOC020 Rev.02`:
+  envio ao Storage 200 e revisão registrada como rascunho, SHA-256 `9e90067c…dacbed` igual ao conferido. Situação no
+  banco: Rev.00 vigente, Rev.01 rascunho, Rev.02 rascunho. Falta o Diretor cancelar o rascunho da Rev.01 e aprovar a
+  Rev.02 na Biblioteca; a Rev.00 continua vigente até lá.
+
+## 26/12/2026 — Publicação do V2 (app no celular) e dos robôs R1 na produção
+
+- **Auditoria independente:** R1 bloqueado na primeira passada (mesma empresa repetida na fila: matriz e filiais;
+  resumo das 8h podendo ficar sem push; silêncio 20h–7h só na criação). Corrigido (`3d93ba1`, `af944a0`, `bcd77b6`) e
+  reauditado: **aprovado**. V2: **liberado com ressalvas**; ressalvas corrigidas (`444fe71`: `/hoje/exemplo` só com
+  `NEXT_PUBLIC_APP_ENV=desenvolvimento`, um número só no topo do Hoje, contraste `--color-soft`, logo em placa,
+  "Só a diretoria aprova").
+- **Decisão do Diretor (26/12, no chat):** os resumos das 8h e da semana vão **só para ele** (usuário mestre); os alertas
+  do guardião vão para mestre e comestre (`5eb7ebe`).
+- **Ambiente de testes (auditadev):** migração `20261226120000_r1_robos_celular` aplicada; textos propostos carregados
+  ("aguardando aprovação"); robô `audita-robos:20261226-r1dev` rodado avulso: guardião ok, pesquisador lendo sites,
+  fila montada com relógio de teste (dia útil), resumo sem destinatário (o banco de testes não tem usuário mestre —
+  esperado).
+- **Problema achado no teste real e corrigido:** a consulta `robo_candidatos_pesquisa` levava minutos com a carteira
+  completa (o planejador recalculava a contagem de domínios para cada candidato). Migração nova
+  `20261226140000_r1_pesquisa_rapida` (só substitui o corpo da função, mesma assinatura e regras; CTEs materializadas):
+  6 s no banco de testes e ~15 s na produção. Testes de integração R1 19/19 depois da mudança.
+- **Testes do ramo final** (`feat/v2-app-visual`, com o develop juntado): typecheck ok; unitários 186/187 (a falha é a
+  antiga `ca12-escopo`, de `tests/e2e-site/site.spec.ts`, fora desta entrega); integração R1 + prospecção ok; e2e do V2
+  no ambiente de testes (celular 390×844 e computador) conforme a entrada anterior.
+- **Produção (madrugada de 26/12, pouco uso):**
+  - backup `2026-12-26_0005` (db, storage, env, web-env) antes de tudo;
+  - migrações `20261226120000` e `20261226140000` aplicadas em `audita-db`; textos propostos e lembrete de 01/02/2027
+    (tráfego pago, R$ 80/mês) carregados;
+  - `robos.env` (600, fora do Git) com chaves VAPID geradas no servidor, cópia da `AUDITA_SECRETS_KEY`,
+    `ROBO_AMBIENTE=producao` e login do papel `audita_robo` com senha gerada por `openssl` (pela entrada padrão);
+  - `VAPID_PUBLIC_KEY` no `web.env`; imagem `audita-sistema:20261226-v2` testada antes na porta privada 3299 (login 200,
+    `/hoje` e `/perfil` 307 sem sessão, `sw.js` 200, chave VAPID 200, descadastro 200) e publicada; `audita-web` healthy;
+  - serviço `robos` (`audita-robos:20261226-v2`) ligado: healthy, guardião ok, pesquisador em andamento sem saturar o
+    banco; vigia `audita-robos-vigia` no cron a cada 30 min (`status`: running healthy); `audita-email` (modo enviar) e
+    `audita-sistema-backup` (inclui `robos.env`) atualizados.
+- **Para voltar:** em `~/audita/audita-sistema`: `touch robos.pausado && docker compose stop robos`;
+  `cp .env.bak-20261226-v2 .env && cp web.env.bak-20261226-v2 web.env && cp docker-compose.yml.bak-20261226-v2 docker-compose.yml && docker compose up -d web`
+  (imagem anterior `audita-sistema:20261120-biblioteca1`). As migrações são aditivas e ficam.
+- **Validação do Diretor no iPhone (26/12, 01h23):** app instalado na Tela de Início, notificações ativadas no Perfil e
+  notificação de teste recebida (despachante: 1 aviso · 1 entrega; inscrição "iPhone" ativa). Critério da seção 9 cumprido.
+- **Pendente:**
+  aprovação dos textos na tela Hoje; `ROBO_ALERTA_EMAIL` não configurado (o aviso de robô parado fica no log e no push
+  do guardião).
+
+## 26/12/2026 — Correções V3a pedidas pelo Diretor (logo, Voltar, datas)
+
+- **Logo:** versão em cor (fundo transparente) no tema claro e **negativa** no escuro, sem placa branca (arquivos
+  enviados pelo Diretor, `public/brand/audita-logo-cor.png` e `audita-logo-negativa.png`; versões previstas no
+  AUDDOC003 Rev.01). Regras explícitas `.logo-cor`/`.logo-negativa` no CSS.
+- **Erro 404 ao voltar:** no app instalado o `document.referrer` não muda na navegação interna, e o Voltar "subia um
+  nível" para endereços sem página (ex.: `/prospeccao/leads`). Agora há a pilha de telas visitadas e, sem histórico,
+  a tela-mãe existente (`src/lib/nav/parent.ts`; lead → funil). Teste `tests/unit/v3-voltar.test.ts` (4/4) confere a
+  lista de telas com as páginas reais.
+- **Campos de data no iPhone** saindo da tela: sem aparência nativa e sem largura mínima.
+- **Testes:** typecheck ok; unitários 190/191 (falha antiga `ca12-escopo`); conferência no ambiente de testes
+  (iPhone 13, claro e escuro): logo certa, Voltar do lead aberto direto → funil, Voltar interno → funil, campos de data
+  dentro da tela (largura do documento = 390).
+- **Produção:** backup `2026-12-26_1219`; imagem `audita-sistema:20261226-v3a` testada na porta 3299 e publicada.
+  Para voltar: `AUDITA_WEB_TAG=20261226-v2` (`.env.bak-20261226-v3a`).
+
 ## Artigos — 26/12/2026 (publicação automática)
 
 - **No ar hoje:** nenhum artigo novo (não há data da pauta em 26/12; execução iniciada à mão num sábado). Seguem no ar os 5 já

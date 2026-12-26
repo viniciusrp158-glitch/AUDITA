@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Avatar } from "@/components/ui";
 import { ChevronDown, Crown, KeyRound, Lock, Palette, ShieldCheck, UserPlus, UserRound, UsersRound } from "lucide-react";
 import { MfaDisable, MfaEnroll } from "@/components/mfa-forms";
 import { createClient } from "@/lib/supabase/server";
@@ -8,7 +9,8 @@ import { formatDateTime } from "@/lib/format";
 import { LEVEL_HINT, ROLE_LABEL, type AccessLevel } from "@/lib/permissions";
 import { getThemeCookie } from "@/lib/theme";
 import { createUserAction, listManagedUsers, resetPasswordAction, updateAccessAction, updateProfileAction } from "./actions";
-import { AccessForm, CreateUserForm, ProfileForm, ResetPasswordForm, ThemeChoice } from "./conta-forms";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { AccessForm, CreateUserForm, ProfileForm, ResetPasswordForm } from "./conta-forms";
 
 export const metadata = { title: "Minha conta" };
 
@@ -27,7 +29,7 @@ function Section({
   testid?: string;
 }) {
   return (
-    <details className="group rounded-xl border border-line bg-white" data-testid={testid}>
+    <details className="group rounded-3xl border border-line/70 bg-white shadow-card" data-testid={testid}>
       <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl px-4 py-4 hover:bg-surface/60 sm:px-6 [&::-webkit-details-marker]:hidden">
         <Icon size={22} className="shrink-0 text-navy" aria-hidden />
         <span className="flex-1 text-base font-semibold text-ink">{title}</span>
@@ -63,7 +65,8 @@ function MasterBadge() {
 
 export default async function ContaPage() {
   const user = await requireAppUser();
-  const theme = user.theme ?? (await getThemeCookie());
+  // O cookie acompanha a conta (gravado no login e a cada troca) e é o que a tela está mostrando
+  const theme = await getThemeCookie();
   const managed = user.isMaster ? await listManagedUsers() : null;
   const { data: factors } = await (await createClient()).auth.mfa.listFactors();
   const mfaActive = (factors?.totp ?? []).some((f) => f.status === "verified");
@@ -72,19 +75,17 @@ export default async function ContaPage() {
     <>
       <div className="mb-6">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">Minha conta</h1>
+          <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink sm:text-3xl">Minha conta</h1>
           {user.isMaster && <MasterBadge />}
         </div>
         <p className="mt-1 text-sm text-muted">Suas informações, aparência, segurança{user.isMaster ? " e os usuários do sistema AUDITA" : ""}.</p>
       </div>
 
       <div className="space-y-3">
-        <section className="mb-3 flex flex-wrap items-center gap-4 rounded-xl border border-line bg-white p-4 sm:p-6" aria-label="Resumo da conta">
-          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-surface text-navy" aria-hidden>
-            <UserRound size={30} />
-          </span>
+        <section className="mb-3 flex flex-wrap items-center gap-4 rounded-3xl border border-line/70 bg-white shadow-card p-4 sm:p-6" aria-label="Resumo da conta">
+          <Avatar name={user.fullName} size={64} />
           <div className="min-w-0">
-            <p className="break-words text-lg font-semibold text-ink" data-testid="account-name">
+            <p className="break-words text-lg font-bold text-ink" data-testid="account-name">
               {user.fullName}
             </p>
             <p className="break-all text-sm text-muted">{user.email}</p>
@@ -107,8 +108,10 @@ export default async function ContaPage() {
           </div>
         </Section>
 
-        <Section icon={Palette} title="Aparência" description="Tema da interface. Também pode ser trocado no canto inferior do menu.">
-          <ThemeChoice initial={theme} />
+        <Section icon={Palette} title="Aparência" description="Automático segue o modo claro/escuro do aparelho. Também pode ser trocado no Perfil.">
+          <div className="max-w-md">
+            <ThemeToggle initial={theme} />
+          </div>
           <p className="mt-2 text-xs text-muted">Propostas e documentos emitidos (PDF/Word) não mudam com o tema.</p>
         </Section>
 
@@ -123,7 +126,7 @@ export default async function ContaPage() {
             </div>
             <Link
               href="/atualizar-senha"
-              className="rounded-md border border-line bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-navy/40"
+              className="min-h-11 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-navy/40"
             >
               Alterar
             </Link>

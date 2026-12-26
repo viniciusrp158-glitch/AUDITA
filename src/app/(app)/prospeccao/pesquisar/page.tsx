@@ -50,7 +50,7 @@ export default async function PesquisarPage({ searchParams }: { searchParams: Pr
     if (filters.q) u.set("q", filters.q);
     return `?${u}`;
   };
-  const sel = "w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-navy focus:ring-2 focus:ring-navy/15";
+  const sel = "w-full min-h-11 rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-navy focus:ring-2 focus:ring-navy/15";
   const chk = "flex items-center gap-2 text-sm text-ink";
 
   return (
@@ -60,7 +60,7 @@ export default async function PesquisarPage({ searchParams }: { searchParams: Pr
         description={pub ? `Base pública de CNPJ da Receita Federal, publicação ${pub.reference}: empresas ativas de SP que não são MEI nem empresário individual.` : "A base pública de CNPJ ainda não foi carregada no sistema."}
       />
       <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
-        <form role="search" className="space-y-4 self-start rounded-xl border border-line bg-white p-4">
+        <form role="search" className="space-y-4 self-start rounded-3xl border border-line/70 bg-white shadow-card p-4">
           <input type="hidden" name="run" value="1" />
           <label className="block text-sm font-medium text-ink">
             Nicho
@@ -119,7 +119,7 @@ export default async function PesquisarPage({ searchParams }: { searchParams: Pr
               <input type="checkbox" name="todas" value="1" defaultChecked={!filters.hideKnown} className="size-4" /> Mostrar também leads, clientes e &quot;não contatar&quot;
             </label>
           </fieldset>
-          <button type="submit" className="w-full rounded-md bg-navy px-4 py-2.5 text-sm font-semibold text-white hover:bg-navy-700">
+          <button type="submit" className="w-full min-h-11 rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white hover:bg-navy-700">
             Pesquisar
           </button>
         </form>

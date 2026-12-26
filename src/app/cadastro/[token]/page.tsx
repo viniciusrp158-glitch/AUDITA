@@ -44,7 +44,7 @@ export default async function CadastroPage({ params }: { params: Promise<{ token
     const m = MESSAGES[ctx.status] ?? MESSAGES.invalido;
     return (
       <Shell>
-        <div className="rounded-xl border border-line bg-white p-6 text-center">
+        <div className="rounded-3xl border border-line/70 bg-white shadow-card p-6 text-center">
           <h1 className="text-xl font-semibold text-ink">{m.title}</h1>
           <p className="mt-2 text-sm text-muted">{m.text}</p>
         </div>

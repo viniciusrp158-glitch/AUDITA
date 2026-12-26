@@ -74,7 +74,7 @@ export default async function SolicitacaoPage({
 
   return (
     <>
-      <Link href="/clientes/solicitacoes" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-navy">
+      <Link href="/clientes/solicitacoes" className="mb-4 hidden items-center gap-1 text-sm text-muted hover:text-navy lg:inline-flex">
         <ArrowLeft size={14} /> Solicitações
       </Link>
       <header className="mb-5">
@@ -82,7 +82,7 @@ export default async function SolicitacaoPage({
           <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${st?.cls}`}>{st?.label}</span>
           {req.client_invites?.is_test && <TestBadge />}
         </div>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink">{req.payload.client.legal_name}</h1>
+        <h1 className="mt-2 text-xl font-extrabold leading-tight tracking-tight text-ink sm:text-2xl">{req.payload.client.legal_name}</h1>
         <p className="text-sm text-muted">
           Link enviado para {req.client_invites?.recipient ?? "—"} · recebida em {formatDateTime(req.submitted_at)} · termo{" "}
           {req.terms_version} aceito em {formatDateTime(req.terms_accepted_at)}

@@ -3,6 +3,8 @@
 #
 #   audita-email status     mostra a configuração atual (sem exibir usuário completo nem senha)
 #   audita-email producao   pede os dados do SMTP do Brevo (a chave é digitada sem aparecer na tela) e reinicia o Auth
+#   audita-email enviar PARA "ASSUNTO" "TEXTO"   envia um aviso curto em texto (usado pelo vigia do robô,
+#                           bin/audita-robos-vigia), pelo mesmo SMTP do Auth, com TLS verificado; não mostra a senha
 #
 # Brevo: servidor smtp-relay.brevo.com, porta 587; o "usuário" é o Login SMTP (…@smtp-brevo.com), não a chave.
 set -e
@@ -48,5 +50,51 @@ case "${1:-status}" in
     cd /home/deploy/audita/supabase-audita && docker compose up -d auth >/dev/null 2>&1
     echo "Pronto. Teste: na tela de login, use 'Esqueci minha senha' com o seu e-mail."
     ;;
-  *) sed -n 2,7p "$0"; exit 1 ;;
+  enviar)
+    [ $# -eq 4 ] || { echo "Uso: audita-email enviar PARA \"ASSUNTO\" \"TEXTO\""; exit 1; }
+    python3 - "$ENV" "$2" "$3" "$4" <<'PY'
+import smtplib, ssl, sys
+from email.message import EmailMessage
+from email.utils import formataddr, formatdate, make_msgid
+path, para, assunto, texto = sys.argv[1:5]
+env = {}
+for linha in open(path, encoding="utf-8"):
+    linha = linha.strip()
+    if not linha or linha.startswith("#") or "=" not in linha:
+        continue
+    k, v = linha.split("=", 1)
+    if len(v) >= 2 and v[0] == v[-1] and v[0] in "'\"":
+        v = v[1:-1]
+    env[k] = v
+host, porta = env.get("SMTP_HOST", ""), int(env.get("SMTP_PORT") or 587)
+usuario, senha = env.get("SMTP_USER", ""), env.get("SMTP_PASS", "")
+remetente = env.get("SMTP_ADMIN_EMAIL", "")
+if not (host and remetente) or "@" not in para or "\n" in para:
+    sys.exit("SMTP não configurado (audita-email producao) ou destinatário inválido.")
+m = EmailMessage()
+m["From"] = formataddr((env.get("SMTP_SENDER_NAME") or "AUDITA", remetente))
+m["To"] = para
+m["Subject"] = assunto[:150]
+m["Date"] = formatdate(localtime=True)
+m["Message-ID"] = make_msgid(domain=remetente.split("@")[-1])
+m.set_content(texto[:4000] + "\n\n— Aviso automático do servidor do AUDITA.\n")
+# TLS sempre verificado (cadeia de certificados e nome do servidor), como em bin/auditahub-notificacoes
+contexto = ssl.create_default_context()
+if porta == 465:
+    smtp = smtplib.SMTP_SSL(host, porta, timeout=30, context=contexto)
+else:
+    smtp = smtplib.SMTP(host, porta, timeout=30)
+    smtp.ehlo()
+    smtp.starttls(context=contexto)
+    smtp.ehlo()
+try:
+    if usuario:
+        smtp.login(usuario, senha)
+    smtp.send_message(m)
+finally:
+    smtp.quit()
+print("Aviso enviado.")
+PY
+    ;;
+  *) sed -n 2,10p "$0"; exit 1 ;;
 esac

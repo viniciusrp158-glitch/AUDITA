@@ -30,7 +30,7 @@ export default async function InstitucionalVersaoPage({
 
   return (
     <>
-      <Link href="/configuracoes/institucional" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-navy">
+      <Link href="/configuracoes/institucional" className="mb-4 hidden items-center gap-1 text-sm text-muted hover:text-navy lg:inline-flex">
         <ArrowLeft size={16} /> Dados institucionais
       </Link>
       <header className="mb-6">

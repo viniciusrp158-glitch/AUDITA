@@ -33,6 +33,7 @@ import { getContractByQuote } from "@/lib/execucao/queries";
 import { createContractAction } from "../../demandas/servicos/actions";
 import { QuoteContentForm } from "./quote-forms";
 import { withBase } from "@/lib/base-path";
+import { TrackVisit } from "@/components/recent";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -71,7 +72,7 @@ function DocLinks({ quoteId, rev }: { quoteId: string; rev: QuoteRevision }) {
           <a
             key={d.id}
             href={withBase(`/orcamentos/${quoteId}/documentos/${d.id}`)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-3 py-1.5 text-xs font-semibold text-navy hover:border-navy/40"
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-navy hover:border-navy/40"
             title={`SHA-256 ${d.sha256}`}
           >
             <Download size={14} /> {d.kind.toUpperCase()}
@@ -122,7 +123,8 @@ export default async function OrcamentoPage({
 
   return (
     <>
-      <Link href="/orcamentos" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-navy">
+      <TrackVisit kind="orcamento" title={quote.clients.trade_name || quote.clients.legal_name} detail={quote.quote_code} />
+      <Link href="/orcamentos" className="mb-4 hidden items-center gap-1 text-sm text-muted hover:text-navy lg:inline-flex">
         <ArrowLeft size={16} /> Orçamentos
       </Link>
       <header className="mb-6">
@@ -133,7 +135,7 @@ export default async function OrcamentoPage({
           {expired && <ExpiredBadge />}
           {quote.is_test && <TestBadge />}
         </div>
-        <h1 className="mt-2 break-words text-2xl font-semibold tracking-tight text-ink">{quote.demands.summary}</h1>
+        <h1 className="mt-2 break-words text-xl font-extrabold leading-tight tracking-tight text-ink sm:text-2xl">{quote.demands.summary}</h1>
         <p className="mt-1 text-sm text-muted">
           <Link href={`/clientes/${quote.clients.id}`} className="hover:text-navy hover:underline">
             {quote.clients.client_code} — {quote.clients.trade_name || quote.clients.legal_name}
@@ -339,7 +341,7 @@ export default async function OrcamentoPage({
 
         <aside className="min-w-0 space-y-6 lg:sticky lg:top-4 lg:self-start">
           {!isAdmin ? (
-            <section className="rounded-xl border border-line bg-white p-4 text-sm" aria-label="Situação" data-testid="operator-flow">
+            <section className="rounded-3xl border border-line/70 bg-white shadow-card p-4 text-sm" aria-label="Situação" data-testid="operator-flow">
               <p className="font-semibold text-ink">Situação: {quote.status === "rascunho" ? "em preparação" : "com o administrador"}</p>
               <p className="mt-1 text-xs text-muted">
                 Quando os itens e o conteúdo estiverem prontos, avise o administrador para conferir os valores, concluir a revisão e emitir a
@@ -348,7 +350,7 @@ export default async function OrcamentoPage({
             </section>
           ) : (
           <>
-          <section className="rounded-xl border border-line bg-white" aria-label="Totais">
+          <section className="rounded-3xl border border-line/70 bg-white shadow-card" aria-label="Totais">
             <div className="border-b border-line bg-navy px-4 py-2.5 text-sm font-semibold text-white">Totais</div>
             <div className="space-y-3 p-4 text-sm">
               {(["unica", "mensal"] as const).map((p) => {
@@ -371,7 +373,7 @@ export default async function OrcamentoPage({
             </div>
           </section>
 
-          <section className="rounded-xl border border-line bg-white" aria-label="Fluxo da proposta" data-testid="flow">
+          <section className="rounded-3xl border border-line/70 bg-white shadow-card" aria-label="Fluxo da proposta" data-testid="flow">
             <div className="flex items-center gap-2 border-b border-line px-4 py-2.5 text-sm font-semibold text-ink">
               <FileText size={16} className="text-green-dark" /> Revisão e emissão
             </div>

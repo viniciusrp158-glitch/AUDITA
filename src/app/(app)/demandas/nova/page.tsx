@@ -20,7 +20,7 @@ export default async function NovaDemandaPage({ searchParams }: { searchParams: 
         title="Nova demanda"
         description="Registre a solicitação em uma única tela. O código DEM é gerado ao salvar; os campos não aplicáveis podem ficar em branco."
       />
-      <div className="max-w-4xl rounded-xl border border-line bg-white p-4 sm:p-6">
+      <div className="max-w-4xl rounded-3xl border border-line/70 bg-white shadow-card p-4 sm:p-6">
         <DemandForm
           action={createDemandAction}
           options={options}

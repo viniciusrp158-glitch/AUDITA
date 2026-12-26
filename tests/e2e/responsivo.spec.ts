@@ -8,6 +8,10 @@ const ADMIN = { email: process.env.TEST_ADMIN_EMAIL!, password: process.env.TEST
 
 const PAGES = [
   "/",
+  "/hoje",
+  "/perfil",
+  "/perfil/ajuda",
+  "/indicadores",
   "/clientes",
   "/clientes/novo",
   "/clientes/convites",
@@ -31,6 +35,9 @@ const PAGES = [
   "/prospeccao/funil",
   "/prospeccao/regioes",
   "/prospeccao/nichos",
+  "/prospeccao/oportunidades",
+  "/prospeccao/resultados",
+  "/treinamentos",
 ];
 
 async function login(page: Page) {
@@ -46,7 +53,8 @@ for (const vp of [
   { name: "tablet 768px", width: 768, height: 1024 },
 ]) {
   test(`sem rolagem horizontal — ${vp.name}`, async ({ browser }) => {
-    test.setTimeout(120_000);
+    // V2: mais telas na lista (Hoje, Perfil, Ajuda, Indicadores, Oportunidades, Resultados, Academy)
+    test.setTimeout(240_000);
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, locale: "pt-BR" });
     const page = await ctx.newPage();
     await login(page);
@@ -64,7 +72,9 @@ for (const vp of [
     const quoteHref = await page.locator('ul a[href^="/empresa/orcamentos/"]').first().getAttribute("href");
     const quoteItemPages = quoteHref ? [`${quoteHref}/itens/novo`] : [];
     await page.goto("/biblioteca?q=AUDDOC010");
-    const libHref = await page.locator('ul a[href^="/empresa/biblioteca/"]').first().getAttribute("href");
+    // O ambiente de testes pode não ter o AUDDOC010 carregado: sem documento, a ficha fica de fora (sem travar o teste)
+    const libLink = page.locator('ul a[href^="/empresa/biblioteca/"]').first();
+    const libHref = (await libLink.count()) ? await libLink.getAttribute("href") : null;
 
     const problems: string[] = [];
     for (const path of [...PAGES, clientHref, serviceHref, demandHref, paramHref, quoteHref, ...quoteItemPages, libHref].filter(Boolean) as string[]) {

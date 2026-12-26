@@ -14,7 +14,7 @@ export function maskOnInput(kind: MaskKind) {
 }
 
 const inputCls =
-  "w-full rounded-md border bg-white px-3 py-2 text-sm text-ink shadow-xs outline-none transition focus:border-navy focus:ring-2 focus:ring-navy/15 disabled:bg-surface disabled:text-muted";
+  "min-h-11 w-full rounded-lg border bg-white px-3.5 py-2 text-sm text-ink outline-none transition focus:border-navy focus:ring-4 focus:ring-navy/10 disabled:bg-surface disabled:text-muted";
 
 type BaseProps = {
   label: string;
@@ -36,7 +36,7 @@ function FieldShell({
 }: BaseProps & { children: React.ReactNode }) {
   return (
     <label className={`block ${className ?? ""}`} htmlFor={name}>
-      <span className="mb-1 block text-sm font-medium text-ink">
+      <span className="mb-1.5 block text-sm font-semibold text-ink">
         {label}
         {required && <span className="text-danger" aria-hidden> *</span>}
       </span>
@@ -173,13 +173,13 @@ export function CheckboxField({
   hint?: string;
 }) {
   return (
-    <label className="flex items-start gap-2 text-sm text-ink">
+    <label className="flex min-h-11 items-start gap-2.5 py-1 text-sm text-ink">
       <input
         type="checkbox"
         name={name}
         defaultChecked={defaultChecked}
         disabled={disabled}
-        className="mt-0.5 size-4 rounded border-line accent-navy"
+        className="mt-0.5 size-5 shrink-0 rounded border-line accent-navy"
       />
       <span>
         {label}
@@ -210,7 +210,7 @@ export function SubmitButton({
     <button
       type="submit"
       disabled={pending}
-      className={`${full ? "w-full" : ""} rounded-md px-4 py-2.5 text-sm font-semibold transition disabled:cursor-wait disabled:opacity-70 ${styles}`}
+      className={`${full ? "w-full" : ""} min-h-12 rounded-full px-5 py-2.5 text-[15px] font-bold transition active:scale-[0.98] disabled:cursor-wait disabled:opacity-70 ${styles}`}
     >
       {pending ? pendingText : children}
     </button>
@@ -224,7 +224,7 @@ export function Alert({ kind, children }: { kind: "error" | "info" | "warning"; 
     warning: "border-warn/40 bg-warn/5 text-warn",
   }[kind];
   return (
-    <div role={kind === "error" ? "alert" : "status"} className={`rounded-md border px-3 py-2 text-sm ${styles}`}>
+    <div role={kind === "error" ? "alert" : "status"} className={`rounded-2xl border px-4 py-3 text-sm ${styles}`}>
       {children}
     </div>
   );

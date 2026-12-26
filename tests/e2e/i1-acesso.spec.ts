@@ -38,11 +38,11 @@ test("usuário autenticado sem autorização é bloqueado", async ({ page }) => 
 test("administrador entra, navega, vê a trilha e sai", async ({ page }) => {
   await login(page, ADMIN.email, ADMIN.password);
   await expect(page).toHaveURL(/\/empresa\/?$/, { timeout: 30_000 });
-  await expect(page.getByRole("heading", { name: /^Olá, / })).toBeVisible();
+  await expect(page.getByTestId("saudacao")).toHaveText(/^(Bom dia|Boa tarde|Boa noite), /);
 
   const menu = page.getByRole("complementary", { name: "Menu principal" });
   // Menu por área (Frente A, 17/11/2026); a Comunicação saiu em 28/10/2026
-  for (const item of ["Início", "Prospecção", "Clientes", "Demandas", "Orçamentos", "Serviços em execução", "Audita Academy", "Caixa", "Biblioteca", "Configurações"]) {
+  for (const item of ["Início", "Hoje", "Prospecção", "Clientes", "Demandas", "Orçamentos", "Serviços em execução", "Audita Academy", "Indicadores", "Caixa", "Biblioteca", "Configurações"]) {
     await expect(menu.getByRole("link", { name: item })).toBeVisible();
   }
   await page.screenshot({ path: `${SHOTS}/03-inicio.png`, fullPage: true });
@@ -67,11 +67,11 @@ test("layout responsivo no celular", async ({ browser }) => {
   await login(page, ADMIN.email, ADMIN.password);
   await expect(page).toHaveURL(/\/empresa\/?$/, { timeout: 30_000 });
   await page.screenshot({ path: `${SHOTS}/05-celular-inicio.png` });
-  await page.getByRole("button", { name: "Abrir menu" }).click();
-  // Com a barra inferior (Frente A), "Orçamentos" aparece também nos atalhos: confere o do menu aberto
-  await expect(page.getByRole("complementary", { name: "Menu principal" }).getByRole("link", { name: "Orçamentos" })).toBeVisible();
+  // V2: sem menu lateral no celular; os módulos ficam nos círculos e no carrossel do Início e em Perfil
+  await expect(page.getByRole("navigation", { name: "Acesso rápido" }).getByRole("link", { name: "Orçamentos" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Atalhos" })).toBeVisible();
-  await page.waitForTimeout(400); // aguarda a animação do menu
+  await page.goto("/perfil");
+  await expect(page.getByTestId("todos-modulos").getByRole("link", { name: "Orçamentos" })).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/06-celular-menu.png` });
   await ctx.close();
 });

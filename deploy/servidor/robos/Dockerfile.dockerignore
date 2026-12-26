@@ -1,0 +1,10 @@
+# Contexto do build da imagem audita-robos (raiz do repositório): só o que o Dockerfile copia.
+# Arquivo lido pelo BuildKit por estar ao lado do Dockerfile com o mesmo nome (Dockerfile.dockerignore).
+*
+!robos/package.json
+!robos/package-lock.json
+!robos/tsconfig.json
+!robos/src/
+!robos/src/**
+!src/lib/prospect/messages.ts
+**/*.env

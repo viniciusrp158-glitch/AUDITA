@@ -7,8 +7,8 @@ import { Alert } from "@/components/form";
 import { ENROLLMENT_SOURCE, ENROLLMENT_STATUS, parseStudentSheet, type StudentInput } from "@/lib/training/labels";
 import { enrollStudentsAction, resendInviteAction, updateEnrollmentAction, type EnrollResult } from "../actions";
 
-const inputCls = "w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-navy focus:ring-2 focus:ring-navy/15";
-const btnPrimary = "rounded-md bg-navy px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-navy-700 disabled:cursor-wait disabled:opacity-70";
+const inputCls = "w-full min-h-11 rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-navy focus:ring-2 focus:ring-navy/15";
+const btnPrimary = "min-h-11 rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-navy-700 disabled:cursor-wait disabled:opacity-70";
 const btnSmall = "rounded-md border border-line bg-white px-2.5 py-1 text-xs font-semibold text-ink transition hover:border-navy/40 disabled:opacity-50";
 
 const SITUACAO: Record<EnrollResult["situacao"], { label: string; ok: boolean }> = {
@@ -96,7 +96,7 @@ export function EnrollPanel({ courseId, defaultAccess, canEnroll }: { courseId: 
     return <Alert kind="warning">Para matricular alunos, publique uma versão do treinamento (aba Versões). Os alunos fazem a versão publicada.</Alert>;
 
   return (
-    <section className="rounded-xl border border-line bg-white p-4 sm:p-5" data-testid="enroll-panel">
+    <section className="rounded-3xl border border-line/70 bg-white shadow-card p-4 sm:p-5" data-testid="enroll-panel">
       <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Forma de matrícula">
         <button type="button" role="tab" aria-selected={mode === "um"} onClick={() => setMode("um")} className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-semibold ${mode === "um" ? "bg-navy text-white" : "border border-line bg-white text-ink"}`}>
           <UserPlus size={15} /> Matricular um aluno
@@ -268,7 +268,7 @@ export function EnrollmentList({ courseId, rows }: { courseId: string; rows: Enr
   const shown = term ? rows.filter((r) => `${r.name} ${r.email} ${r.company ?? ""}`.toLowerCase().includes(term)) : rows;
   if (!rows.length) return <p className="rounded-xl border border-dashed border-line bg-white p-6 text-center text-sm text-muted">Nenhum aluno matriculado ainda.</p>;
   return (
-    <section className="rounded-xl border border-line bg-white" data-testid="enrollment-list">
+    <section className="rounded-3xl border border-line/70 bg-white shadow-card" data-testid="enrollment-list">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
         <h2 className="text-sm font-semibold text-ink">{rows.length} matrícula(s)</h2>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nome, e-mail ou empresa" aria-label="Buscar aluno" className={`${inputCls} max-w-xs`} />

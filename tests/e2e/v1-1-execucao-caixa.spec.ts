@@ -134,9 +134,11 @@ test("serviço contratado: execução, M03, OS-COM/M05, alteração de escopo e 
   await expect(page.getByText("Encerrada").first()).toBeVisible();
 });
 
-test("caixa gerencial: lançamento, quadro mensal, data futura recusada, estorno e indicadores no Início", async ({ page }) => {
+test("caixa gerencial: lançamento, quadro mensal, data futura recusada, estorno e indicadores do caixa", async ({ page }) => {
   const tag = uniqueSuffix();
   await login(page, ADMIN, /\/empresa$/);
+  // V2 (25/12/2026): os indicadores (com o caixa) saíram do Início para /indicadores
+  await page.goto("/empresa/indicadores");
   await expect(page.getByTestId("cash-kpis")).toBeVisible();
   await page.getByRole("link", { name: "Abrir caixa gerencial" }).click();
   await expect(page).toHaveURL(/\/caixa/);

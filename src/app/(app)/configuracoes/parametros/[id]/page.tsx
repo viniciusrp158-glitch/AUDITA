@@ -36,7 +36,7 @@ export default async function ParametroPage({
 
   return (
     <>
-      <Link href="/configuracoes/parametros" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-navy">
+      <Link href="/configuracoes/parametros" className="mb-4 hidden items-center gap-1 text-sm text-muted hover:text-navy lg:inline-flex">
         <ArrowLeft size={16} /> Parâmetros financeiros
       </Link>
       <header className="mb-6">

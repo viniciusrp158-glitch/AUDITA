@@ -42,7 +42,7 @@ export default async function CatalogoPage({
 
   return (
     <>
-      <Link href="/configuracoes" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-navy">
+      <Link href="/configuracoes" className="mb-4 hidden items-center gap-1 text-sm text-muted hover:text-navy lg:inline-flex">
         <ArrowLeft size={14} /> Configurações
       </Link>
       <PageHeader
@@ -65,7 +65,7 @@ export default async function CatalogoPage({
       </div>
 
       <form className="mb-4 flex flex-wrap items-end gap-3" role="search">
-        <label className="min-w-0 flex-1 basis-64">
+        <label className="min-w-0 flex-1 basis-48">
           <span className="sr-only">Pesquisar</span>
           <span className="relative block">
             <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
@@ -73,13 +73,13 @@ export default async function CatalogoPage({
               name="q"
               defaultValue={q}
               placeholder="Código, nome ou norma (ex.: NR-35)"
-              className="w-full rounded-md border border-line bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-navy focus:ring-2 focus:ring-navy/15"
+              className="w-full min-h-11 rounded-full border border-line bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-navy focus:ring-2 focus:ring-navy/15"
             />
           </span>
         </label>
         <label className="min-w-0 flex-1 basis-40 sm:flex-none">
           <span className="sr-only">Família</span>
-          <select name="familia" defaultValue={familia} className="w-full rounded-md border border-line bg-white px-3 py-2 text-sm outline-none focus:border-navy">
+          <select name="familia" defaultValue={familia} className="w-full min-h-11 rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none focus:border-navy">
             <option value="">Todas as famílias</option>
             {families.map((f) => (
               <option key={f} value={f}>
@@ -90,7 +90,7 @@ export default async function CatalogoPage({
         </label>
         <label className="min-w-0 flex-1 basis-40 sm:flex-none">
           <span className="sr-only">Situação</span>
-          <select name="situacao" defaultValue={situacao} className="w-full rounded-md border border-line bg-white px-3 py-2 text-sm outline-none focus:border-navy">
+          <select name="situacao" defaultValue={situacao} className="w-full min-h-11 rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none focus:border-navy">
             <option value="">Todas as situações</option>
             {COMMERCIAL_STATUS_KEYS.map((k) => (
               <option key={k} value={k}>
@@ -99,21 +99,21 @@ export default async function CatalogoPage({
             ))}
           </select>
         </label>
-        <button type="submit" className="rounded-md border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:border-navy/40">
+        <button type="submit" className="min-h-11 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:border-navy/40">
           Filtrar
         </button>
       </form>
 
       {error ? (
-        <p role="alert" className="rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
+        <p role="alert" className="rounded-2xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
           Não foi possível carregar o catálogo.
         </p>
       ) : (
         <>
           {/* Computador: tabela */}
-          <div className="hidden overflow-hidden rounded-xl border border-line bg-white md:block">
+          <div className="hidden overflow-hidden rounded-3xl border border-line/70 bg-white shadow-card md:block">
             <table className="w-full text-left text-sm">
-              <thead className="bg-navy text-xs uppercase tracking-wide text-white">
+              <thead className="border-b border-line/70 bg-tint/60 text-xs text-muted">
                 <tr>
                   <th className="px-4 py-2.5 font-semibold">Código</th>
                   <th className="px-4 py-2.5 font-semibold">Serviço / oferta</th>
@@ -154,7 +154,7 @@ export default async function CatalogoPage({
           <ul className="space-y-2 md:hidden">
             {rows.map((r) => (
               <li key={r.id}>
-                <Link href={`/configuracoes/servicos/${r.id}`} className="block rounded-xl border border-line bg-white p-3 active:bg-surface">
+                <Link href={`/configuracoes/servicos/${r.id}`} className="block rounded-3xl border border-line/70 bg-white shadow-card p-3 active:bg-surface">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-xs font-semibold text-navy">
                       {r.kind === "oferta" && <span aria-hidden className="mr-1 text-muted">↳</span>}
@@ -174,7 +174,7 @@ export default async function CatalogoPage({
           </ul>
 
           {rows.length === 0 && (
-            <p className="rounded-xl border border-line bg-white px-4 py-10 text-center text-sm text-muted">Nenhum serviço encontrado.</p>
+            <p className="rounded-3xl border border-line/70 bg-white shadow-card px-4 py-10 text-center text-sm text-muted">Nenhum serviço encontrado.</p>
           )}
           <p className="mt-4 text-xs text-muted">
             {rows.length} de {all.length} itens · Fonte: AUDDOC004 Rev.00 (matriz e treinamentos por NR) e AUDDOC005 Rev.00.

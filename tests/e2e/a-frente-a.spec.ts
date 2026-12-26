@@ -21,20 +21,22 @@ const shot = async (page: Page, name: string) => SHOTS && page.screenshot({ path
 test.describe.configure({ mode: "serial" });
 test.skip(!ADMIN.email || !OPER.email, "Defina TEST_ADMIN_* e TEST_OPERADOR_* (ambiente de testes)");
 
-test("menu por área e Meu dia no Início (administrador)", async ({ page }) => {
+test("menu por área e Meu dia na tela Hoje (administrador)", async ({ page }) => {
   test.setTimeout(120_000);
   await login(page, ADMIN);
   const menu = page.getByRole("complementary", { name: "Menu principal" });
   for (const area of ["Comercial", "Operação", "Gestão"]) await expect(menu.getByText(area, { exact: true })).toBeVisible();
-  for (const item of ["Início", "Prospecção", "Clientes", "Demandas", "Orçamentos", "Serviços em execução", "Audita Academy", "Caixa", "Biblioteca", "Configurações"])
-    await expect(menu.getByRole("link", { name: item, exact: true })).toBeVisible();
+  // V2: Hoje e Indicadores entram no menu; o Hoje pode trazer o número de pendências junto do nome
+  for (const item of ["Início", "Hoje", "Prospecção", "Clientes", "Demandas", "Orçamentos", "Serviços em execução", "Audita Academy", "Indicadores", "Caixa", "Biblioteca", "Configurações"])
+    await expect(menu.getByRole("link", { name: new RegExp(`^${item}( \\d+)?$`) })).toBeVisible();
   // Notebook comum (1366×768): o menu inteiro cabe na tela, sem rolar (antes, Gestão ficava escondida)
   await page.setViewportSize({ width: 1366, height: 768 });
   const cfg = await menu.getByRole("link", { name: "Configurações" }).boundingBox();
   expect(cfg!.y + cfg!.height, "Configurações fora da tela").toBeLessThanOrEqual(768);
-  await page.goto("/empresa/");
-  await expect(page.getByRole("region", { name: "Meu dia" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Retornos da prospecção" }).or(page.getByText("Nada pendente para hoje"))).toBeVisible();
+  // V2 (25/12/2026): o "Meu dia" saiu do Início e virou a tela Hoje, com "Por onde começar"
+  await page.goto("/empresa/hoje");
+  await expect(page.getByTestId("meu-dia")).toBeVisible();
+  await expect(page.getByTestId("por-onde-comecar")).toBeVisible();
   await shot(page, "a-inicio");
   // O item ativo é o mais específico: Serviços em execução, não Demandas
   await menu.getByRole("link", { name: "Serviços em execução" }).click();
@@ -89,19 +91,21 @@ test("operador vê só a área Comercial; busca global e cadastro pelo CNPJ", as
   await expect(page.getByText(/não encontrado na base pública/)).toBeVisible({ timeout: 30_000 });
 });
 
-test("celular: barra inferior, menu completo pelo Mais e telas sem rolagem lateral", async ({ browser }) => {
+test("celular: barra inferior, todos os módulos pelo Perfil e telas sem rolagem lateral", async ({ browser }) => {
   test.setTimeout(180_000);
   const ctx = await browser.newContext({ viewport: { width: 360, height: 780 }, locale: "pt-BR" });
   const page = await ctx.newPage();
   await login(page, ADMIN);
   const bar = page.getByRole("navigation", { name: "Atalhos" });
   await expect(bar).toBeVisible();
-  for (const item of ["Início", "Prospecção", "Clientes", "Demandas"]) await expect(bar.getByRole("link", { name: item })).toBeVisible();
-  await bar.getByRole("link", { name: "Clientes" }).click();
-  await expect(page).toHaveURL(/\/empresa\/clientes/);
-  await expect(bar.getByRole("link", { name: "Clientes" })).toHaveAttribute("aria-current", "page");
-  await bar.getByRole("button", { name: "Mais" }).click();
-  await expect(page.getByRole("complementary", { name: "Menu principal" }).getByRole("link", { name: "Caixa" })).toBeVisible();
+  // V2: Início · Hoje · Prospectar · Perfil; o menu completo fica no Início e em Perfil → Todos os módulos
+  for (const item of ["Início", "Hoje", "Prospectar", "Perfil"]) await expect(bar.getByRole("link", { name: item })).toBeVisible();
+  await bar.getByRole("link", { name: "Prospectar" }).click();
+  await expect(page).toHaveURL(/\/empresa\/prospeccao/);
+  await expect(bar.getByRole("link", { name: "Prospectar" })).toHaveAttribute("aria-current", "page");
+  await bar.getByRole("link", { name: "Perfil" }).click();
+  await expect(page).toHaveURL(/\/empresa\/perfil/);
+  await expect(page.getByTestId("todos-modulos").getByRole("link", { name: "Caixa" })).toBeVisible();
   await shot(page, "a-celular-menu");
   for (const p of ["/empresa/", "/empresa/clientes", "/empresa/demandas", "/empresa/orcamentos", "/empresa/caixa", "/empresa/clientes/novo"]) {
     await page.goto(p);

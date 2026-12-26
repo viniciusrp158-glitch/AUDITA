@@ -24,7 +24,7 @@ export default async function AlteracaoPage({ params, searchParams }: { params: 
   const a = await getChangeOr404(id, altId);
   return (
     <>
-      <Link href={`/demandas/servicos/${id}`} className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-navy">
+      <Link href={`/demandas/servicos/${id}`} className="mb-4 hidden items-center gap-1 text-sm text-muted hover:text-navy lg:inline-flex">
         <ArrowLeft size={16} /> {c.contract_code}
       </Link>
       <header className="mb-6">

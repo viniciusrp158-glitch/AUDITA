@@ -34,14 +34,14 @@ export default async function ServicosPage({ searchParams }: { searchParams: Pro
         ))}
       </nav>
       {list.length === 0 ? (
-        <p className="rounded-xl border border-line bg-white px-4 py-10 text-center text-sm text-muted">
+        <p className="rounded-3xl border border-line/70 bg-white shadow-card px-4 py-10 text-center text-sm text-muted">
           Nenhum serviço contratado {status ? "nesta situação" : "ainda"}. O registro nasce na proposta aceita (Orçamentos → proposta → “Registrar serviço contratado”).
         </p>
       ) : (
         <ul className="space-y-3" data-testid="contracts-list">
           {list.map((c) => (
             <li key={c.id}>
-              <Link href={`/demandas/servicos/${c.id}`} className="block rounded-xl border border-line bg-white p-4 transition hover:border-navy/40">
+              <Link href={`/demandas/servicos/${c.id}`} className="block rounded-3xl border border-line/70 bg-white shadow-card p-4 transition hover:border-navy/40">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-xs font-semibold text-navy">{c.contract_code}</span>
                   <ContractStatusPill status={c.status} />

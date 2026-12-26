@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAppUser } from "@/lib/auth";
-import { setThemeCookie, type Theme } from "@/lib/theme";
+import { parseTheme, setThemeCookie, themeForAccount, type Theme } from "@/lib/theme";
 import { createClient } from "@/lib/supabase/server";
 
 export type AccountState = { ok?: string; error?: string; fieldErrors?: Record<string, string>; seq?: number };
@@ -13,12 +13,13 @@ const ROLES = ["admin", "operador"] as const;
 const LEVELS = ["mestre", ...ROLES] as const;
 const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Tema claro/escuro: guardado na conta (vale em qualquer aparelho) e num cookie (a página já abre no tema certo). */
+/** Tema automático/claro/escuro: guardado na conta (vale em qualquer aparelho; automático = sem escolha) e num cookie
+ *  (a página já abre no tema certo). */
 export async function setThemeAction(theme: Theme): Promise<void> {
   const user = await requireAppUser();
-  const t: Theme = theme === "escuro" ? "escuro" : "claro";
+  const t = parseTheme(theme);
   const supabase = await createClient();
-  await supabase.from("app_users").update({ theme: t }).eq("user_id", user.id);
+  await supabase.from("app_users").update({ theme: themeForAccount(t) }).eq("user_id", user.id);
   await setThemeCookie(t);
 }
 

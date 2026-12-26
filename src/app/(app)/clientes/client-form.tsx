@@ -124,7 +124,7 @@ export function ClientForm({
               name="person_type"
               value={personType}
               onChange={(ev) => setPersonType(ev.target.value)}
-              className="w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-navy focus:ring-2 focus:ring-navy/15"
+              className="w-full min-h-11 rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-navy focus:ring-2 focus:ring-navy/15"
             >
               <option value="PJ">Pessoa jurídica</option>
               <option value="PF">Pessoa física</option>

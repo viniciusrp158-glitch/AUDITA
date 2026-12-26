@@ -28,7 +28,7 @@ export default async function EditarItemPage({
   if (quote.status !== "rascunho") redirect(`/orcamentos/${id}`);
   return (
     <>
-      <Link href={`/orcamentos/${id}`} className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-navy">
+      <Link href={`/orcamentos/${id}`} className="mb-4 hidden items-center gap-1 text-sm text-muted hover:text-navy lg:inline-flex">
         <ArrowLeft size={16} /> {quote.quote_code}
       </Link>
       <PageHeader title="Editar item" description={item.description} />
