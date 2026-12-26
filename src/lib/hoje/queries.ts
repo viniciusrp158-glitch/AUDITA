@@ -18,7 +18,7 @@ import { createClient } from "@/lib/supabase/server";
 import { textosPendentes, type LinhaTexto } from "./textos";
 import { calcularSelo, porOndeComecar, saudeRobos, type ExecucaoRobo } from "./comecar";
 import { exemploTexto, linkWhatsapp, mensagemWhatsapp, telefoneLegivel, type ModeloWhatsapp } from "./mensagem";
-import { META_DIA, type ContatoFila, type Hoje, type HojeResumo, type PrecisaDeVoce, type Retorno, type SituacaoContato, type TextoParaAprovar } from "./types";
+import { envioReal, META_DIA, type ContatoFila, type Hoje, type HojeResumo, type PrecisaDeVoce, type Retorno, type SituacaoContato, type TextoParaAprovar } from "./types";
 
 /** Linha de audita.funil_retornos (V3: só o que precisa da pessoa; quem só aguarda resposta não entra). */
 type LinhaRetorno = {
@@ -79,7 +79,7 @@ export async function getHoje(today: string = todaySaoPaulo(), includeTest: bool
 
   let filaQ = supabase
     .from("daily_queue")
-    .select("id, position, lead_id, legal_name, trade_name, niche_code, segment, city, reason, reasons, group_code, whatsapp, whatsapp_mobile, evidence_url, status, marked_at, is_test")
+    .select("id, position, lead_id, legal_name, trade_name, niche_code, segment, city, reason, reasons, group_code, whatsapp, whatsapp_mobile, evidence_url, status, marked_at, is_test, replaces_id")
     .eq("day", today)
     .order("position");
   let textosQ = supabase
@@ -170,6 +170,7 @@ export async function getHoje(today: string = todaySaoPaulo(), includeTest: bool
       modelo: codigo,
       href: `/prospeccao/leads/${q.lead_id}`,
       teste: q.is_test,
+      substitui: q.replaces_id ?? null,
     };
   });
 
@@ -222,7 +223,8 @@ export async function getHoje(today: string = todaySaoPaulo(), includeTest: bool
   const agora = new Date();
   const respostas = ((respostasR.data ?? []) as LinhaBusca[]).map((r) => paraLeadResposta(r, agora));
 
-  const feitos = contatos.filter((c) => c.situacao !== "pendente" && c.situacao !== "pulado").length;
+  // Só os envios reais contam na meta; "sem WhatsApp" abre uma vaga (reposição) e não ocupa a fila
+  const feitos = contatos.filter((c) => envioReal(c.situacao)).length;
   const pendentes = contatos.filter((c) => c.situacao === "pendente").length;
   const proximoDiaUtil = (proximo.data as string | null) ?? today;
   const feriado = ((feriados.data ?? []) as { dia: string; nome: string }[]).find((f) => f.dia === today)?.nome ?? null;
@@ -233,7 +235,7 @@ export async function getHoje(today: string = todaySaoPaulo(), includeTest: bool
     feriado,
     // Em dia não útil, o próximo; em dia útil, o seguinte (para "fica para amanhã")
     proximoDiaUtil: diaUtil ? await proximoDepois(supabase, today) : proximoDiaUtil,
-    filaTotal: contatos.length,
+    filaTotal: contatos.filter((c) => c.situacao !== "sem_whatsapp").length,
     feitos,
     pendentes,
     meta: META_DIA,

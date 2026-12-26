@@ -54,7 +54,7 @@ test.describe("iPhone 13", () => {
     await page.goto("/empresa/hoje/exemplo");
     await expect(page.getByTestId("aviso-exemplo")).toContainText("[TESTE]");
     const fila = page.getByTestId("contato-a-contato");
-    await expect(fila.getByTestId("fila-progresso")).toHaveText("2/7");
+    await expect(fila.getByTestId("fila-progresso")).toHaveText("2/20");
     const empresa = fila.getByTestId("contato-empresa");
     await expect(empresa).toHaveText("[TESTE] Transportes Gama");
     await expect(fila.getByTestId("abrir-whatsapp")).toHaveAttribute("href", /^https:\/\/wa\.me\/55\d+\?text=/);
@@ -68,15 +68,15 @@ test.describe("iPhone 13", () => {
 
     await enviei.click();
     await expect(fila.getByTestId("fila-aviso")).toContainText("Registrado");
-    await expect(fila.getByTestId("fila-progresso")).toHaveText("3/7");
+    await expect(fila.getByTestId("fila-progresso")).toHaveText("3/20");
     await expect(empresa).toHaveText("[TESTE] Auto Center Delta");
 
     // "Não contatar" pede confirmação
     await fila.getByRole("button", { name: /Não contatar/ }).click();
-    await expect(fila.getByTestId("fila-progresso")).toHaveText("3/7");
+    await expect(fila.getByTestId("fila-progresso")).toHaveText("3/20");
     await fila.getByRole("button", { name: /Confirmar/ }).click();
     await expect(fila.getByTestId("fila-aviso")).toContainText("não será mais contatada");
-    await expect(fila.getByTestId("fila-progresso")).toHaveText("4/7");
+    await expect(fila.getByTestId("fila-progresso")).toHaveText("4/20");
 
     // Pular: vai para o fim; escolher outro da lista "A seguir"
     await fila.getByRole("button", { name: /Pular/ }).click();

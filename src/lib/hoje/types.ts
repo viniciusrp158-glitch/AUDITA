@@ -23,6 +23,13 @@ export const ROTULO_SITUACAO: Record<SituacaoContato, string> = {
 /** Meta diária de contatos (a mesma da prospecção: DAILY_GOAL). */
 export const META_DIA = 20;
 
+/**
+ * Envios reais (decisão do Diretor, 26/12/2026): só estes contam na meta de 20 ("x de 20"). "Sem WhatsApp" não conta
+ * (e abre uma vaga: outra empresa entra na fila) e "pulado" ainda está por fazer.
+ */
+export const ENVIOS_REAIS = ["enviado", "respondeu", "quer_diagnostico", "nao_contatar"] as const satisfies readonly SituacaoContato[];
+export const envioReal = (s: SituacaoContato) => (ENVIOS_REAIS as readonly SituacaoContato[]).includes(s);
+
 /** Números do topo da tela (anel "x de 20") e do selo da aba Hoje. */
 export type HojeResumo = {
   dia: string;
@@ -30,9 +37,9 @@ export type HojeResumo = {
   /** Nome do feriado nacional, quando houver. */
   feriado: string | null;
   proximoDiaUtil: string;
-  /** Contatos na fila de hoje (até 20). */
+  /** Contatos na fila de hoje, sem os números sem WhatsApp (as reposições ocupam as vagas). */
   filaTotal: number;
-  /** Já marcados (qualquer resultado diferente de "pendente"). */
+  /** Envios reais de hoje (ENVIOS_REAIS): o "x" do anel "x de 20". */
   feitos: number;
   /** Ainda por fazer (pendente; "pulado" volta para o fim). */
   pendentes: number;
@@ -78,6 +85,8 @@ export type ContatoFila = {
   /** Ficha do lead. */
   href: string;
   teste: boolean;
+  /** Reposição: id do item marcado "sem WhatsApp" que este substitui (null = veio na fila do robô). */
+  substitui?: string | null;
 };
 
 /**

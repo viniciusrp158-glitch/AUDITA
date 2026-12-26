@@ -4,7 +4,7 @@ import { Alert } from "@/components/form";
 import { requireAppUser } from "@/lib/auth";
 import { OPERATE } from "@/lib/permissions";
 import { isPeriod } from "@/lib/prospect/results";
-import { getPainel } from "@/lib/indicators/painel";
+import { getPainel, getPainelFila } from "@/lib/indicators/painel";
 import {
   anel as calcAnel,
   contar,
@@ -13,7 +13,10 @@ import {
   META_CONTATOS_DIA,
   oQueMelhorar,
   paraChegar,
+  pioresNichos,
+  qualidadeFila,
   semaforo,
+  type FilaDados,
 } from "@/lib/indicators/painel-calc";
 import { AnelClientes, BarraSemana, BarrasFunil, SeloSemaforo } from "@/lib/indicators/painel-graficos";
 import { ResultadosDetalhes } from "./detalhes";
@@ -47,7 +50,7 @@ export default async function ResultadosPage({ searchParams }: Busca) {
   const sp = await searchParams;
   if (sp.periodo) return <ResultadosDetalhes period={isPeriod(sp.periodo) ? sp.periodo : "30"} />;
 
-  const d = await getPainel();
+  const [d, fila] = await Promise.all([getPainel(), getPainelFila()]);
   if (!d) {
     return (
       <>
@@ -187,6 +190,8 @@ export default async function ResultadosPage({ searchParams }: Busca) {
         </div>
       </div>
 
+      {fila && <QualidadeFila d={fila} />}
+
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <Link href={DETALHES_HREF} className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-navy" data-testid="ver-detalhes">
           Detalhes por período, canal e nicho <ChevronRight size={16} aria-hidden />
@@ -220,11 +225,65 @@ export default async function ResultadosPage({ searchParams }: Busca) {
             O semáforo compara com o esperado até ontem: verde no ritmo, amarelo a partir de 75%, vermelho abaixo.
           </li>
           <li>
+            <strong className="text-ink">Qualidade da fila:</strong> empresas oferecidas na fila do dia (com as reposições). Envios reais = enviado,
+            respondeu, quer diagnóstico e não contatar: só eles contam na meta de {META_CONTATOS_DIA} por dia. Cada número sem WhatsApp abre uma
+            vaga e entra outra empresa (reposição); &quot;Número sem WhatsApp / errado&quot; também não conta como contato.
+          </li>
+          <li>
             <strong className="text-ink">Para 1 cliente/mês:</strong> contatos ÷ clientes dos últimos 90 dias. Sem cliente nos 90 dias, não há
             taxa real para calcular — nenhuma taxa de mercado é usada.
           </li>
         </ul>
       </details>
     </div>
+  );
+}
+
+/** Qualidade da fila do dia (mês e 90 dias) e os nichos com mais números sem WhatsApp — dado para melhorar o pesquisador. */
+function QualidadeFila({ d }: { d: FilaDados }) {
+  const linhas = qualidadeFila(d);
+  const nichos = pioresNichos(d);
+  return (
+    <section className={`${CARD} mt-3 lg:mt-5`} aria-labelledby="t-fila" data-testid="bloco-fila">
+      <h2 id="t-fila" className="text-[15px] font-bold text-ink">
+        Qualidade da fila
+      </h2>
+      <table className="mt-2 w-full text-sm" data-testid="fila-tabela">
+        <thead>
+          <tr className="text-[11px] font-semibold text-muted">
+            <th scope="col" className="py-1 text-left font-semibold">
+              <span className="sr-only">Indicador</span>
+            </th>
+            <th scope="col" className="py-1 text-right font-semibold">
+              Mês
+            </th>
+            <th scope="col" className="py-1 pl-3 text-right font-semibold">
+              90 dias
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {linhas.map((l) => (
+            <tr key={l.chave} className="border-t border-line/60" data-testid={`fila-${l.chave}`}>
+              <th scope="row" className="py-1.5 text-left font-medium text-ink">
+                {l.rotulo}
+              </th>
+              <td className="py-1.5 text-right font-bold tabular-nums text-ink">{l.mes}</td>
+              <td className="py-1.5 pl-3 text-right tabular-nums text-muted">{l.d90}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {nichos.length > 0 && (
+        <div className="mt-3 border-t border-line/60 pt-2" data-testid="fila-nichos">
+          <h3 className="text-[12px] font-bold text-ink">Mais sem WhatsApp por nicho (90 dias)</h3>
+          <ul className="mt-1 space-y-0.5 text-[12px] text-muted">
+            {nichos.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
   );
 }

@@ -2,14 +2,15 @@
 /**
  * Modo contato a contato da tela Hoje (V2, onda 2): um contato por vez, com a mensagem pronta, o botão "Abrir WhatsApp"
  * (quem envia é o usuário, no WhatsApp dele) e o resultado em um toque (marcarContato → audita.hoje_marcar). Depois de
- * marcar, segue para o próximo. Na página de exemplo (`simular`), nada é gravado.
+ * marcar, segue para o próximo. Só os envios reais contam no "x/20"; "Sem WhatsApp" abre uma vaga e entra outra empresa
+ * (o banco repõe; no exemplo, a reposição sai das `reservas` fictícias). Na página de exemplo (`simular`), nada é gravado.
  */
 import Link from "next/link";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { ChevronRight, MessageCircle, Phone } from "lucide-react";
 import { marcarContato } from "@/lib/hoje/actions";
-import { ROTULO_SITUACAO, type ContatoFila, type MarcacaoContato } from "@/lib/hoje/types";
-import { BOTOES_RESULTADO, MENSAGEM_EXEMPLO, aplicarMarcacoes, contatoFeito, filaDepois, primeiros, proximoContato } from "./regras";
+import { envioReal, META_DIA, ROTULO_SITUACAO, type ContatoFila, type MarcacaoContato } from "@/lib/hoje/types";
+import { BOTOES_RESULTADO, MENSAGEM_EXEMPLO, aplicarMarcacoes, contatoFeito, filaDepois, mensagemSemWhatsapp, primeiros, progressoMeta, proximoContato } from "./regras";
 
 type Aviso = { ok: boolean; texto: string } | null;
 
@@ -18,22 +19,26 @@ export function ContatoAContato({
   proximoId,
   diaUtil,
   simular = false,
+  reservas = [],
 }: {
   fila: ContatoFila[];
   proximoId: string | null;
   diaUtil: boolean;
   simular?: boolean;
+  /** Só no exemplo: empresas fictícias que entram quando um número é marcado "sem WhatsApp". */
+  reservas?: ContatoFila[];
 }) {
   const [marcados, setMarcados] = useState<Record<string, MarcacaoContato>>({});
   const [atualId, setAtualId] = useState<string | null>(proximoId);
   const [confirmar, setConfirmar] = useState(false);
   const [aviso, setAviso] = useState<Aviso>(null);
+  const [repostos, setRepostos] = useState<ContatoFila[]>([]);
   const [pendente, iniciar] = useTransition();
   const topo = useRef<HTMLElement>(null);
 
-  const fila = useMemo(() => aplicarMarcacoes(filaServidor, marcados), [filaServidor, marcados]);
+  const fila = useMemo(() => aplicarMarcacoes([...filaServidor, ...repostos], marcados), [filaServidor, repostos, marcados]);
   const atual = fila.find((c) => c.id === atualId && !contatoFeito(c.situacao)) ?? proximoContato(fila, null);
-  const feitos = fila.filter((c) => contatoFeito(c.situacao)).length;
+  const envios = fila.filter((c) => envioReal(c.situacao)).length;
   const depois = filaDepois(fila, atual?.id ?? null);
   const { visiveis, resto } = primeiros(depois);
 
@@ -46,14 +51,24 @@ export function ContatoAContato({
     setConfirmar(false);
     const id = atual.id;
     iniciar(async () => {
-      const r = simular ? { ok: true as const, mensagem: MENSAGEM_EXEMPLO[situacao], proximo: null } : await marcarContato(id, situacao);
+      // Exemplo: a reposição sai das reservas fictícias (uma por item, enquanto houver)
+      let extra: ContatoFila | null = null;
+      if (simular && situacao === "sem_whatsapp" && !repostos.some((c) => c.substitui === id)) {
+        const livre = reservas.find((c) => !repostos.some((x) => x.id === c.id));
+        if (livre) extra = { ...livre, posicao: filaServidor.length + repostos.length + 1, substitui: id };
+      }
+      const r = simular
+        ? { ok: true as const, mensagem: situacao === "sem_whatsapp" ? mensagemSemWhatsapp(!!extra) : MENSAGEM_EXEMPLO[situacao], proximo: extra?.id ?? null }
+        : await marcarContato(id, situacao);
       if (!r.ok) {
         setAviso({ ok: false, texto: r.erro });
         return;
       }
       const novos = { ...marcados, [id]: situacao };
+      const comRepostos = extra ? [...repostos, extra] : repostos;
+      if (extra) setRepostos(comRepostos);
       setMarcados(novos);
-      setAtualId(proximoContato(aplicarMarcacoes(filaServidor, novos), id, r.proximo)?.id ?? null);
+      setAtualId(proximoContato(aplicarMarcacoes([...filaServidor, ...comRepostos], novos), id, r.proximo)?.id ?? null);
       setAviso({ ok: true, texto: r.mensagem });
       topo.current?.scrollIntoView({ block: "start", behavior: "smooth" });
     });
@@ -75,14 +90,18 @@ export function ContatoAContato({
           Contato a contato
         </h2>
         {fila.length > 0 && (
-          <span className="rounded-full bg-tint px-2.5 py-1 text-sm font-extrabold tabular-nums text-ink" data-testid="fila-progresso">
-            {feitos}/{fila.length}
+          <span
+            className="rounded-full bg-tint px-2.5 py-1 text-sm font-extrabold tabular-nums text-ink"
+            data-testid="fila-progresso"
+            aria-label={`${envios} de ${META_DIA} envios hoje`}
+          >
+            {envios}/{META_DIA}
           </span>
         )}
       </header>
       {fila.length > 0 && (
         <div className="mx-4 h-1.5 overflow-hidden rounded-full bg-tint" aria-hidden>
-          <div className="h-full rounded-full bg-green transition-all duration-500" style={{ width: `${(feitos / fila.length) * 100}%` }} />
+          <div className="h-full rounded-full bg-green transition-all duration-500" style={{ width: `${progressoMeta(envios, META_DIA)}%` }} />
         </div>
       )}
 
@@ -104,6 +123,11 @@ export function ContatoAContato({
             <span>{atual.cidade}</span>
             {atual.grupo === "quente" && <span className="rounded-full bg-green/20 px-2 py-0.5 text-ink">🔥 Quente</span>}
             {atual.situacao === "pulado" && <span className="rounded-full bg-warn/15 px-2 py-0.5 text-warn">Pulado antes</span>}
+            {atual.substitui && (
+              <span className="rounded-full bg-navy/10 px-2 py-0.5 text-navy" data-testid="contato-reposicao">
+                🔄 Reposição
+              </span>
+            )}
           </div>
           <h3 className="mt-1.5 line-clamp-2 text-[21px] font-extrabold leading-tight text-ink" data-testid="contato-empresa">
             {atual.empresa}
@@ -173,7 +197,7 @@ export function ContatoAContato({
               </p>
               <p className="mt-1 text-[17px] font-extrabold text-ink">Fila de hoje concluída</p>
               <p className="text-sm text-muted">
-                {feitos} {feitos === 1 ? "contato feito" : "contatos feitos"}. Bom trabalho!
+                {envios} {envios === 1 ? "envio" : "envios"} hoje. Bom trabalho!
               </p>
             </>
           ) : (

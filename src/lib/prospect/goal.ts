@@ -15,6 +15,8 @@ export async function getGoalProgress(userId: string): Promise<{ today: number; 
     .select("occurred_at")
     .eq("created_by", userId)
     .in("kind", ["whatsapp", "ligacao", "email"])
+    // "Número sem WhatsApp / errado" não conta para a meta (decisão do Diretor, 26/12/2026)
+    .or("outcome.is.null,outcome.neq.numero_errado")
     .gte("occurred_at", since)
     .limit(5000);
   const perDay: Record<string, number> = {};

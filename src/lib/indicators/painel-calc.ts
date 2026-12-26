@@ -224,3 +224,56 @@ export function porExtenso(valor: number): string {
 
 /** Percentual por extenso: 0,12 → "doze por cento". */
 export const pctExtenso = (t: number) => `${porExtenso(Math.round(t * 100))} por cento`;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Qualidade da fila do dia (decisão do Diretor, 26/12/2026: "tudo deve virar indicadores úteis no futuro").
+// Números de audita.painel_fila (migração 20261227160000): só contagens da daily_queue, sem dado pessoal.
+// ---------------------------------------------------------------------------------------------------------------------
+export type FilaPeriodo = {
+  inicio: string;
+  fim: string;
+  /** Empresas oferecidas na fila (inclui as reposições). */
+  oferecidas: number;
+  /** Envios reais: enviado, respondeu, quer diagnóstico e não contatar (os que contam na meta de 20). */
+  envios: number;
+  sem_whatsapp: number;
+  pulados: number;
+  nao_contatar: number;
+  pendentes: number;
+  /** Empresas que entraram no lugar de um número sem WhatsApp. */
+  reposicoes: number;
+};
+export type FilaNicho = { nicho: string; segmento: string | null; oferecidas: number; sem_whatsapp: number };
+export type FilaDados = { hoje: string; inclui_teste: boolean; mes: FilaPeriodo; ultimos_90: FilaPeriodo; nichos_sem_whatsapp: FilaNicho[] };
+
+/** "12%" de `parte` sobre `base`; sem base → null (nada inventado). */
+export const pctSobre = (parte: number, base: number): string | null => (base > 0 ? pct(parte / base) : null);
+
+export type LinhaFila = { chave: keyof Omit<FilaPeriodo, "inicio" | "fim" | "pendentes">; rotulo: string; mes: string; d90: string };
+
+/** Linhas do bloco "Qualidade da fila": número do mês e dos 90 dias; o sem WhatsApp com o % sobre o oferecido. */
+export function qualidadeFila(d: FilaDados): LinhaFila[] {
+  const linhas: [LinhaFila["chave"], string][] = [
+    ["oferecidas", "Oferecidas na fila"],
+    ["envios", "Envios reais"],
+    ["sem_whatsapp", "Sem WhatsApp"],
+    ["pulados", "Pulados"],
+    ["nao_contatar", "Não contatar"],
+    ["reposicoes", "Reposições"],
+  ];
+  const valor = (p: FilaPeriodo, k: LinhaFila["chave"]) => {
+    const n = num(p[k]);
+    if (k !== "sem_whatsapp") return n;
+    const t = pctSobre(p.sem_whatsapp, p.oferecidas);
+    return t ? `${n} · ${t}` : n;
+  };
+  return linhas.map(([chave, rotulo]) => ({ chave, rotulo, mes: valor(d.mes, chave), d90: valor(d.ultimos_90, chave) }));
+}
+
+/** Até 3 nichos com a maior parcela de números sem WhatsApp (90 dias): "Indústria — 3 de 10 (30%)". */
+export function pioresNichos(d: FilaDados): string[] {
+  return d.nichos_sem_whatsapp
+    .filter((n) => n.oferecidas > 0 && n.sem_whatsapp > 0)
+    .slice(0, 3)
+    .map((n) => `${n.segmento || n.nicho} — ${num(n.sem_whatsapp)} de ${num(n.oferecidas)} (${pctSobre(n.sem_whatsapp, n.oferecidas)})`);
+}

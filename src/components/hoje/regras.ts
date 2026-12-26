@@ -60,6 +60,13 @@ export const MENSAGEM_EXEMPLO: Record<MarcacaoContato, string> = {
   quer_diagnostico: "🎯 Ótimo! Agende o diagnóstico até amanhã.",
 };
 
+/** Depois do "sem WhatsApp": a vaga foi reposta (entrou outra empresa) ou não há mais candidatos hoje. */
+export const REPOSICAO = { reposto: "Entrou outra empresa na fila.", semCandidatos: "Sem mais empresas para repor hoje." } as const;
+export const mensagemSemWhatsapp = (reposto: boolean) => `${MENSAGEM_EXEMPLO.sem_whatsapp} ${reposto ? REPOSICAO.reposto : REPOSICAO.semCandidatos}`;
+
+/** Barra "x de 20": só envios reais, até 100%. */
+export const progressoMeta = (envios: number, meta: number) => Math.min(100, meta > 0 ? Math.round((envios / meta) * 100) : 0);
+
 /** O pedido de ajuste de um texto precisa dizer o que mudar (3 a 500 caracteres, como a ação do servidor). */
 export function ajusteValido(observacao: string): boolean {
   const n = observacao.trim().length;
