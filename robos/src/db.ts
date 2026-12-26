@@ -54,7 +54,8 @@ export async function montarFila(sql: Sql, dia: string, qtd: number, teste: bool
 }
 
 // Pessoas, resumos e avisos ------------------------------------------------------------------------------------------
-export type Destinatario = { usuario: string; primeiro_nome: string; mestre: boolean; inscricoes: number; aparelho: string | null };
+/** mestre = mestre ou comestre (alertas do guardião); diretor = só o usuário mestre (resumos das 8h e da semana). */
+export type Destinatario = { usuario: string; primeiro_nome: string; mestre: boolean; inscricoes: number; aparelho: string | null; diretor: boolean };
 export const destinatarios = (sql: Sql, teste: boolean) => sql<Destinatario[]>`select * from audita.robo_destinatarios(${teste})`;
 
 export async function resumoDoDia(sql: Sql, usuario: string, dia: string, teste: boolean): Promise<ResumoDia | null> {

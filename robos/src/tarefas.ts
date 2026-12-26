@@ -59,12 +59,12 @@ export async function fila(ctx: Contexto): Promise<Resultado> {
   return { situacao: "ok", itens: n, mensagem: n ? `${qtd(n, "contato", "contatos")} na fila de hoje` : "Sem contatos prontos para a fila de hoje" };
 }
 
-/** Resumo das 8h (todos os dias), para cada pessoa que opera o sistema. */
+/** Resumo das 8h (todos os dias), só para o Diretor (usuário mestre; decisão do Diretor em 12/2026). */
 export async function resumo(ctx: Contexto): Promise<Resultado> {
   const agora = ctx.agora();
   const dia = diaSP(agora);
   let n = 0;
-  for (const d of await db.destinatarios(ctx.sql, teste(ctx))) {
+  for (const d of (await db.destinatarios(ctx.sql, teste(ctx))).filter((x) => x.diretor)) {
     const r = await db.resumoDoDia(ctx.sql, d.usuario, dia, teste(ctx));
     if (!r) continue;
     await db.criarAviso(ctx.sql, { usuario: d.usuario, ...avisoResumo(r) }, agora, teste(ctx));
@@ -73,12 +73,12 @@ export async function resumo(ctx: Contexto): Promise<Resultado> {
   return { situacao: "ok", itens: n, mensagem: `${qtd(n, "resumo criado", "resumos criados")}` };
 }
 
-/** Resumo da semana (sexta, 17h). */
+/** Resumo da semana (sexta, 17h), só para o Diretor. */
 export async function semana(ctx: Contexto): Promise<Resultado> {
   const agora = ctx.agora();
   const segunda = segundaDaSemana(diaSP(agora));
   let n = 0;
-  for (const d of await db.destinatarios(ctx.sql, teste(ctx))) {
+  for (const d of (await db.destinatarios(ctx.sql, teste(ctx))).filter((x) => x.diretor)) {
     const s = await db.resumoSemana(ctx.sql, d.usuario, segunda, teste(ctx));
     await db.criarAviso(ctx.sql, { usuario: d.usuario, ...avisoSemana(s, segunda) }, agora, teste(ctx));
     n += 1;
