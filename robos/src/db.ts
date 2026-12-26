@@ -139,6 +139,11 @@ export type EmailDevido = {
   corpo: string;
 };
 export const cadenciaDevida = (sql: Sql, agora: Date) => sql<EmailDevido[]>`select * from audita.robo_cadencia_devida(${agora})`;
+/** Versão do texto aprovado usado no e-mail (null se não achar: sai sem o panfleto). */
+export async function versaoModelo(sql: Sql, modelo: string): Promise<number | null> {
+  const [r] = await sql`select audita.robo_modelo_versao(${modelo}::uuid) as v`;
+  return r?.v == null ? null : Number(r.v);
+}
 export async function registrarEnvio(
   sql: Sql,
   v: { cadencia: string; situacao: "enviado" | "simulado" | "falhou"; token: string; assunto: string; providerId: string | null; erro: string | null; modelo: string },

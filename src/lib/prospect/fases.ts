@@ -185,7 +185,7 @@ export const TIPOS_RESPOSTA: readonly TipoResposta[] = ["interesse", "diagnostic
 export const isTipoResposta = (v: unknown): v is TipoResposta => TIPOS_RESPOSTA.includes(v as TipoResposta);
 
 export const RESPOSTA_OK: Record<TipoResposta, string> = {
-  interesse: "💬 Anotado: tem interesse. Ficou em Conversando, com retorno amanhã.",
+  interesse: "💬 Anotado: tem interesse. Ficou em Conversando, com retorno no próximo dia útil.",
   diagnostico: "🎯 Diagnóstico marcado.",
   depois: "📅 Combinado. Te lembro no dia.",
   sem_interesse: "Anotado: sem interesse. Saiu do funil.",

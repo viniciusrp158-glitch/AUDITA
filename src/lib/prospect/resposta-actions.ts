@@ -41,6 +41,7 @@ export async function registrarResposta(leadId: string, tipo: TipoResposta, quan
   if (!p.success) return { ok: false, erro: tipo === "depois" || tipo === "diagnostico" ? "Escolha a data." : "Pedido inválido. Atualize a tela." };
   const user = await getAppUser();
   if (!user) return { ok: false, erro: "Sessão expirada. Entre de novo." };
+  if (!OPERATE.includes(user.role)) return { ok: false, erro: "Seu perfil não registra respostas. Peça a quem opera a prospecção." };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("funil_resposta", { p_lead: p.data.lead, p_tipo: p.data.tipo, p_quando: p.data.quando, p_nota: null });
   if (error) {

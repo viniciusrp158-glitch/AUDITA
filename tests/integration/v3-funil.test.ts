@@ -6,7 +6,9 @@
  *     contato errado; erros e permissões;
  *   - reaproveitamento: o MESMO lead volta à fila depois de 6 meses (1º encerramento) e de 18 meses (2º em diante);
  *     a raiz com outro lead em andamento, "não contatar" ou perdido por outro motivo nunca volta;
- *   - retornos (Hoje, selo, resumo das 8h) sem os que só aguardam resposta; busca; hoje_marcar "respondeu" direto.
+ *   - retornos (Hoje, selo, resumo das 8h) sem os que só aguardam resposta; busca; hoje_marcar "respondeu" direto;
+ *   - desempenho (20261227140000): situação do ciclo guardada no lead por gatilho = cálculo pelas atividades, em todos
+ *     os leads criados pelos cenários acima; contagem dos retornos sem o limite da lista; versão do texto para o robô.
  * Todos os dados são fictícios e marcados [TESTE].
  */
 import { readFileSync } from "node:fs";
@@ -172,6 +174,7 @@ describe("V3 — funil sem manutenção (PGlite)", () => {
       "funil_respondeu",
       "funil_resposta",
       "funil_retornos",
+      "funil_retornos_contar",
       "funil_so_aguardando",
       "funil_volta_em",
       "hoje_marcar",
@@ -188,7 +191,7 @@ describe("V3 — funil sem manutenção (PGlite)", () => {
     expect(por.robo_encerrar_sem_retorno).toMatchObject({ auth: false, robo: true, definer: true });
     expect(por.robo_montar_fila).toMatchObject({ auth: false, robo: true });
     expect(por.robo_fila_candidatos).toMatchObject({ auth: false, robo: false });
-    for (const n of ["funil_resposta", "funil_retornos", "funil_buscar", "funil_ciclo", "hoje_marcar"]) expect(por[n], n).toMatchObject({ auth: true, robo: false, definer: false });
+    for (const n of ["funil_resposta", "funil_retornos", "funil_retornos_contar", "funil_buscar", "funil_ciclo", "hoje_marcar"]) expect(por[n], n).toMatchObject({ auth: true, robo: false, definer: false });
     expect(por.leads_funil_guard).toMatchObject({ auth: false, robo: false });
     expect(await q(`select count(*)::int as n from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'audita' and c.relkind in ('v', 'm')`)).toEqual([
       { n: 0 },
@@ -549,5 +552,60 @@ describe("V3 — funil sem manutenção (PGlite)", () => {
       { code: "email_d2", version: 1, status: "aprovado" },
       { code: "email_d2", version: 2, status: ag },
     ]);
+  });
+
+  it("desempenho: a situação do ciclo guardada no lead bate com o cálculo pelas atividades, e ninguém a edita à mão", async () => {
+    // Roda por último: confere TODOS os leads dos cenários acima (contatos, respostas, encerramentos, reaberturas, fila)
+    const divergentes = await q(
+      `select l.id, l.legal_name, l.ciclo_contato_em, l.ciclo_respondeu,
+              audita.funil_aguardando_desde(l.id, greatest(l.cycle_started_at, l.no_reply_closed_at)) as calc_desde,
+              audita.funil_respondeu(l.id, greatest(l.cycle_started_at, l.no_reply_closed_at)) as calc_resp
+         from audita.leads l
+        where l.ciclo_contato_em is distinct from audita.funil_aguardando_desde(l.id, greatest(l.cycle_started_at, l.no_reply_closed_at))
+           or l.ciclo_respondeu is distinct from audita.funil_respondeu(l.id, greatest(l.cycle_started_at, l.no_reply_closed_at))`,
+    );
+    expect(divergentes).toEqual([]);
+    const total = await q<{ n: number }>(`select count(*)::int as n from audita.leads where ciclo_contato_em is not null`);
+    expect(total[0].n).toBeGreaterThan(3);
+    // Contato novo, resposta pela fila do dia e encerramento/reabertura mantêm as colunas
+    const l = await novoLead("Ciclo por gatilho", { stage: "aguardando_retorno" });
+    const quando = new Date(Date.now() - 5 * 86_400_000).toISOString();
+    await atividade(l, "anotacao", null, quando);
+    expect((await q(`select ciclo_contato_em, ciclo_respondeu from audita.leads where id = $1`, [l]))[0]).toEqual({ ciclo_contato_em: null, ciclo_respondeu: false });
+    await atividade(l, "whatsapp", "enviado", quando);
+    await atividade(l, "email", "enviado", new Date(Date.now() - 86_400_000).toISOString());
+    expect((await q<{ c: Date }>(`select ciclo_contato_em as c from audita.leads where id = $1`, [l]))[0].c.toISOString()).toBe(quando);
+    // Editar à mão não muda nada (a coluna só muda pela manutenção)
+    await asUser(db, OPER, () => db.query(`update audita.leads set ciclo_respondeu = true, ciclo_contato_em = null where id = $1`, [l]));
+    expect((await q<{ c: Date; r: boolean }>(`select ciclo_contato_em as c, ciclo_respondeu as r from audita.leads where id = $1`, [l]))[0]).toMatchObject({ r: false });
+    expect((await q<{ c: Date }>(`select ciclo_contato_em as c from audita.leads where id = $1`, [l]))[0].c).not.toBeNull();
+    await resposta(l, "sem_interesse");
+    expect((await q(`select ciclo_respondeu from audita.leads where id = $1`, [l]))[0]).toEqual({ ciclo_respondeu: true });
+    // Contagem dos retornos: igual à lista e sem o limite de 500 da lista
+    const ate = new Date(Date.now() + 86_400_000).toISOString();
+    const [lista, contar] = await asUser(db, OPER, async () => [
+      await q(`select id from audita.funil_retornos($1, true)`, [ate]),
+      (await q<{ n: number }>(`select audita.funil_retornos_contar($1, true) as n`, [ate]))[0].n,
+    ]);
+    expect(contar).toBe((lista as unknown[]).length);
+    await comoRobo(
+      `insert into audita.leads (legal_name, is_test, stage, next_action_at, owner_id)
+       select '[TESTE] Retorno em massa ' || g, true, 'negociacao', now() - interval '1 day', '${OPER}' from generate_series(1, 510) g`,
+    );
+    const [lista2, contar2] = await asUser(db, OPER, async () => [
+      await q(`select id from audita.funil_retornos($1, true)`, [ate]),
+      (await q<{ n: number }>(`select audita.funil_retornos_contar($1, true) as n`, [ate]))[0].n,
+    ]);
+    expect((lista2 as unknown[]).length).toBe(500);
+    expect(contar2).toBe(contar + 510);
+    await asUser(db, null, async () => {
+      expect((await err(db.query(`select audita.funil_retornos_contar(now())`)))?.code).toBe("42501");
+    });
+    // Versão do texto para o robô do e-mail (o panfleto só vai da versão 2 em diante): só o robô usa
+    const modelo = (await q<{ id: string; version: number }>(`select id, version from audita.message_templates order by version desc limit 1`))[0];
+    expect((await asRobo(() => q<{ v: number }>(`select audita.robo_modelo_versao($1) as v`, [modelo.id])))[0].v).toBe(modelo.version);
+    await asUser(db, OPER, async () => {
+      expect((await err(db.query(`select audita.robo_modelo_versao($1)`, [modelo.id])))?.code).toBe("42501");
+    });
   });
 });

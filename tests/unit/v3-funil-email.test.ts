@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { JANELAS, ORDEM, previstoFunil, TAREFAS, tarefasDevidas } from "../../robos/src/agenda";
-import { montarEmailCadencia, PANFLETO_ALT, PANFLETO_URL, WHATSAPP_COMERCIAL } from "../../robos/src/modelos-email";
+import { levaPanfleto, montarEmailCadencia, PANFLETO_ALT, PANFLETO_URL, WHATSAPP_COMERCIAL } from "../../robos/src/modelos-email";
 import { NOME_TAREFA_ROBO } from "@/lib/hoje/comecar";
 
 const RAIZ = join(__dirname, "..", "..");
@@ -20,7 +20,7 @@ const campos = { nome: "Vinícius", razaoSocial: "METALURGICA EXEMPLO LTDA", nom
 
 describe("E-mail com o panfleto", () => {
   it("imagem pública de 600 px com os serviços no alt e link para o WhatsApp; rodapé igual", () => {
-    const m = montarEmailCadencia({ assunto: "{empresa}: teste", corpo: "Olá! Aqui é {nome}.\n\nTexto curto.", campos, token });
+    const m = montarEmailCadencia({ assunto: "{empresa}: teste", corpo: "Olá! Aqui é {nome}.\n\nTexto curto.", campos, token, versao: 2 });
     expect(PANFLETO_URL).toBe("https://audita.seg.br/empresa/brand/email/panfleto-servicos.jpg");
     expect(WHATSAPP_COMERCIAL).toBe("https://wa.me/5515996891049");
     expect(m.html).toContain(`<a href="https://wa.me/5515996891049"`);
@@ -67,12 +67,34 @@ describe("Textos da versão 2 (curtos)", () => {
 
   it("cada e-mail monta com o panfleto e o descadastro", () => {
     blocosMd.forEach((corpo, i) => {
-      const m = montarEmailCadencia({ assunto: assuntosMd[i], corpo, token, campos });
+      const m = montarEmailCadencia({ assunto: assuntosMd[i], corpo, token, campos, versao: 2 });
       expect(m.assunto).toContain("Metalurgica Exemplo");
       expect(m.texto).not.toMatch(/\{(nome|empresa|segmento)\}/);
       expect(m.html).toContain(PANFLETO_URL);
       expect(m.html).toContain("Não quero receber mais e-mails");
     });
+  });
+});
+
+describe("Panfleto só com os textos da versão 2 em diante", () => {
+  it("v1 (texto longo) ou versão desconhecida: sai sem o panfleto, com o mesmo rodapé e descadastro", () => {
+    for (const versao of [1, null, undefined]) {
+      const m = montarEmailCadencia({ assunto: "{empresa}: teste", corpo: "Olá! Aqui é {nome}.\n\nTexto longo da v1.", campos, token, versao });
+      expect(m.html).not.toContain(PANFLETO_URL);
+      expect(m.html).not.toContain(WHATSAPP_COMERCIAL);
+      expect(m.texto).not.toContain("O que fazemos:");
+      expect(m.html).toContain("Não quero receber mais e-mails");
+      expect(m.texto).toContain(`https://audita.seg.br/empresa/descadastro?t=${token}`);
+    }
+  });
+  it("v2, v3…: com o panfleto; o robô consulta a versão do texto aprovado", () => {
+    for (const versao of [2, 3, 10]) expect(montarEmailCadencia({ assunto: "x", corpo: "y", campos, token, versao }).html).toContain(PANFLETO_URL);
+    expect(levaPanfleto(1)).toBe(false);
+    expect(levaPanfleto(2)).toBe(true);
+    const tarefas = readFileSync(join(RAIZ, "robos", "src", "tarefas.ts"), "utf8");
+    expect(tarefas).toMatch(/versao: versoes\.get\(e\.modelo\)/);
+    const mig = readFileSync(join(RAIZ, "supabase", "migrations", "20261227140000_v3_funil_desempenho.sql"), "utf8");
+    expect(mig).toMatch(/grant execute on function audita\.robo_modelo_versao\(uuid\) to audita_robo;/);
   });
 });
 

@@ -9,7 +9,7 @@ import { getAppUser } from "@/lib/auth";
 import { BASE_PATH } from "@/lib/base-path";
 import { isProduction } from "@/lib/env";
 import { todaySaoPaulo } from "@/lib/format";
-import { getMyDay } from "@/lib/indicators/meu-dia";
+import { getMyDay, type RetornoFunil } from "@/lib/indicators/meu-dia";
 import { FASE_LABEL, faseDaEtapa } from "@/lib/prospect/fases";
 import { isMobile } from "@/lib/prospect/labels";
 import { companyDisplayName } from "@/lib/prospect/messages";
@@ -95,12 +95,22 @@ export async function getHoje(today: string = todaySaoPaulo(), includeTest: bool
   const vazio = Promise.resolve({ data: [] as never[], error: null });
 
   const fimHoje = `${addDays(today, 1)}T03:00:00Z`;
-  const [fila, retornosR, respostasR, textos, meuDia, rascunhos, lembretes, alertas, proximo, feriados, robos] = await Promise.all([
-    filaQ,
+  // Retornos consultados uma vez só: a lista (até 500), o total e os atrasados; o Meu dia aproveita o mesmo resultado
+  const retornosP = Promise.all([
     supabase.rpc("funil_retornos", { p_ate: fimHoje, p_teste: includeTest }),
+    supabase.rpc("funil_retornos_contar", { p_ate: fimHoje, p_teste: includeTest }),
+    supabase.rpc("funil_retornos_contar", { p_ate: inicioHoje, p_teste: includeTest }),
+  ]);
+  const retornosMeuDia = retornosP.then(([l, t]) => {
+    const linhas = (l.data ?? []) as RetornoFunil[];
+    return { linhas, total: typeof t.data === "number" ? t.data : linhas.length };
+  });
+  const [[retornosR, totalR, atrasadosR], fila, respostasR, textos, meuDia, rascunhos, lembretes, alertas, proximo, feriados, robos] = await Promise.all([
+    retornosP,
+    filaQ,
     supabase.rpc("funil_buscar", { p_termo: null, p_limite: 8, p_teste: includeTest }),
     textosQ,
-    getMyDay(today, includeTest),
+    getMyDay(today, includeTest, retornosMeuDia),
     mestre
       ? supabase.from("library_revisions").select("id, revision, document_id, created_at, library_documents(doc_code, title)").eq("status", "rascunho").order("created_at")
       : vazio,
@@ -116,7 +126,7 @@ export async function getHoje(today: string = todaySaoPaulo(), includeTest: bool
     supabase.rpc("feriados_nacionais", { p_ano: ano }),
     admin ? supabase.rpc("robos_resumo") : vazio,
   ]);
-  for (const r of [fila, retornosR, respostasR, textos, lembretes, alertas, proximo, feriados]) {
+  for (const r of [fila, retornosR, totalR, atrasadosR, respostasR, textos, lembretes, alertas, proximo, feriados]) {
     if (r.error) console.error("getHoje", r.error.code, r.error.message);
   }
 
@@ -227,8 +237,8 @@ export async function getHoje(today: string = todaySaoPaulo(), includeTest: bool
     feitos,
     pendentes,
     meta: META_DIA,
-    retornos: todosRetornos.length,
-    retornosAtrasados: todosRetornos.filter((r) => r.atrasado).length,
+    retornos: typeof totalR.data === "number" ? totalR.data : todosRetornos.length,
+    retornosAtrasados: typeof atrasadosR.data === "number" ? atrasadosR.data : todosRetornos.filter((r) => r.atrasado).length,
     decisoes: precisa.length,
   };
   const resumo: HojeResumo = { ...resumoBase, selo: calcularSelo(resumoBase) };
@@ -239,7 +249,7 @@ export async function getHoje(today: string = todaySaoPaulo(), includeTest: bool
     fila: contatos,
     proximo: contatos.find((c) => c.situacao === "pendente") ?? contatos.find((c) => c.situacao === "pulado") ?? null,
     retornos: todosRetornos.slice(0, RETORNOS_LISTA),
-    retornosTotal: todosRetornos.length,
+    retornosTotal: typeof totalR.data === "number" ? totalR.data : todosRetornos.length,
     respostas,
     precisaDeVoce: precisa,
     demandas: meuDia.demands.map((d) => ({ href: d.href, titulo: d.title, detalhe: d.detail, quando: d.when, atrasado: d.late })),
@@ -276,7 +286,7 @@ export async function getHojeSelo(today: string = todaySaoPaulo(), includeTest: 
   const zero = Promise.resolve({ count: 0, data: [] as LinhaTexto[] });
   const [fila, retornos, textos, rascunhos, lembretes, alertas] = await Promise.all([
     filaQ,
-    supabase.rpc("funil_retornos", { p_ate: fimHoje, p_teste: includeTest }),
+    supabase.rpc("funil_retornos_contar", { p_ate: fimHoje, p_teste: includeTest }),
     user.isMaster ? textosQ : zero,
     user.isMaster ? supabase.from("library_revisions").select("id", { count: "exact", head: true }).eq("status", "rascunho") : zero,
     supabase.from("reminders").select("id", { count: "exact", head: true }).eq("status", "ativo").is("done_at", null).lte("due_on", today),
@@ -284,7 +294,7 @@ export async function getHojeSelo(today: string = todaySaoPaulo(), includeTest: 
   ]);
   return calcularSelo({
     pendentes: fila.count ?? 0,
-    retornos: retornos.error ? 0 : ((retornos.data ?? []) as unknown[]).length,
+    retornos: retornos.error || typeof retornos.data !== "number" ? 0 : retornos.data,
     // um aviso por texto, mesmo com duas versões aguardando (v1 e v2)
     decisoes: textosPendentes((textos.data ?? []) as LinhaTexto[]).size + (rascunhos.count ?? 0) + (lembretes.count ?? 0) + (alertas.count ?? 0),
   });

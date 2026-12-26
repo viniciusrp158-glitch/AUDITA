@@ -2,8 +2,11 @@
  * V3 — "Alguém respondeu?" (src/lib/prospect/resposta.ts; docs/ESPEC_V3_FUNIL_GESTAO.md, seção 3.2) e a tela Hoje de
  * exemplo com as sugestões fictícias.
  */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { hojeExemplo } from "@/components/hoje/exemplo";
+import { RESPOSTA_OK } from "@/lib/prospect/fases";
 import { REPLY_OUTCOMES } from "@/lib/prospect/results-calc";
 import { BOTOES_RESPOSTA, dataHoraLocalParaIso, erroResposta, OUTRAS_RESPOSTAS, paraLeadResposta, rotuloResultado, type LinhaBusca } from "@/lib/prospect/resposta";
 
@@ -73,5 +76,32 @@ describe("Hoje de exemplo: sugestões do 'Alguém respondeu?'", () => {
     expect(h.respostas.length).toBeGreaterThanOrEqual(3);
     expect(h.respostas.every((r) => r.empresa.startsWith("[TESTE]") && r.teste && r.fase === "aguardando")).toBe(true);
     expect(new Set(h.respostas.map((r) => r.id)).size).toBe(h.respostas.length);
+  });
+});
+
+describe("Correções do Auditor (V3, 26/12)", () => {
+  const ler = (p: string) => readFileSync(join(__dirname, "..", "..", p), "utf8");
+
+  it("'tem interesse' avisa o retorno no próximo dia útil (como o banco), não 'amanhã'", () => {
+    expect(RESPOSTA_OK.interesse).toContain("no próximo dia útil");
+    expect(RESPOSTA_OK.interesse).not.toContain("amanhã");
+  });
+
+  it("registrarResposta confere o papel (OPERATE) como buscarParaResposta", () => {
+    const src = ler("src/lib/prospect/resposta-actions.ts");
+    const registrar = src.slice(src.indexOf("export async function registrarResposta"));
+    expect(registrar.slice(0, registrar.indexOf("supabase.rpc"))).toMatch(/OPERATE\.includes\(user\.role\)/);
+  });
+
+  it("retornos consultados uma vez por página: selo só conta; Hoje passa a lista ao Meu dia; total sem o limite da lista", () => {
+    const hoje = ler("src/lib/hoje/queries.ts");
+    const selo = hoje.slice(hoje.indexOf("export async function getHojeSelo"));
+    expect(selo).toContain('rpc("funil_retornos_contar"');
+    expect(selo).not.toContain('rpc("funil_retornos"');
+    const getHoje = hoje.slice(hoje.indexOf("export async function getHoje("), hoje.indexOf("export async function getHojeSelo"));
+    expect(getHoje.match(/rpc\("funil_retornos"/g)).toHaveLength(1);
+    expect(getHoje).toContain("getMyDay(today, includeTest, retornosMeuDia)");
+    expect(getHoje).toMatch(/retornosTotal: typeof totalR\.data === "number"/);
+    expect(ler("src/lib/indicators/meu-dia.ts")).toMatch(/followUpsTotal: follow\.total/);
   });
 });

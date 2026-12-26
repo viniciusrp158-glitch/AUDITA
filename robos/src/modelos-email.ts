@@ -50,14 +50,25 @@ export function preencher(modelo: string, c: CamposEmail): string {
   return saida;
 }
 
+const PANFLETO_HTML = `  <tr><td style="padding:6px 0 0;font-size:0;line-height:0;">
+    <a href="${WHATSAPP_COMERCIAL}" style="display:block;text-decoration:none;"><img src="${PANFLETO_URL}" width="600" alt="${esc(PANFLETO_ALT)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;text-decoration:none;font-size:13px;line-height:1.5;color:#1d2b3a;"></a>
+  </td></tr>
+`;
+
 const linkar = (s: string) => esc(s).replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)]/g, (u) => `<a href="${u}" style="color:${NAVY};">${u}</a>`);
 
-export function montarEmailCadencia(v: { assunto: string; corpo: string; campos: CamposEmail; token: string }): EmailPronto {
+/** O panfleto só acompanha os textos curtos (versão 2 em diante): o Diretor aprovou "texto curto + panfleto". */
+export const VERSAO_MINIMA_PANFLETO = 2;
+export const levaPanfleto = (versao: number | null | undefined) => Number(versao) >= VERSAO_MINIMA_PANFLETO;
+
+/** `versao`: versão do texto aprovado (message_templates.version). A v1 (texto longo) sai sem o panfleto. */
+export function montarEmailCadencia(v: { assunto: string; corpo: string; campos: CamposEmail; token: string; versao?: number | null }): EmailPronto {
+  const panfleto = levaPanfleto(v.versao);
   if (!/^[0-9a-f]{48}$/.test(v.token)) throw new Error("Código de descadastro inválido");
   const descadastro = `${DESCADASTRO_BASE}?t=${v.token}`;
   const assunto = preencher(v.assunto, v.campos).replace(/\s+/g, " ").trim().slice(0, 300);
   const corpo = preencher(v.corpo, v.campos).replace(/\r\n/g, "\n").trim();
-  const texto = `${corpo}\n\n${PANFLETO_TEXTO}\nWhatsApp: ${WHATSAPP_COMERCIAL}\n\n${OPT_OUT_LINE} Para não receber mais: ${descadastro}`;
+  const texto = `${corpo}\n\n${panfleto ? `${PANFLETO_TEXTO}\nWhatsApp: ${WHATSAPP_COMERCIAL}\n\n` : ""}${OPT_OUT_LINE} Para não receber mais: ${descadastro}`;
   const paragrafos = corpo
     .split(/\n{2,}/)
     .map((p) => `<p style="margin:0 0 14px;">${p.split("\n").map(linkar).join("<br>")}</p>`)
@@ -71,10 +82,7 @@ export function montarEmailCadencia(v: { assunto: string; corpo: string; campos:
   <tr><td style="padding:24px 28px 10px;font-size:15px;line-height:1.6;">
     ${paragrafos}
   </td></tr>
-  <tr><td style="padding:6px 0 0;font-size:0;line-height:0;">
-    <a href="${WHATSAPP_COMERCIAL}" style="display:block;text-decoration:none;"><img src="${PANFLETO_URL}" width="600" alt="${esc(PANFLETO_ALT)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;text-decoration:none;font-size:13px;line-height:1.5;color:#1d2b3a;"></a>
-  </td></tr>
-  <tr><td style="background:#f4f7fa;padding:16px 28px;font-size:12px;line-height:1.6;color:#5d6b79;">
+${panfleto ? PANFLETO_HTML : ""}  <tr><td style="background:#f4f7fa;padding:16px 28px;font-size:12px;line-height:1.6;color:#5d6b79;">
     <p style="margin:0;"><strong style="color:${NAVY};">AUDITA | SSMA &amp; SGI</strong> · Sorocaba/SP · (15) 99689-1049 · <a href="https://audita.seg.br" style="color:${NAVY};">audita.seg.br</a></p>
     <p style="margin:8px 0 0;">${esc(OPT_OUT_LINE)} <a href="${esc(descadastro)}" style="color:${NAVY};">Não quero receber mais e-mails</a>. Usamos dados públicos de empresas (Receita Federal e site da própria empresa) conforme a LGPD — <a href="https://audita.seg.br/privacidade" style="color:${NAVY};">privacidade</a>.</p>
   </td></tr>
