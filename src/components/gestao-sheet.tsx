@@ -29,13 +29,18 @@ export function GestaoSheet({
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
+    let cleanup: (() => void) | undefined;
     if (open && !d.open) {
+      // devolve o foco a quem abriu a folha quando ela fechar ou sair da tela (acessibilidade)
+      const quemAbriu = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      cleanup = () => quemAbriu?.isConnected && quemAbriu.focus();
       try {
         d.showModal();
       } catch {
         d.setAttribute("open", "");
       }
     } else if (!open && d.open) d.close();
+    return () => cleanup?.();
   }, [open]);
 
   return (

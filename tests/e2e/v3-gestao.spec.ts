@@ -314,4 +314,6 @@ test("operador: pastilhas sem valores em R$", async ({ page }) => {
   await expect(page.getByTestId("quote-chips")).toBeVisible();
   await expect(page.getByTestId("quote-chips")).not.toContainText("R$");
   await expect(page.getByTestId("quote-sections")).not.toContainText("R$");
+  // decidir, reabrir e cancelar ficam com o administrador: o operador não vê a folha de situação na lista
+  await expect(page.getByRole("button", { name: /^Mudar situação de PROP-/ })).toHaveCount(0);
 });

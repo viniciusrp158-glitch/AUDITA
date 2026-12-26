@@ -93,7 +93,7 @@ export default async function OrcamentosPage({ searchParams }: { searchParams: P
       subtitle={[clientName(r), `${r.quote_items?.length ?? 0} ite${(r.quote_items?.length ?? 0) === 1 ? "m" : "ns"}`].filter(Boolean).join(" · ")}
       urgency={quoteUrgency(r, today)}
       right={isAdmin ? moneyLine(quoteValue(r)) : null}
-      action={<QuoteCardButton target={{ id: r.id, code: r.quote_code, title: r.demands?.summary ?? r.quote_code, status: r.status, emittedOn: r.revision?.emitted_at?.slice(0, 10) ?? null }} />}
+      action={isAdmin ? <QuoteCardButton target={{ id: r.id, code: r.quote_code, title: r.demands?.summary ?? r.quote_code, status: r.status, emittedOn: r.revision?.emitted_at?.slice(0, 10) ?? null }} /> : null}
     />
   );
   const boardRows = situacao ? overview.rows.filter((r) => r.status === situacao) : overview.rows;

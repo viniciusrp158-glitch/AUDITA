@@ -205,7 +205,7 @@ export function FormSteps({
                 onClick={() => go(p)}
                 aria-current={p === pos ? "step" : undefined}
                 aria-label={`Passo ${p + 1}: ${all[idx].title}`}
-                className="group block w-full py-2"
+                className="group block min-h-11 w-full py-2"
               >
                 <span className={`block h-1.5 rounded-full transition-colors ${p <= pos ? "bg-green" : "bg-line group-hover:bg-navy/30"}`} />
               </button>
@@ -286,7 +286,7 @@ export function ReviewGroup({ title, onEdit, rows }: { title: string; onEdit?: (
       <div className="mb-2 flex items-center justify-between gap-2">
         <h3 className="text-sm font-bold text-ink">{title}</h3>
         {onEdit && (
-          <button type="button" onClick={onEdit} className="inline-flex min-h-9 items-center gap-1 rounded-full px-2 text-xs font-bold text-navy hover:bg-tint">
+          <button type="button" onClick={onEdit} className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-xs font-bold text-navy hover:bg-tint">
             <Pencil size={13} /> Alterar
           </button>
         )}
