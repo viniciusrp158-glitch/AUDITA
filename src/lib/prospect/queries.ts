@@ -3,6 +3,7 @@ import { normalizeSearch } from "@/lib/clients/queries";
 import { todaySaoPaulo } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import type { RegionInput } from "./ioc";
+import { etapasDaFase, FASES, type Fase } from "./fases";
 import { isStage, type Stage } from "./labels";
 import { scoreCompany, type Company, type Niche, type Score } from "./score";
 
@@ -265,6 +266,93 @@ export async function listLeads(filters: { owner?: string; niche?: string; q?: s
   return { rows: ((data ?? []) as unknown as CardRow[]).map(toCard) };
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// V3 — funil por fase (docs/ESPEC_V3_FUNIL_GESTAO.md, 3.3 e 3.4)
+// ---------------------------------------------------------------------------------------------------------------------
+export type FunilCard = LeadCard & {
+  lost_kind: string | null;
+  lost_reason: string | null;
+  cycle: number;
+  no_reply_closures: number;
+  no_reply_closed_at: string | null;
+  /** Primeiro contato do ciclo atual ainda sem resposta (audita.funil_ciclo); null se ainda não houve contato. */
+  aguardando_desde: string | null;
+  respondeu: boolean;
+};
+/** Leads por fase mostrados de cada vez (o total vem na contagem; acima disso a pessoa usa a busca). */
+export const FUNIL_POR_FASE = 100;
+const FUNIL_COLUMNS = `${CARD_COLUMNS}, lost_kind, lost_reason, cycle, no_reply_closures, no_reply_closed_at`;
+
+/**
+ * Funil por fase: total e até FUNIL_POR_FASE leads de cada uma das 5 fases + Encerrados, com a situação do ciclo
+ * (desde quando aguarda resposta) para o "próximo passo" dos cartões. Ordem: Aguardando pelos contatos mais recentes;
+ * Conversando, Diagnóstico e Proposta pelo próximo retorno; Encerrados pelos mais recentes.
+ */
+export async function listFunil(filters: { owner?: string; niche?: string; q?: string }): Promise<{ fases: Record<Fase, { total: number; rows: FunilCard[] }>; error?: string }> {
+  const supabase = await createClient();
+  const term = normalizeSearch(filters.q ?? "");
+  const porFase = await Promise.all(
+    FASES.map(async (f) => {
+      let q = supabase.from("leads").select(FUNIL_COLUMNS, { count: "exact" }).eq("status", "ativo").in("stage", etapasDaFase(f.value));
+      if (filters.owner) q = q.eq("owner_id", filters.owner);
+      if (filters.niche) q = q.eq("niche_id", filters.niche);
+      if (term) q = q.like("search_text", `%${term}%`);
+      if (f.value === "conversando" || f.value === "diagnostico" || f.value === "proposta") q = q.order("next_action_at", { ascending: true, nullsFirst: false });
+      else if (f.value === "cliente") q = q.order("legal_name");
+      else q = q.order("last_activity_at", { ascending: false, nullsFirst: false }).order("score", { ascending: false, nullsFirst: false });
+      const { data, count, error } = await q.order("id").limit(FUNIL_POR_FASE);
+      return { fase: f.value, data: (data ?? []) as unknown as (CardRow & Record<string, unknown>)[], count: count ?? 0, error };
+    }),
+  );
+  const erro = porFase.find((p) => p.error)?.error;
+  if (erro) console.error("listFunil", erro.code, erro.message);
+  const aguardando = porFase.find((p) => p.fase === "aguardando")?.data.map((r) => r.id) ?? [];
+  const ciclo = new Map<string, { aguardando_desde: string | null; respondeu: boolean }>();
+  if (aguardando.length) {
+    const { data, error } = await supabase.rpc("funil_ciclo", { p_ids: aguardando });
+    if (error) console.error("funil_ciclo", error.code, error.message);
+    for (const c of (data ?? []) as { lead_id: string; aguardando_desde: string | null; respondeu: boolean }[]) ciclo.set(c.lead_id, c);
+  }
+  const fases = Object.fromEntries(
+    porFase.map((p) => [
+      p.fase,
+      {
+        total: p.count,
+        rows: p.data.map((r) => {
+          const extra = r as unknown as Pick<FunilCard, "lost_kind" | "lost_reason" | "cycle" | "no_reply_closures" | "no_reply_closed_at">;
+          const c = ciclo.get(r.id);
+          return {
+            ...toCard(r),
+            lost_kind: extra.lost_kind ?? null,
+            lost_reason: extra.lost_reason ?? null,
+            cycle: Number(extra.cycle ?? 1),
+            no_reply_closures: Number(extra.no_reply_closures ?? 0),
+            no_reply_closed_at: extra.no_reply_closed_at ?? null,
+            aguardando_desde: c?.aguardando_desde ?? null,
+            respondeu: Boolean(c?.respondeu),
+          };
+        }),
+      },
+    ]),
+  ) as Record<Fase, { total: number; rows: FunilCard[] }>;
+  return { fases, ...(erro && { error: "Não foi possível carregar o funil." }) };
+}
+
+/** Quantos leads ativos em cada fase (contagem exata, sem o limite das listas) e quantos em "não contatar". */
+export async function contarFases(includeTest = true): Promise<{ porFase: Record<Fase, number>; naoContatar: number }> {
+  const supabase = await createClient();
+  const contagens = await Promise.all(
+    FASES.map(async (f) => {
+      let q = supabase.from("leads").select("id", { count: "exact", head: true }).eq("status", "ativo").in("stage", etapasDaFase(f.value));
+      if (!includeTest) q = q.eq("is_test", false);
+      const { count } = await q;
+      return [f.value, count ?? 0] as const;
+    }),
+  );
+  const sup = await supabase.from("contact_suppressions").select("id", { count: "exact", head: true });
+  return { porFase: Object.fromEntries(contagens) as Record<Fase, number>, naoContatar: sup.count ?? 0 };
+}
+
 export type LeadDetail = LeadCard & {
   cnae_main: string | null;
   size_code: SizeCode | null;
@@ -281,6 +369,10 @@ export type LeadDetail = LeadCard & {
   contact_person: string | null;
   client_id: string | null;
   created_at: string;
+  lost_kind: string | null;
+  cycle: number;
+  no_reply_closures: number;
+  no_reply_closed_at: string | null;
 };
 
 export type Activity = { id: string; kind: string; outcome: string | null; note: string | null; template_code: string | null; occurred_at: string; created_by: string | null };
@@ -293,24 +385,29 @@ export async function getLead(id: string): Promise<{
   company: Establishment | null;
   suppressed: boolean;
   niche: { code: string; name: string } | null;
+  /** Situação do ciclo atual (audita.funil_ciclo). */
+  ciclo: { aguardando_desde: string | null; respondeu: boolean };
 } | null> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("leads")
     .select(
-      `${CARD_COLUMNS}, cnae_main, size_code, ibge_code, lost_reason, score_detail, score_version, suggested_services, source, source_publication, phone_confirmed, whatsapp_confirmed, email_confirmed, contact_person, client_id, created_at`,
+      `${CARD_COLUMNS}, cnae_main, size_code, ibge_code, lost_reason, score_detail, score_version, suggested_services, source, source_publication, phone_confirmed, whatsapp_confirmed, email_confirmed, contact_person, client_id, created_at, lost_kind, cycle, no_reply_closures, no_reply_closed_at`,
     )
     .eq("id", id)
     .maybeSingle();
   if (!data) return null;
   const lead = { ...(data as unknown as LeadDetail), ...toCard(data as unknown as CardRow) };
-  const [acts, hist, company, sup, niche] = await Promise.all([
+  const [acts, hist, company, sup, niche, ciclo] = await Promise.all([
     supabase.from("lead_activities").select("id, kind, outcome, note, template_code, occurred_at, created_by").eq("lead_id", id).order("occurred_at", { ascending: false }),
     supabase.from("lead_stage_history").select("id, from_stage, to_stage, reason, changed_at").eq("lead_id", id).order("changed_at", { ascending: false }),
     lead.cnpj ? supabase.from("cnpj_establishments").select(EST_COLUMNS).eq("cnpj", lead.cnpj).maybeSingle() : Promise.resolve({ data: null }),
     lead.cnpj ? supabase.from("contact_suppressions").select("id").eq("cnpj", lead.cnpj).limit(1) : Promise.resolve({ data: [] }),
     lead.niche_id ? supabase.from("prospect_niches").select("code, name").eq("id", lead.niche_id).maybeSingle() : Promise.resolve({ data: null }),
+    supabase.rpc("funil_ciclo", { p_ids: [id] }),
   ]);
+  if (ciclo.error) console.error("funil_ciclo", ciclo.error.code, ciclo.error.message);
+  const c = ((ciclo.data ?? []) as { aguardando_desde: string | null; respondeu: boolean }[])[0];
   return {
     lead,
     activities: (acts.data ?? []) as Activity[],
@@ -318,6 +415,7 @@ export async function getLead(id: string): Promise<{
     company: (company.data as Establishment | null) ?? null,
     suppressed: (sup.data ?? []).length > 0,
     niche: (niche.data as { code: string; name: string } | null) ?? null,
+    ciclo: { aguardando_desde: c?.aguardando_desde ?? null, respondeu: Boolean(c?.respondeu) },
   };
 }
 

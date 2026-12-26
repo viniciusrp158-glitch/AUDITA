@@ -5,6 +5,7 @@
  */
 import { calcularSelo, porOndeComecar, saudeRobos, type ExecucaoRobo } from "@/lib/hoje/comecar";
 import { exemploTexto, linkWhatsapp, mensagemWhatsapp, telefoneLegivel } from "@/lib/hoje/mensagem";
+import type { LeadResposta } from "@/lib/prospect/resposta";
 import { META_DIA, type ContatoFila, type Hoje, type HojeResumo, type PrecisaDeVoce, type SituacaoContato, type TextoParaAprovar } from "@/lib/hoje/types";
 
 const id = (n: number) => `00000000-0000-4000-8000-00000000e${String(n).padStart(3, "0")}`;
@@ -17,6 +18,14 @@ const EMPRESAS: { nome: string; nicho: string; segmento: string; cidade: string;
   { nome: "Posto Épsilon", nicho: "posto", segmento: "Posto", cidade: "Sorocaba", motivo: "Posto com loja de conveniência", grupo: "morno", situacao: "pulado" },
   { nome: "Reciclagem Zeta", nicho: "residuos", segmento: "Resíduos", cidade: "Indaiatuba", motivo: "Triagem de resíduos com 25 funcionários", grupo: "morno", situacao: "pendente" },
   { nome: "Usinagem Eta", nicho: "industria", segmento: "Indústria", cidade: "Sorocaba", motivo: "Indústria nova no distrito industrial", grupo: "morno", situacao: "pendente" },
+];
+
+/** "Alguém respondeu?" no exemplo: os últimos contatados que aguardam resposta. */
+const RESPOSTAS = [
+  { nome: "Metalúrgica Alfa", cidade: "Sorocaba", dias: 0 },
+  { nome: "Construtora Beta", cidade: "Votorantim", dias: 0 },
+  { nome: "Ferramentaria Kappa", cidade: "Itu", dias: 2 },
+  { nome: "Cerâmica Lambda", cidade: "Porto Feliz", dias: 5 },
 ];
 
 const WHATSAPP_PROPOSTO =
@@ -87,6 +96,15 @@ export function hojeExemplo(dia: string, usuario: string, agora: Date = new Date
       { leadId: id(502), href: "/prospeccao/funil", empresa: "[TESTE] Logística Iota", detalhe: "Retorno combinado por WhatsApp", quando: hora(16, 0), atrasado: false, telefone: "15990000012", whatsapp: "15990000012" },
     ],
     retornosTotal: 2,
+    respostas: RESPOSTAS.map((r, i): LeadResposta => ({
+      id: id(600 + i),
+      empresa: `[TESTE] ${r.nome}`,
+      detalhe: `${r.cidade} · Contato ${r.dias === 0 ? "hoje" : r.dias === 1 ? "há 1 dia" : `há ${r.dias} dias`}`,
+      fase: "aguardando",
+      encerrado: false,
+      teste: true,
+      href: "/prospeccao/funil",
+    })),
     precisaDeVoce,
     demandas: [{ href: "/demandas", titulo: "[TESTE] DEM-0001 · PGR da Metalúrgica Alfa", detalhe: "Prazo vencido", quando: dia, atrasado: true }],
     demandasTotal: 1,
