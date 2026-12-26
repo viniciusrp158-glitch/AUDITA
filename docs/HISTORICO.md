@@ -2463,7 +2463,8 @@ aprovação reais foram testadas pela página de exemplo. Capturas em `_telas_v2
   de teste não é mestre), homologacao-i9 (indicadores já fora do Início).
 - **Produção:** backup `2026-12-26_1727`; 4 migrações aplicadas; textos v2 carregados; imagem
   `audita-sistema:20261226-v3` testada na porta 3299 e publicada (voltar: `.env.bak-20261226-v3`, tag `20261226-v3a`).
-  Imagem `audita-robos:20261226-v3` montada; a troca do robô aguarda o OK do Diretor para a primeira limpeza.
+  Robô `audita-robos:20261226-v3` ligado com o OK do Diretor (26/12, 18h24): primeira limpeza encerrou os leads com
+  21 dias sem resposta (voltar: `.env.bak-20261226-v3robos`, tag `20261226-v2`).
 ## Artigos — 26/12/2026 (publicação automática)
 
 - **No ar hoje:** nenhum artigo novo (não há data da pauta em 26/12; execução iniciada à mão num sábado). Seguem no ar os 5 já
