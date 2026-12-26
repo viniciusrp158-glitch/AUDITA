@@ -3,6 +3,7 @@
 #
 # Contexto do build = raiz do repositório (o robô reaproveita src/lib/prospect/messages.ts):
 #   docker build -f deploy/servidor/robos/Dockerfile -t audita-robos:<tag> .
+# O contexto enviado ao build é filtrado por Dockerfile.dockerignore (ao lado; exige BuildKit, padrão no Docker atual).
 # Nenhum segredo na imagem: tudo vem do robos.env (env_file) em tempo de execução.
 FROM node:20-alpine AS build
 WORKDIR /repo/robos

@@ -5,3 +5,4 @@ borda/letsencrypt/
 **/web.env
 **/robos.env
 **/robos.pausado
+**/robos-dev.env
