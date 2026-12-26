@@ -70,8 +70,10 @@ export async function criarAviso(
   a: { usuario: string; tipo: TipoAviso; titulo: string; texto: string; url: string; selo: number | null; chave: string },
   agora: Date,
   teste: boolean,
+  /** false = só na central, sem push */
+  push = true,
 ): Promise<string> {
-  const [r] = await sql`select audita.robo_criar_aviso(${a.usuario}, ${a.tipo}, ${a.titulo}, ${a.texto}, ${a.url}, ${a.selo}, ${a.chave}, ${agora}, ${teste}) as id`;
+  const [r] = await sql`select audita.robo_criar_aviso(${a.usuario}, ${a.tipo}, ${a.titulo}, ${a.texto}, ${a.url}, ${a.selo}, ${a.chave}, ${agora}, ${teste}, ${push}) as id`;
   return r.id as string;
 }
 

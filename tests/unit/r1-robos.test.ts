@@ -6,6 +6,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { avaliarGuardiao, janelaAberta, previsto, previstoGuardiao, tarefasDevidas, type Execucao } from "../../robos/src/agenda";
 import { abrirSegredo, chaveValida } from "../../robos/src/cifra";
+import { lerConfig } from "../../robos/src/config";
 import { diaUtil, feriado, feriadosNacionais, pascoa, proximoDiaUtil, somarDiasUteis } from "../../robos/src/feriados";
 import { enderecoProibido, ErroLeitura, type Pagina } from "../../robos/src/http";
 import { montarEmailCadencia, preencher, primeiroNomeRemetente } from "../../robos/src/modelos-email";
@@ -420,6 +421,7 @@ describe("E-mail da cadência (texto aprovado + descadastro)", () => {
     expect(m.html).toContain(`href="https://audita.seg.br/empresa/descadastro?t=${token}"`);
     expect(m.html).toContain("Não quero receber mais e-mails");
     expect(m.cabecalhos["List-Unsubscribe"]).toBe(`<https://audita.seg.br/empresa/descadastro?t=${token}>`);
+    expect(m.html).toContain("dados públicos de empresas (Receita Federal e site da própria empresa)");
   });
 
   it("campo desconhecido ou código inválido: não envia", () => {
@@ -429,5 +431,17 @@ describe("E-mail da cadência (texto aprovado + descadastro)", () => {
     expect(primeiroNomeRemetente("Vinícius | AUDITA")).toBe("Vinícius");
     expect(primeiroNomeRemetente("[TESTE] Vinícius | AUDITA")).toBe("Vinícius");
     expect(primeiroNomeRemetente(null)).toBe("Equipe AUDITA");
+  });
+});
+
+describe("Configuração do robô", () => {
+  const base = { DATABASE_URL: "postgres://audita_robo:x@audita-db:5432/postgres" } as unknown as NodeJS.ProcessEnv;
+  it("ROBO_AMBIENTE é obrigatório e só aceita producao ou desenvolvimento", () => {
+    expect(() => lerConfig({ ...base })).toThrow("ROBO_AMBIENTE obrigatório");
+    expect(() => lerConfig({ ...base, ROBO_AMBIENTE: "" })).toThrow("ROBO_AMBIENTE obrigatório");
+    expect(() => lerConfig({ ...base, ROBO_AMBIENTE: "prod" })).toThrow("ROBO_AMBIENTE obrigatório");
+    expect(lerConfig({ ...base, ROBO_AMBIENTE: "producao" }).producao).toBe(true);
+    expect(lerConfig({ ...base, ROBO_AMBIENTE: "desenvolvimento" }).producao).toBe(false);
+    expect(() => lerConfig({ ...base, ROBO_AMBIENTE: "producao", ROBO_AGORA: "2027-01-04T10:00:00-03:00" })).toThrow("produção");
   });
 });

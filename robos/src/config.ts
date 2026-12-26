@@ -5,7 +5,7 @@
  *   VAPID_PRIVATE_KEY   chave privada do Web Push (só aqui)
  *   VAPID_SUBJECT       contato do remetente das notificações (mailto: ou https:)
  *   AUDITA_SECRETS_KEY  a mesma do web.env (abre a chave do Brevo guardada cifrada no banco)
- *   ROBO_AMBIENTE       producao | desenvolvimento (fora da produção os e-mails são só simulados)
+ *   ROBO_AMBIENTE       OBRIGATÓRIO: producao | desenvolvimento (fora da produção os e-mails são só simulados)
  *   ROBO_TAREFAS        opcional: lista de tarefas ligadas (padrão: todas)
  *   ROBO_AGORA          opcional, SÓ em desenvolvimento: relógio de teste (ex.: 2027-01-04T10:00:00-03:00) que anda a
  *                       partir do início do processo — para testar fila e cadência num dia útil
@@ -31,8 +31,9 @@ export function lerConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const privada = (env.VAPID_PRIVATE_KEY ?? "").trim();
   const assunto = (env.VAPID_SUBJECT ?? "https://audita.seg.br").trim();
   const vapidOk = /^[A-Za-z0-9_-]{80,100}$/.test(publica) && /^[A-Za-z0-9_-]{40,50}$/.test(privada) && /^(mailto:|https:\/\/)/.test(assunto);
-  const ambiente = (env.ROBO_AMBIENTE ?? "desenvolvimento").trim().toLowerCase();
-  if (ambiente !== "producao" && ambiente !== "desenvolvimento") throw new Error("ROBO_AMBIENTE deve ser producao ou desenvolvimento");
+  // Obrigatório e sem valor padrão: o robô não parte sem saber se está na produção ou no desenvolvimento
+  const ambiente = (env.ROBO_AMBIENTE ?? "").trim().toLowerCase();
+  if (ambiente !== "producao" && ambiente !== "desenvolvimento") throw new Error("ROBO_AMBIENTE obrigatório: producao ou desenvolvimento");
   const pedidas = (env.ROBO_TAREFAS ?? "").split(/[,\s]+/).filter(Boolean);
   const invalidas = pedidas.filter((t) => !TAREFAS.includes(t as Tarefa));
   if (invalidas.length) throw new Error(`ROBO_TAREFAS com tarefa desconhecida: ${invalidas.join(", ")}`);

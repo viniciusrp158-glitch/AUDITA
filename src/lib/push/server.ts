@@ -8,8 +8,12 @@ import "server-only";
 import { z } from "zod";
 
 export const VAPID_PUBLICA = /^[A-Za-z0-9_-]{80,100}$/;
-/** Serviços de push dos navegadores (Apple, Google, Mozilla, Microsoft) — o mesmo filtro da tabela. */
-export const ENDPOINT_PERMITIDO = /^https:\/\/([a-z0-9-]+\.)*(push\.apple\.com|googleapis\.com|mozilla\.com|windows\.com)\//;
+/**
+ * Serviços de push dos navegadores, por host exato (o mesmo filtro da tabela audita.push_subscriptions):
+ * fcm.googleapis.com, *.push.apple.com, (updates.)push.services.mozilla.com e *.notify.windows.com.
+ */
+export const ENDPOINT_PERMITIDO =
+  /^https:\/\/(fcm\.googleapis\.com|([a-z0-9-]+\.)+push\.apple\.com|(updates\.)?push\.services\.mozilla\.com|([a-z0-9-]+\.)+notify\.windows\.com)\//;
 
 export function vapidPublicKey(): string | null {
   const k = (process.env.VAPID_PUBLIC_KEY ?? "").trim();

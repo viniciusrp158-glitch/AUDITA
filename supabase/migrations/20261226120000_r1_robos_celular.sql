@@ -17,7 +17,7 @@
 --
 -- Papel audita_robo: criado NOLOGIN, só com USAGE no schema e EXECUTE nas funções robo_*. O LOGIN e a senha são ligados
 -- à mão no servidor (deploy/servidor/robos/README.md), sem senha no Git:
---   alter role audita_robo with login password :'senha';   -- psql -v senha=... (gerada no servidor)
+--   alter role audita_robo with login password '<senha>';   -- enviado pela entrada padrão do psql (nunca na linha de comando)
 --
 -- Feriados: não havia cálculo de feriados no projeto; aqui entram os nacionais fixos e os móveis (Carnaval, Sexta-feira
 -- Santa e Corpus Christi, a partir da Páscoa). Carnaval e Corpus Christi são ponto facultativo nacional, mas para a
@@ -500,7 +500,7 @@ create table audita.push_subscriptions (
   user_id          uuid not null default auth.uid() references audita.app_users (user_id) on delete restrict,
   -- Só serviços de push dos navegadores (Apple, Google, Mozilla, Microsoft): o robô nunca chama outro endereço
   endpoint         text not null check (length(endpoint) <= 1000
-                     and endpoint ~ '^https://([a-z0-9-]+\.)*(push\.apple\.com|googleapis\.com|mozilla\.com|windows\.com)/'),
+                     and endpoint ~ '^https://(fcm\.googleapis\.com|([a-z0-9-]+\.)+push\.apple\.com|(updates\.)?push\.services\.mozilla\.com|([a-z0-9-]+\.)+notify\.windows\.com)/'),
   p256dh           text not null check (p256dh ~ '^[A-Za-z0-9_-]{40,200}={0,2}$'),
   auth             text not null check (auth ~ '^[A-Za-z0-9_-]{10,100}={0,2}$'),
   device           text check (device is null or length(device) <= 60),
@@ -871,22 +871,43 @@ as $$
       from audita.prospect_portfolio p
      where p.email is not null
      group by 1
+  ),
+  base as (
+    select p.cnpj, lower(p.email) as email, split_part(lower(p.email), '@', 2) as dominio,
+           coalesce(nullif(btrim(p.trade_name), ''), p.legal_name) as empresa, coalesce(r.attempts, 0) as tentativas,
+           (r.cnpj is not null) as pesquisada, case p.group_code when 'quente' then 0 else 1 end as grupo, p.score
+      from audita.prospect_portfolio p
+      join dom on dom.d = split_part(lower(p.email), '@', 2) and dom.n < 3
+      left join audita.prospect_research r on r.cnpj = p.cnpj
+     where p.group_code in ('quente', 'morno')
+       and p.own_email
+       and audita.email_dominio_proprio(p.email)
+       -- Mesma empresa = mesma raiz do CNPJ (matriz e filiais): lead, cliente ou "não contatar" em qualquer estabelecimento
+       and not exists (select 1 from audita.leads l where left(l.cnpj, 8) = left(p.cnpj, 8))
+       and not exists (select 1 from audita.clients c where length(c.tax_id) = 14 and left(c.tax_id, 8) = left(p.cnpj, 8))
+       and not exists (select 1 from audita.contact_suppressions s
+                        where (s.cnpj is not null and left(s.cnpj, 8) = left(p.cnpj, 8)) or s.email = lower(p.email))
+       and not exists (select 1 from audita.prospect_contact_marks m where m.kind = 'email' and m.value = lower(p.email))
+       -- Só um estabelecimento por raiz ou por domínio: se outro já foi pesquisado, este fica de fora
+       and not exists (select 1 from audita.prospect_research r2
+                         left join audita.prospect_portfolio p2 on p2.cnpj = r2.cnpj
+                        where r2.cnpj <> p.cnpj
+                          and (left(r2.cnpj, 8) = left(p.cnpj, 8) or split_part(lower(p2.email), '@', 2) = split_part(lower(p.email), '@', 2)))
+       and (r.cnpj is null
+            or (r.status = 'erro' and r.attempts < 3 and r.researched_at < now() - interval '20 hours')
+            or (r.status <> 'erro' and r.researched_at < now() - interval '120 days'))
+  ),
+  por_raiz as (
+    select b.*, row_number() over (partition by left(b.cnpj, 8) order by b.pesquisada, b.grupo, b.score desc, b.cnpj) as rn from base b
+  ),
+  por_dominio as (
+    select x.*, row_number() over (partition by x.dominio order by x.pesquisada, x.grupo, x.score desc, x.cnpj) as rd
+      from por_raiz x where x.rn = 1
   )
-  select p.cnpj, lower(p.email), split_part(lower(p.email), '@', 2), coalesce(nullif(btrim(p.trade_name), ''), p.legal_name), coalesce(r.attempts, 0)
-    from audita.prospect_portfolio p
-    join dom on dom.d = split_part(lower(p.email), '@', 2) and dom.n < 3
-    left join audita.prospect_research r on r.cnpj = p.cnpj
-   where p.group_code in ('quente', 'morno')
-     and p.own_email
-     and audita.email_dominio_proprio(p.email)
-     and not exists (select 1 from audita.leads l where l.cnpj = p.cnpj)
-     and not exists (select 1 from audita.clients c where c.tax_id = p.cnpj)
-     and not exists (select 1 from audita.contact_suppressions s where s.cnpj = p.cnpj or s.email = lower(p.email))
-     and not exists (select 1 from audita.prospect_contact_marks m where m.kind = 'email' and m.value = lower(p.email))
-     and (r.cnpj is null
-          or (r.status = 'erro' and r.attempts < 3 and r.researched_at < now() - interval '20 hours')
-          or (r.status <> 'erro' and r.researched_at < now() - interval '120 days'))
-   order by (r.cnpj is not null), case p.group_code when 'quente' then 0 else 1 end, p.score desc, p.cnpj
+  select d.cnpj, d.email, d.dominio, d.empresa, d.tentativas
+    from por_dominio d
+   where d.rd = 1
+   order by d.pesquisada, d.grupo, d.score desc, d.cnpj
    limit least(greatest(coalesce(p_qtd, 20), 1), 200);
 $$;
 
@@ -918,8 +939,9 @@ $$;
 
 -- 5.3 Fila do dia -------------------------------------------------------------------------------------------------------
 -- Candidatos prontos para a fila: WhatsApp publicado no site (pesquisa "encontrado"), empresa ainda na carteira
--- (quente ou morna), sem lead, cliente ou "não contatar" (CNPJ, telefone ou e-mail), e número que não é compartilhado:
--- achado no site de 2 ou mais empresas, marcado como da contabilidade ou repetido em 5+ CNPJs da base.
+-- (quente ou morna), sem lead, cliente ou "não contatar" na mesma raiz do CNPJ (matriz e filiais), sem lead que já
+-- tenha o mesmo número, e número que não é compartilhado: achado no site de 2 ou mais empresas (raízes diferentes),
+-- marcado como da contabilidade ou repetido em 5+ CNPJs da base. Um candidato por raiz e um por número.
 create or replace function audita.robo_fila_candidatos()
 returns table (
   cnpj text, niche_id uuid, niche_code text, segment text, group_code text, score smallint, reasons text[], city text,
@@ -939,29 +961,48 @@ as $$
     select p.phone from audita.prospect_portfolio p where p.phone is not null and p.phone_shared >= 5
     union
     select m.value from audita.prospect_contact_marks m where m.kind = 'phone'
+  ),
+  base as (
+    select r.cnpj, p.niche_id, n.code as niche_code,
+           case n.code when 'industria' then 'Indústria' when 'construcao' then 'Construção' when 'atacado_logistica' then 'Logística'
+                       when 'oficinas' then 'Oficina' when 'combustiveis' then 'Posto' when 'residuos' then 'Resíduos'
+                       else left(n.name, 60) end as segment,
+           p.group_code, p.score, p.reasons, left(p.municipality, 80) as city, p.legal_name, p.trade_name, r.whatsapp,
+           r.whatsapp_mobile, r.evidence_url, r.researched_at,
+           case when r.email_found is not null and audita.email_dominio_proprio(r.email_found) then r.email_found
+                when p.own_email and audita.email_dominio_proprio(p.email) and lower(p.email) ~ '^[^\s@]+@[^\s@]+\.[^\s@]+$' then lower(p.email) end as email,
+           n.service_codes
+      from audita.prospect_research r
+      join audita.prospect_portfolio p on p.cnpj = r.cnpj
+      join audita.prospect_niches n on n.id = p.niche_id
+     where r.status = 'encontrado'
+       and p.group_code in ('quente', 'morno')
+       and not exists (select 1 from audita.leads l where left(l.cnpj, 8) = left(r.cnpj, 8))
+       and not exists (select 1 from audita.leads l
+                        where regexp_replace(coalesce(l.whatsapp_confirmed, ''), '\D', '', 'g') in (r.whatsapp, substr(r.whatsapp, 3))
+                           or regexp_replace(coalesce(l.phone_confirmed, ''), '\D', '', 'g') in (r.whatsapp, substr(r.whatsapp, 3)))
+       and not exists (select 1 from audita.clients c where length(c.tax_id) = 14 and left(c.tax_id, 8) = left(r.cnpj, 8))
+       and not exists (select 1 from audita.contact_suppressions s
+                        where (s.cnpj is not null and left(s.cnpj, 8) = left(r.cnpj, 8))
+                           or s.phone in (r.whatsapp, substr(r.whatsapp, 3))
+                           or (p.email is not null and s.email = lower(p.email))
+                           or (r.email_found is not null and s.email = r.email_found))
+       and not exists (select 1 from num where num.whatsapp = r.whatsapp and num.n >= 2)
+       and not exists (select 1 from compartilhado c where c.phone = substr(r.whatsapp, 3))
+  ),
+  por_raiz as (
+    select b.*, row_number() over (partition by left(b.cnpj, 8)
+                                   order by case b.group_code when 'quente' then 0 else 1 end, b.score desc, b.cnpj) as rn
+      from base b
+  ),
+  por_numero as (
+    select x.*, row_number() over (partition by x.whatsapp
+                                   order by case x.group_code when 'quente' then 0 else 1 end, x.score desc, x.cnpj) as rw
+      from por_raiz x where x.rn = 1
   )
-  select r.cnpj, p.niche_id, n.code,
-         case n.code when 'industria' then 'Indústria' when 'construcao' then 'Construção' when 'atacado_logistica' then 'Logística'
-                     when 'oficinas' then 'Oficina' when 'combustiveis' then 'Posto' when 'residuos' then 'Resíduos'
-                     else left(n.name, 60) end,
-         p.group_code, p.score, p.reasons, left(p.municipality, 80), p.legal_name, p.trade_name, r.whatsapp, r.whatsapp_mobile,
-         r.evidence_url, r.researched_at,
-         case when r.email_found is not null and audita.email_dominio_proprio(r.email_found) then r.email_found
-              when p.own_email and audita.email_dominio_proprio(p.email) and lower(p.email) ~ '^[^\s@]+@[^\s@]+\.[^\s@]+$' then lower(p.email) end,
-         n.service_codes
-    from audita.prospect_research r
-    join audita.prospect_portfolio p on p.cnpj = r.cnpj
-    join audita.prospect_niches n on n.id = p.niche_id
-   where r.status = 'encontrado'
-     and p.group_code in ('quente', 'morno')
-     and not exists (select 1 from audita.leads l where l.cnpj = r.cnpj)
-     and not exists (select 1 from audita.clients c where c.tax_id = r.cnpj)
-     and not exists (select 1 from audita.contact_suppressions s
-                      where s.cnpj = r.cnpj or s.phone in (r.whatsapp, substr(r.whatsapp, 3))
-                         or (p.email is not null and s.email = lower(p.email))
-                         or (r.email_found is not null and s.email = r.email_found))
-     and not exists (select 1 from num where num.whatsapp = r.whatsapp and num.n >= 2)
-     and not exists (select 1 from compartilhado c where c.phone = substr(r.whatsapp, 3));
+  select y.cnpj, y.niche_id, y.niche_code, y.segment, y.group_code, y.score, y.reasons, y.city, y.legal_name, y.trade_name,
+         y.whatsapp, y.whatsapp_mobile, y.evidence_url, y.researched_at, y.email, y.service_codes
+    from por_numero y where y.rw = 1;
 $$;
 
 create or replace function audita.robo_contatos_prontos()
@@ -1020,6 +1061,12 @@ begin
   loop
     begin
       v_lead := null;
+      -- Mesma empresa (raiz do CNPJ) ou mesmo número já virou lead (nesta ou em outra execução): pula
+      if exists (select 1 from audita.leads l
+                  where left(l.cnpj, 8) = left(r.cnpj, 8)
+                     or regexp_replace(coalesce(l.whatsapp_confirmed, ''), '\D', '', 'g') = substr(r.whatsapp, 3)) then
+        continue;
+      end if;
       insert into audita.leads (cnpj, legal_name, trade_name, cnae_main, size_code, ibge_code, niche_id, stage, score_detail,
                                 owner_id, source, source_publication, whatsapp_confirmed, email_confirmed, is_test)
       select e.cnpj, e.legal_name, e.trade_name, e.cnae_main, e.size_code, e.ibge_code, r.niche_id, 'importado',
@@ -1153,11 +1200,15 @@ begin
 end;
 $$;
 
--- Cria um aviso (central + push). Regras: mesmo assunto não repete (chave); no máximo 3 avisos por dia por pessoa
--- (o excedente fica só na central, "silenciado"); nenhum push entre 20h e 7h (fica para as 7h).
+-- Cria um aviso (central + push). Regras:
+-- - mesmo assunto não repete (chave);
+-- - resumo do dia / do fim de semana: sempre sai por push, a partir das 8h, e não conta no limite;
+-- - demais avisos: no máximo 3 por dia por pessoa (o excedente fica só na central, "silenciado");
+-- - silêncio das 20h às 7h: o que nasce nesse horário fica para as 7h; alertas do guardião, para depois do resumo (8h05);
+-- - p_push = false: só na central (ex.: "e-mails parados" fora da segunda-feira).
 create or replace function audita.robo_criar_aviso(
   p_usuario uuid, p_tipo text, p_titulo text, p_texto text, p_url text default '/empresa/hoje', p_selo integer default null,
-  p_chave text default null, p_agora timestamptz default now(), p_teste boolean default false)
+  p_chave text default null, p_agora timestamptz default now(), p_teste boolean default false, p_push boolean default true)
 returns uuid
 language plpgsql
 volatile
@@ -1167,6 +1218,10 @@ as $$
 declare
   v_id uuid;
   v_local timestamp := p_agora at time zone 'America/Sao_Paulo';
+  v_hora numeric := extract(hour from v_local) + extract(minute from v_local) / 60.0;
+  v_resumo boolean := p_tipo in ('resumo_dia', 'resumo_fim_semana');
+  v_guardiao boolean := p_tipo in ('guardiao', 'guardiao_acao');
+  v_inicio numeric;
   v_envio timestamptz;
   v_dia date;
   v_n integer;
@@ -1180,21 +1235,28 @@ begin
       return v_id;
     end if;
   end if;
-  if extract(hour from v_local) >= 20 then
-    v_envio := audita.sp_hora(v_local::date + 1, 7);
-  elsif extract(hour from v_local) < 7 then
-    v_envio := audita.sp_hora(v_local::date, 7);
+  -- Primeiro horário permitido do dia: 8h para o resumo; 7h para os demais (8h05 para o guardião que nasce no silêncio)
+  v_inicio := case when v_resumo then 8 when v_guardiao and (v_hora < 8 or v_hora >= 20) then 8 + 5 / 60.0 else 7 end;
+  if v_hora >= 20 then
+    v_envio := audita.sp_hora(v_local::date + 1, 0) + make_interval(mins => (v_inicio * 60)::integer);
+  elsif v_hora < v_inicio then
+    v_envio := audita.sp_hora(v_local::date, 0) + make_interval(mins => (v_inicio * 60)::integer);
   else
     v_envio := p_agora;
   end if;
   v_dia := (v_envio at time zone 'America/Sao_Paulo')::date;
   select count(*) into v_n from audita.notifications n
-   where n.user_id = p_usuario and n.kind <> 'teste' and n.push_status in ('pendente', 'enviado', 'falhou')
+   where n.user_id = p_usuario and n.kind not in ('teste', 'resumo_dia', 'resumo_fim_semana')
+     and n.push_status in ('pendente', 'enviado', 'falhou')
      and (n.send_after at time zone 'America/Sao_Paulo')::date = v_dia;
   perform set_config('audita.robo', 'sim', true);
   insert into audita.notifications (user_id, kind, title, body, url, badge, dedup_key, send_after, push_status, is_test)
   values (p_usuario, p_tipo, p_titulo, p_texto, coalesce(p_url, '/empresa/hoje'), p_selo, p_chave, v_envio,
-          case when v_n >= 3 then 'silenciado' else 'pendente' end, coalesce(p_teste, false))
+          case when not coalesce(p_push, true) then 'silenciado'
+               when v_resumo then 'pendente'
+               when v_n >= 3 then 'silenciado'
+               else 'pendente' end,
+          coalesce(p_teste, false))
   returning id into v_id;
   perform set_config('audita.robo', '', true);
   return v_id;
@@ -1217,12 +1279,16 @@ begin
    where push_status = 'pendente' and send_after < p_agora - interval '6 hours';
   update audita.notifications n set push_status = 'sem_inscricao'
    where n.push_status = 'pendente' and n.send_after <= p_agora
+     and (n.kind = 'teste' or extract(hour from (p_agora at time zone 'America/Sao_Paulo')) between 7 and 19)
      and not exists (select 1 from audita.push_subscriptions s where s.user_id = n.user_id and s.active);
   perform set_config('audita.robo', '', true);
   return query
   select n.id, s.id, s.endpoint, s.p256dh, s.auth, n.title, n.body, n.url, 'audita-' || n.kind, n.badge, n.attempts
     from (select x.* from audita.notifications x
            where x.push_status = 'pendente' and x.send_after <= p_agora
+             -- Silêncio das 20h às 7h também no envio (a notificação de teste, pedida pelo usuário, sai sempre)
+             and (x.kind = 'teste'
+                  or extract(hour from (p_agora at time zone 'America/Sao_Paulo')) between 7 and 19)
            order by x.send_after, x.created_at
            limit least(greatest(coalesce(p_limite, 50), 1), 200)) n
     join audita.push_subscriptions s on s.user_id = n.user_id and s.active
@@ -1472,7 +1538,7 @@ revoke all on function
   audita.robo_registrar_pesquisa(text, text, text, text, boolean, text, text, text, boolean),
   audita.robo_fila_candidatos(), audita.robo_contatos_prontos(), audita.robo_montar_fila(date, integer, boolean),
   audita.robo_destinatarios(boolean), audita.robo_resumo_do_dia(uuid, date, boolean), audita.robo_resumo_semana(uuid, date, boolean),
-  audita.robo_criar_aviso(uuid, text, text, text, text, integer, text, timestamptz, boolean),
+  audita.robo_criar_aviso(uuid, text, text, text, text, integer, text, timestamptz, boolean, boolean),
   audita.robo_avisos_pendentes(timestamptz, integer), audita.robo_registrar_push(uuid, uuid, integer, text),
   audita.robo_concluir_aviso(uuid, integer), audita.robo_email_config(), audita.robo_marcar_devolucoes(text[]),
   audita.robo_cadencia_devida(timestamptz),
@@ -1486,7 +1552,7 @@ grant execute on function
   audita.robo_registrar_pesquisa(text, text, text, text, boolean, text, text, text, boolean),
   audita.robo_contatos_prontos(), audita.robo_montar_fila(date, integer, boolean),
   audita.robo_destinatarios(boolean), audita.robo_resumo_do_dia(uuid, date, boolean), audita.robo_resumo_semana(uuid, date, boolean),
-  audita.robo_criar_aviso(uuid, text, text, text, text, integer, text, timestamptz, boolean),
+  audita.robo_criar_aviso(uuid, text, text, text, text, integer, text, timestamptz, boolean, boolean),
   audita.robo_avisos_pendentes(timestamptz, integer), audita.robo_registrar_push(uuid, uuid, integer, text),
   audita.robo_concluir_aviso(uuid, integer), audita.robo_email_config(), audita.robo_marcar_devolucoes(text[]),
   audita.robo_cadencia_devida(timestamptz),
