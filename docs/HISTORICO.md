@@ -2324,3 +2324,20 @@ Desempenho: pesquisa "construção até 50 km" com o banco frio levou 47 s; depo
   (computador 1440 e iPhone 13, sem rolagem lateral).
 - **Produção:** imagem `audita-site:20261225-artigo` (só o container `audita-site`), testada na porta privada; `/artigos/` e o sitemap conferidos (200).
 - **Para voltar:** em `~/audita/audita-sistema`: `cp .env.bak-20261225-artigo .env && docker compose up -d site`.
+
+## Artigos — 26/12/2026 (publicação automática)
+
+- **No ar hoje:** nenhum artigo novo (não há data da pauta em 26/12; execução iniciada à mão num sábado). Seguem no ar os 5 já
+  publicados, o mais recente [Inspeção de segurança: checklist para pequenas empresas](https://audita.seg.br/artigos/inspecao-de-seguranca-checklist-para-pequenas-empresas/) (24/12).
+- **Agendado:** "Plano de ação de SST: como priorizar e acompanhar", para 05/01/2027 (aparece em "Em breve"; "CIPA" segue
+  para 29/12 e "Brigada" para 31/12). Capa IMG-08; foto no texto img-03; figuras `:::numeros` e `:::etapas`; serviço
+  "Acompanhamento de indicadores e planos de ação" (`/solucoes/gestao-recorrente-de-sst/`). "CA do EPI vencido" (pauta de 17/12)
+  continua aguardando decisão do Diretor. Pauta do plano relida no documento do Diretor: sem mudanças.
+- **Fontes conferidas em 26/12/2026:** NR-1 (PDF `nr-01-atualizada-2025-i-3.pdf`, última alteração pela Portaria MTE nº 765/2025,
+  capítulo 1.5 em vigor desde 26/05/2026), itens 1.4.1 "g", 1.5.3.1.2, 1.5.3.3, 1.5.4.2.1.1 a 1.5.4.2.1.3, 1.5.4.4.2 a 1.5.4.4.6.1,
+  1.5.5.1.1 a 1.5.5.3.2.1, 1.5.7.1 a 1.5.7.3.3.1 e 1.8.3 a 1.8.5; Perguntas e Respostas do MTE sobre o GRO/PGR (maio de 2026),
+  perguntas 5 e 22; lista de portarias de SST de 2026 do gov.br, sem alteração da NR-1.
+- **Testes:** site 51/51; capturas em `_capturas_artigos/2026-12-26` e do agendado em `_capturas_artigos/2026-12-26-rascunho`
+  (computador 1440 e iPhone 13, sem rolagem lateral).
+- **Produção:** imagem `audita-site:20261226-artigo` (só o container `audita-site`), testada na porta privada; `/artigos/` e o sitemap conferidos (200).
+- **Para voltar:** em `~/audita/audita-sistema`: `cp .env.bak-20261226-artigo .env && docker compose up -d site`.
