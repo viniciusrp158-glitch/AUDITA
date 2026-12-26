@@ -2415,6 +2415,8 @@ aprovação reais foram testadas pela página de exemplo. Capturas em `_telas_v2
 - **Para voltar:** em `~/audita/audita-sistema`: `touch robos.pausado && docker compose stop robos`;
   `cp .env.bak-20261226-v2 .env && cp web.env.bak-20261226-v2 web.env && cp docker-compose.yml.bak-20261226-v2 docker-compose.yml && docker compose up -d web`
   (imagem anterior `audita-sistema:20261120-biblioteca1`). As migrações são aditivas e ficam.
-- **Pendente:** validação do Diretor no iPhone (instalar na Tela de Início → Perfil → Ativar notificações → teste);
+- **Validação do Diretor no iPhone (26/12, 01h23):** app instalado na Tela de Início, notificações ativadas no Perfil e
+  notificação de teste recebida (despachante: 1 aviso · 1 entrega; inscrição "iPhone" ativa). Critério da seção 9 cumprido.
+- **Pendente:**
   aprovação dos textos na tela Hoje; `ROBO_ALERTA_EMAIL` não configurado (o aviso de robô parado fica no log e no push
   do guardião).
