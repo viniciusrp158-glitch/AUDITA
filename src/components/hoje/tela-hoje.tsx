@@ -38,9 +38,9 @@ export function TelaHoje({ hoje, subtitulo, podeAprovar, cadastros = 0, sequenci
         <p className="text-[15px] font-medium text-muted first-letter:uppercase">{subtitulo}</p>
       </header>
 
-      <section className="grid gap-3 lg:grid-cols-[minmax(0,22rem)_1fr]" aria-label="Resumo do dia">
+      <section className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]" aria-label="Resumo do dia">
         <div className="flex items-center gap-4 rounded-3xl border border-line/70 bg-white p-4 shadow-card">
-          <ProgressRing value={resumo.feitos} total={resumo.meta} label="contatos hoje" />
+          <ProgressRing value={resumo.feitos} total={resumo.meta} label="contatos hoje" size={92} />
           <div className="min-w-0">
             <p className="text-[17px] font-extrabold leading-tight text-ink">{metaBatida ? "Meta batida! 🔥" : "Contatos de hoje"}</p>
             <p className="mt-1 text-sm text-muted">
@@ -75,7 +75,7 @@ export function TelaHoje({ hoje, subtitulo, podeAprovar, cadastros = 0, sequenci
         </article>
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start" data-testid="meu-dia">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start" data-testid="meu-dia">
         <ContatoAContato fila={hoje.fila} proximoId={hoje.proximo?.id ?? null} diaUtil={resumo.diaUtil} simular={simular} />
 
         <div className="space-y-4">

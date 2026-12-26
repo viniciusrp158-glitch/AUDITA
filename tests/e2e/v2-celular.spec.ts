@@ -89,11 +89,11 @@ test.describe("iPhone 13", () => {
     expect(await noOverflow(page)).toBe(true);
     await shot(page, "v2-hoje");
 
-    // Perfil: cartões grandes, notificações (em breve), todos os módulos e sair
+    // Perfil: notificações no topo, cartões grandes, todos os módulos e sair
     await bar.getByRole("link", { name: /^Perfil/ }).click();
     await expect(page).toHaveURL(/\/empresa\/perfil/);
     await expect(page.getByTestId("perfil-nome")).toBeVisible();
-    await expect(page.getByTestId("notificacoes")).toContainText("em breve");
+    await expect(page.getByTestId("notificacoes")).toHaveAttribute("data-estado", "instalar");
     const mods = page.getByTestId("todos-modulos");
     for (const name of ["Clientes", "Demandas", "Orçamentos", "Caixa", "Biblioteca", "Configurações", "Indicadores"]) await expect(mods.getByRole("link", { name })).toBeVisible();
     await expect(page.getByRole("button", { name: "Sair da conta" })).toBeVisible();
