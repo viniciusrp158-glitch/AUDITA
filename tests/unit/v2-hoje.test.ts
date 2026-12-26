@@ -6,6 +6,8 @@ import { describe, expect, it } from "vitest";
 import { hojeExemplo } from "@/components/hoje/exemplo";
 import {
   BOTOES_RESULTADO,
+  comecarSemNumero,
+  fraseAnel,
   ajusteValido,
   aplicarMarcacoes,
   contatoFeito,
@@ -110,5 +112,22 @@ describe("página de exemplo (dados fictícios)", () => {
     expect(textos).toHaveLength(2);
     for (const t of textos) if (t.tipo === "texto") expect(t.texto.exemplo).not.toMatch(/\{(nome|empresa|segmento)\}/);
     expect(h.robos?.situacao).toBe("em_dia");
+  });
+});
+
+describe("topo da tela Hoje: um número só (o anel)", () => {
+  it("Por onde começar sem contagem, mantendo emoji, botão e destino", () => {
+    const c = { tipo: "contatos" as const, emoji: "📲", titulo: "5 contatos prontos", detalhe: "Você já fez 2 de 7. Siga para o próximo.", acao: "Continuar", href: "#fila" };
+    const s = comecarSemNumero(c, { feitos: 2 });
+    expect(s).toMatchObject({ titulo: "Contatos do dia", detalhe: "Siga para o próximo contato.", acao: "Continuar", href: "#fila", emoji: "📲" });
+    for (const tipo of ["retornos_atrasados", "contatos", "retornos", "decisoes", "demandas", "propostas", "tudo_em_dia"] as const) {
+      const r = comecarSemNumero({ ...c, tipo, titulo: "8 x", detalhe: "Os 7 contatos" }, { feitos: 0 });
+      expect(r.titulo + r.detalhe).not.toMatch(/\d/);
+    }
+  });
+  it("frase do anel sem números", () => {
+    expect(fraseAnel({ feitos: 2, meta: 20, pendentes: 4, filaTotal: 7, feriado: null })).not.toMatch(/\d/);
+    expect(fraseAnel({ feitos: 7, meta: 20, pendentes: 0, filaTotal: 7, feriado: null })).toBe("Fila de hoje feita.");
+    expect(fraseAnel({ feitos: 0, meta: 20, pendentes: 0, filaTotal: 0, feriado: "Natal" })).toBe("Feriado: Natal");
   });
 });

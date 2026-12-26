@@ -9,7 +9,9 @@
   --color-green-dark: #4a9f1a;
   --color-blue: #0296fd;
   --color-ink: #031b35;
-  --color-muted: #66758a;
+  /* Texto suave: cinza original (#66758a) misturado com 20% do navy, para passar de 4,5:1 sobre o fundo #f3f4f6 */
+  --color-soft: #526379;
+  --color-muted: var(--color-soft);
   --color-line: #d9e2e9;
   --color-surface: #f3f4f6;
   --color-ok: #277b43;
@@ -236,22 +238,14 @@ summary::-webkit-details-marker {
 }
 
 /* Logotipo sobre fundo escuro: marca original sobre área branca de proteção (AUDDOC003 — não é versão negativa) */
+/* A logo (PNG com fundo branco) fica sempre numa placa branca arredondada, nos dois temas (Auditor, 25/12/2026) */
 .logo-plate {
   display: inline-block;
   line-height: 0;
-}
-html[data-theme="escuro"] .logo-plate,
-.logo-plate.logo-plate-on {
   background: #ffffff;
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 6px 10px;
-}
-@media (prefers-color-scheme: dark) {
-  html[data-theme="auto"] .logo-plate {
-    background: #ffffff;
-    border-radius: 10px;
-    padding: 6px 10px;
-  }
+  box-shadow: 0 1px 3px rgb(3 27 53 / 0.1);
 }
 
 /* Barra de progresso da navegação (components/nav-progress.tsx) */

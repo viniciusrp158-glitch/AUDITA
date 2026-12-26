@@ -4,17 +4,17 @@ import { hojeExemplo } from "@/components/hoje/exemplo";
 import { TelaHoje } from "@/components/hoje/tela-hoje";
 import { firstName } from "@/components/nav-items";
 import { requireAppUser } from "@/lib/auth";
-import { isProduction } from "@/lib/env";
 import { todaySaoPaulo } from "@/lib/format";
 
 export const metadata = { title: "Hoje (exemplo)" };
 
 /**
  * Exemplo da tela Hoje com dados FICTÍCIOS "[TESTE]" (fila contato a contato e aprovação de textos), para ver e testar
- * a tela enquanto o ambiente não tem a fila do robô. Só fora da produção e só para administradores; nada é gravado.
+ * a tela enquanto o ambiente não tem a fila do robô. Só com NEXT_PUBLIC_APP_ENV="desenvolvimento" e só para administradores; nada é gravado.
  */
 export default async function HojeExemploPage() {
-  if (isProduction) notFound();
+  // Só com NEXT_PUBLIC_APP_ENV explicitamente "desenvolvimento"; variável ausente conta como produção
+  if (process.env.NEXT_PUBLIC_APP_ENV !== "desenvolvimento") notFound();
   const user = await requireAppUser(["admin"]);
   const now = new Date();
   return (

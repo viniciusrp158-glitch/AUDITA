@@ -11,7 +11,7 @@ import type { Hoje, ItemDia, Retorno } from "@/lib/hoje/types";
 import { whatsappLink } from "@/lib/prospect/labels";
 import { ContatoAContato } from "./contato-a-contato";
 import { AprovarTexto, ItemComAcao } from "./precisa-de-voce";
-import { corRobos, primeiros, ultimaExecucao } from "./regras";
+import { comecarSemNumero, corRobos, fraseAnel, primeiros, ultimaExecucao } from "./regras";
 
 type Props = {
   hoje: Hoje;
@@ -20,13 +20,12 @@ type Props = {
   podeAprovar: boolean;
   /** Solicitações de cadastro de cliente pendentes (só administrador). */
   cadastros?: number;
-  /** Dias seguidos com a meta (prospecção), quando houver. */
-  sequencia?: number | null;
   simular?: boolean;
 };
 
-export function TelaHoje({ hoje, subtitulo, podeAprovar, cadastros = 0, sequencia = null, simular = false }: Props) {
-  const { resumo, comecar } = hoje;
+export function TelaHoje({ hoje, subtitulo, podeAprovar, cadastros = 0, simular = false }: Props) {
+  const { resumo } = hoje;
+  const comecar = comecarSemNumero(hoje.comecar, resumo);
   const ancora = comecar.href.startsWith("#");
   const metaBatida = resumo.feitos >= resumo.meta;
   const totalPrecisa = hoje.precisaDeVoce.length + (cadastros > 0 ? 1 : 0);
@@ -43,14 +42,8 @@ export function TelaHoje({ hoje, subtitulo, podeAprovar, cadastros = 0, sequenci
           <ProgressRing value={resumo.feitos} total={resumo.meta} label="contatos hoje" size={92} />
           <div className="min-w-0">
             <p className="text-[17px] font-extrabold leading-tight text-ink">{metaBatida ? "Meta batida! 🔥" : "Contatos de hoje"}</p>
-            <p className="mt-1 text-sm text-muted">
-              {resumo.pendentes > 0 ? `${resumo.pendentes} na fila` : resumo.filaTotal > 0 ? "Fila feita" : resumo.feriado ? `Feriado: ${resumo.feriado}` : "Fila ainda vazia"}
-            </p>
-            {!!sequencia && sequencia > 0 && (
-              <p className="text-sm text-muted">
-                🔥 {sequencia} {sequencia === 1 ? "dia" : "dias"} seguidos
-              </p>
-            )}
+            {/* Um número só no topo (o anel); aqui só a frase */}
+            <p className="mt-1 text-sm text-muted">{fraseAnel(resumo)}</p>
           </div>
         </div>
 

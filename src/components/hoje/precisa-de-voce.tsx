@@ -1,7 +1,7 @@
 "use client";
 /**
  * Itens de "✋ Precisa de você" com ação na própria tela Hoje (V2, onda 2):
- * - texto da prospecção: exemplo preenchido + "Aprovar" ou "Pedir ajuste" (observação obrigatória). Só o Diretor decide;
+ * - texto da prospecção: exemplo preenchido + "Aprovar" ou "Pedir ajuste" (observação obrigatória). Só a diretoria (usuário mestre) decide;
  *   o texto não é editado aqui (aprovado fica como está; o ajuste gera uma nova versão proposta pelo robô);
  * - lembrete: "Feito"; aviso do robô: "Visto".
  * Na página de exemplo (`simular`), nada é gravado.
@@ -54,7 +54,7 @@ export function AprovarTexto({ titulo, detalhe, texto, podeAprovar, simular = fa
           {estado === "aprovado" ? "✅ Aprovado" : "✍️ Ajuste pedido"}
         </p>
       ) : !podeAprovar ? (
-        <p className="mt-2 text-sm text-muted">Aguardando o OK do Diretor.</p>
+        <p className="mt-2 text-sm text-muted">Só a diretoria aprova este texto.</p>
       ) : estado === "ajustando" ? (
         <form
           className="mt-3 space-y-2"

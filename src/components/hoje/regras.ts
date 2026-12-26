@@ -3,7 +3,7 @@
  * tests/unit/v2-hoje.test.ts. Os dados vêm de getHoje() (src/lib/hoje, agente Robôs); aqui só o que a tela decide:
  * quantos itens mostrar, qual o próximo contato, a cor do selo dos robôs e os textos curtos das notificações.
  */
-import type { ContatoFila, MarcacaoContato, SaudeRobos, SituacaoContato } from "@/lib/hoje/types";
+import type { Comecar, ContatoFila, HojeResumo, MarcacaoContato, SaudeRobos, SituacaoContato } from "@/lib/hoje/types";
 import type { PushStatus } from "@/lib/push/client";
 
 /** Cada bloco mostra no máximo 3 itens; o resto fica no "ver todos". */
@@ -110,3 +110,30 @@ export const ROTULO_PUSH: Record<PushStatus, { texto: string; tom: "ok" | "neutr
   bloqueado: { texto: "Bloqueadas", tom: "erro" },
   sem_suporte: { texto: "Sem suporte", tom: "neutro" },
 };
+
+/** Frase ao lado do anel, sem outro número (o anel já diz "x de 20"). */
+export function fraseAnel(r: Pick<HojeResumo, "feitos" | "meta" | "pendentes" | "filaTotal" | "feriado">): string {
+  if (r.pendentes > 0) return "Siga a fila abaixo.";
+  if (r.filaTotal > 0) return "Fila de hoje feita.";
+  if (r.feriado) return `Feriado: ${r.feriado}`;
+  return "A fila ainda não saiu.";
+}
+
+/**
+ * "Por onde começar" diz só a ação, sem contagem (Auditor, 25/12/2026): o título e a frase de getHoje() trazem números
+ * ("3 contatos prontos", "Você já fez 2 de 7"); aqui viram frases fixas por tipo. Emoji, botão e destino continuam.
+ */
+export function comecarSemNumero(c: Comecar, r: Pick<HojeResumo, "feitos">): Comecar {
+  const t: Record<Comecar["tipo"], [string, string] | null> = {
+    retornos_atrasados: ["Retornos atrasados", "Quem espera sua volta vem primeiro."],
+    contatos: ["Contatos do dia", r.feitos > 0 ? "Siga para o próximo contato." : "Mensagem pronta: é abrir o WhatsApp e enviar."],
+    retornos: ["Retornos de hoje", "Responda quem está esperando."],
+    decisoes: ["Decisões suas", "Textos, documentos ou avisos que só você resolve."],
+    demandas: ["Demandas pedem atenção", "Prazo vencido ou parada aguardando o cliente."],
+    propostas: ["Propostas vencendo", "Vale um contato antes que expire."],
+    folga: null,
+    tudo_em_dia: ["Tudo em dia", "Nada pendente agora. Bom trabalho!"],
+  };
+  const novo = t[c.tipo];
+  return novo ? { ...c, titulo: novo[0], detalhe: novo[1] } : c;
+}

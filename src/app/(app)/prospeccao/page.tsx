@@ -7,7 +7,6 @@ import { STAGES } from "@/lib/prospect/labels";
 import { getCurrentPublication, getDashboard } from "@/lib/prospect/queries";
 import { requireAppUser } from "@/lib/auth";
 import { getGoalProgress } from "@/lib/prospect/goal";
-import { getOpportunityCounts } from "@/lib/prospect/opportunities";
 
 export const metadata = { title: "Prospecção" };
 
@@ -16,7 +15,7 @@ const GOALS = { respostas: 8, reunioes: 2 };
 
 export default async function ProspeccaoPage() {
   const user = await requireAppUser();
-  const [d, pub, g, opp] = await Promise.all([getDashboard(), getCurrentPublication(), getGoalProgress(user.id), getOpportunityCounts()]);
+  const [d, pub, g] = await Promise.all([getDashboard(), getCurrentPublication(), getGoalProgress(user.id)]);
   const pctToday = Math.min(100, Math.round((g.today / g.goal) * 100));
   const done = g.today >= g.goal;
   const max = Math.max(1, ...STAGES.map((s) => d.byStage[s.value]));
@@ -71,11 +70,11 @@ export default async function ProspeccaoPage() {
             href="/prospeccao/oportunidades?grupo=quente"
             className={`inline-flex min-h-12 items-center rounded-full px-5 text-sm font-extrabold transition active:scale-95 ${done ? "bg-marinho text-branco" : "bg-green text-on-green"}`}
           >
-            🔥 Contatar os Quentes ({opp.counts.quente.toLocaleString("pt-BR")})
+            🔥 Contatar os Quentes
           </Link>
           {d.due.length > 0 && (
             <a href="#retornos" className="inline-flex min-h-12 items-center rounded-full border border-current/30 px-4 text-sm font-bold">
-              {d.due.length} retorno(s) para hoje
+              {d.due.length} {d.due.length === 1 ? "retorno" : "retornos"} para hoje
             </a>
           )}
         </div>

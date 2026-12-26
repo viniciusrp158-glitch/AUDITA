@@ -6,7 +6,6 @@ import { requireAppUser } from "@/lib/auth";
 import { countPendingRequests } from "@/lib/clients/queries";
 import { getHoje } from "@/lib/hoje/queries";
 import { OPERATE } from "@/lib/permissions";
-import { getGoalProgress } from "@/lib/prospect/goal";
 
 export const metadata = { title: "Hoje" };
 
@@ -17,11 +16,7 @@ export const metadata = { title: "Hoje" };
 export default async function HojePage() {
   const user = await requireAppUser(OPERATE);
   const now = new Date();
-  const [hoje, cadastros, goal] = await Promise.all([
-    getHoje(),
-    user.role === "admin" ? countPendingRequests().catch(() => 0) : Promise.resolve(0),
-    getGoalProgress(user.id).catch(() => null),
-  ]);
+  const [hoje, cadastros] = await Promise.all([getHoje(), user.role === "admin" ? countPendingRequests().catch(() => 0) : Promise.resolve(0)]);
   return (
     <>
       <LimparSelo />
@@ -30,7 +25,6 @@ export default async function HojePage() {
         subtitulo={`${shortDate(now)} · ${greeting(now)}, ${firstName(user.fullName)}`}
         podeAprovar={user.isMaster}
         cadastros={cadastros}
-        sequencia={goal?.streak ?? null}
       />
     </>
   );
