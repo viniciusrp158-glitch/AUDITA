@@ -2324,3 +2324,28 @@ Desempenho: pesquisa "construção até 50 km" com o banco frio levou 47 s; depo
   (computador 1440 e iPhone 13, sem rolagem lateral).
 - **Produção:** imagem `audita-site:20261225-artigo` (só o container `audita-site`), testada na porta privada; `/artigos/` e o sitemap conferidos (200).
 - **Para voltar:** em `~/audita/audita-sistema`: `cp .env.bak-20261225-artigo .env && docker compose up -d site`.
+
+## V2 — App no celular, ondas 1 e 2 (25/12/2026, ramo `feat/v2-app-visual`, aguardando validação do Diretor)
+
+**Pedido do Diretor:** uso quase só pelo iPhone, imersão no estilo de apps de viagem (Skyscanner como referência, sem
+copiar), telas diretas, notificação das 8h que abre a lista do dia. Espec.: `docs/ESPEC_APP_CELULAR_E_ROBOS.md`.
+
+Entregue:
+- **Onda 1 (visual):** tema Automático/Claro/Escuro sem piscar (Automático = nulo em `app_users.theme`, sem migração);
+  barra inferior flutuante Início · Hoje · Prospectar · Perfil (operador: Clientes no lugar do Início); Início com
+  círculos, carrossel e "Continue de onde parou" (só no aparelho); indicadores em `/indicadores`; Perfil em cartões com
+  todos os módulos; revisão de todas as telas a 390 px (tabelas viram cartões, botão principal flutuante, cabeçalhos curtos).
+- **Onda 2 (com o R1 dos robôs, `feat/r1-robos` juntado):** `/hoje` com `getHoje()` — anel x de 20, "Por onde
+  começar", contato a contato (Abrir WhatsApp com a mensagem pronta e resultado em 1 toque), retornos, "Precisa de
+  você" (aprovar texto ou pedir ajuste com observação obrigatória, lembrete feito, aviso visto), demandas e propostas
+  (até 3 por bloco), rodapé dos robôs só para admin; selo da aba com `getHojeSelo()`; `clearBadge` ao abrir o Hoje;
+  service worker registrado na casca sem pedir permissão; Perfil com "Notificações neste aparelho" no topo.
+  `/hoje/exemplo`: dados fictícios [TESTE], só fora da produção e só admin, nada gravado.
+- Nenhuma regra de permissão ou de negócio alterada; `NAV_ROLES` só ganhou `/hoje` (admin, operador) e `/indicadores` (admin).
+
+Testes (25/12/2026): typecheck e build OK; `eslint src tests` 0 erros; unitários 184/185 (a falha é antiga:
+`ca12-escopo` aponta `tests/e2e-site/site.spec.ts`, não alterado); e2e no ambiente de TESTES: `v2-celular` 4/4,
+`v2-hoje` 6/6, A frente A, I1, I2, I4, I8, P1, P5, P6, P7, P9, V1.1, responsivo (360 e 768) e erro de conexão passando.
+Falhas do ambiente de testes, não do V2: I7 (acervo oficial AUDDOC010/011 e M01 não carregado lá) e I9.1 (o admin de
+teste não é usuário mestre lá). A migração R1 ainda não está aplicada no ambiente de testes, por isso a fila e a
+aprovação reais foram testadas pela página de exemplo. Capturas em `_telas_v2/` (fora do Git).
