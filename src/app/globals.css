@@ -237,17 +237,6 @@ summary::-webkit-details-marker {
   display: none;
 }
 
-/* Logotipo sobre fundo escuro: marca original sobre área branca de proteção (AUDDOC003 — não é versão negativa) */
-/* A logo (PNG com fundo branco) fica sempre numa placa branca arredondada, nos dois temas (Auditor, 25/12/2026) */
-.logo-plate {
-  display: inline-block;
-  line-height: 0;
-  background: #ffffff;
-  border-radius: 12px;
-  padding: 6px 10px;
-  box-shadow: 0 1px 3px rgb(3 27 53 / 0.1);
-}
-
 /* Barra de progresso da navegação (components/nav-progress.tsx) */
 @keyframes navprog {
   0% { transform: translateX(-100%); }
@@ -270,4 +259,33 @@ summary::-webkit-details-marker {
   .anim-rise {
     animation: rise 0.28s ease-out both;
   }
+}
+
+/* iPhone (Safari): campos de data e hora ignoram a largura do formulário e saem da tela (relato do Diretor, 26/12/2026).
+   Sem a aparência nativa e sem largura mínima, eles respeitam o 100% do campo como os demais. */
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
+input[type="month"] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  display: block;
+}
+input[type="date"]::-webkit-date-and-time-value,
+input[type="datetime-local"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value {
+  text-align: left;
+  min-height: 1.5em;
+}
+
+/* Logotipo: versão em cor no tema claro, negativa no escuro (escolhido ou automático) — components/brand.tsx */
+.logo-cor { display: block; }
+.logo-negativa { display: none; }
+html[data-theme="escuro"] .logo-cor { display: none; }
+html[data-theme="escuro"] .logo-negativa { display: block; }
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"] .logo-cor { display: none; }
+  html[data-theme="auto"] .logo-negativa { display: block; }
 }

@@ -2,38 +2,21 @@ import Image from "next/image";
 import { withBase } from "@/lib/base-path";
 
 /**
- * Logotipo oficial (arquivo original preservado em /public/brand). Apenas recorte de exibição
- * das margens brancas do PNG; nenhuma alteração de cor, proporção ou desenho (AUDDOC003).
+ * Logotipo oficial (AUDDOC003 Rev.01): versão em cor (azul-marinho, fundo transparente) no tema claro e versão negativa
+ * (branca, fundo transparente) no tema escuro, sem placa branca (pedido do Diretor em 26/12/2026). Arquivos enviados
+ * pelo Diretor, já recortados (1523×531), em /public/brand. Nenhuma alteração de cor, proporção ou desenho.
  */
-// Área útil do PNG oficial (1920×1080): x 190–1710, y 215–745 (inclui a folha e respiro mínimo).
-const CROP = { x: 190, y: 215, w: 1520, h: 530 };
+const W = 1523;
+const H = 531;
 
-/** `plate`: força a placa branca de proteção (fundo sempre escuro, como o cartão azul-marinho); no tema escuro ela já
- *  aparece sozinha. */
-export function Logo({ width = 132, plate = false }: { width?: number; plate?: boolean }) {
-  const s = width / CROP.w;
+/** `negative`: fundo sempre escuro (ex.: cartão azul-marinho) — usa só a versão negativa, nos dois temas. */
+export function Logo({ width = 132, negative = false }: { width?: number; negative?: boolean }) {
+  const height = Math.round((H * width) / W);
+  const common = { width: W, height: H, priority: true, style: { width, height } } as const;
   return (
-    <span className={`logo-plate shrink-0 ${plate ? "logo-plate-on" : ""}`}>
-    <span
-      className="relative inline-block shrink-0 overflow-hidden"
-      style={{ width, height: Math.round(CROP.h * s) }}
-    >
-      <Image
-        src={withBase("/brand/audita-logo.png")}
-        alt="AUDITA"
-        width={1920}
-        height={1080}
-        priority
-        style={{
-          position: "absolute",
-          maxWidth: "none",
-          width: Math.round(1920 * s),
-          height: Math.round(1080 * s),
-          left: -Math.round(CROP.x * s),
-          top: -Math.round(CROP.y * s),
-        }}
-      />
-    </span>
+    <span className="inline-flex shrink-0 leading-none" style={{ width, height }}>
+      {!negative && <Image {...common} alt="AUDITA" src={withBase("/brand/audita-logo-cor.png")} className="logo-cor" />}
+      <Image {...common} alt="AUDITA" src={withBase("/brand/audita-logo-negativa.png")} className={negative ? "block" : "logo-negativa"} />
     </span>
   );
 }

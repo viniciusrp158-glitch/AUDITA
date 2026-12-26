@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { ChevronLeft, Crown, UserRound } from "lucide-react";
 import { Logo, Signature } from "@/components/brand";
 import { GlobalSearch } from "@/components/global-search";
@@ -9,6 +10,7 @@ import { activeHref, activeTab, navGroupsFor, tabsFor } from "@/components/nav-i
 import { SignOutButton } from "@/components/sign-out";
 import { ThemeToggle, type ThemeValue } from "@/components/theme-toggle";
 import { Avatar } from "@/components/ui";
+import { telaMae, registrar } from "@/lib/nav/parent";
 import { ROLE_LABEL, homeFor, type Role } from "@/lib/permissions";
 
 export { NAV, NAV_GROUPS } from "@/components/nav-items";
@@ -121,14 +123,18 @@ export function Sidebar({ userName, userEmail, role, isMaster, theme, badges = {
 export function MobileTopBar({ role }: { role: Role }) {
   const pathname = usePathname();
   const router = useRouter();
+  // Telas visitadas DENTRO do app nesta aba (o document.referrer não muda na navegação interna do app instalado)
+  const pilha = useRef<string[]>([]);
+  useEffect(() => {
+    pilha.current = registrar(pilha.current, pathname);
+  }, [pathname]);
   if (pathname === "/") return null;
   const parts = pathname.split("/").filter(Boolean);
   const nested = parts.length >= 2;
-  const parent = `/${parts.slice(0, -1).join("/")}`;
   const back = () => {
-    // Veio de outra tela do sistema: volta para ela; aberto direto (ex.: pela notificação): sobe um nível
-    if (window.history.length > 1 && document.referrer.startsWith(window.location.origin)) router.back();
-    else router.push(parent);
+    // Veio de outra tela do app: volta para ela; aberto direto (ícone ou notificação): sobe para a tela-mãe que existe
+    if (pilha.current.length > 1) router.back();
+    else router.push(telaMae(pathname));
   };
   return (
     <header className="sticky top-0 z-30 border-b border-line/60 bg-glass pt-[env(safe-area-inset-top)] lg:hidden">
