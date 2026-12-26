@@ -289,3 +289,21 @@ html[data-theme="escuro"] .logo-negativa { display: block; }
   html[data-theme="auto"] .logo-cor { display: none; }
   html[data-theme="auto"] .logo-negativa { display: block; }
 }
+
+/* V3 Gestão — folha que sobe de baixo (components/gestao-sheet.tsx); no computador, janela que aparece suave */
+@keyframes gestao-sheet-up {
+  0% { transform: translateY(24px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes gestao-fade {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.gestao-sheet[open] {
+    animation: gestao-sheet-up 0.24s ease-out both;
+  }
+  dialog.gestao-sheet[open]::backdrop {
+    animation: gestao-fade 0.2s ease-out both;
+  }
+}
