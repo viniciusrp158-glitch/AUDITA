@@ -36,7 +36,15 @@ const addDays = (day: string, n: number) => {
 };
 const clientName = (c: unknown) => (c && typeof c === "object" && "legal_name" in c ? String((c as { legal_name: string }).legal_name) : "");
 
-export async function getMyDay(today: string, includeTest: boolean): Promise<MyDay> {
+/** Linha de audita.funil_retornos. */
+export type RetornoFunil = { id: string; legal_name: string; trade_name: string | null; stage: string; next_action_at: string;
+  next_action_note: string | null; phone_confirmed: string | null; whatsapp_confirmed: string | null };
+
+/**
+ * `retornosProntos`: quem já consultou audita.funil_retornos (a tela Hoje) passa o resultado, para não repetir a
+ * consulta; sem ele, o Meu dia consulta a lista e o total (funil_retornos_contar, sem o limite da lista).
+ */
+export async function getMyDay(today: string, includeTest: boolean, retornosProntos?: Promise<{ linhas: RetornoFunil[]; total: number }>): Promise<MyDay> {
   const supabase = await createClient();
   // Fim do dia em São Paulo (UTC−3, sem horário de verão desde 2019)
   const endOfToday = `${addDays(today, 1)}T03:00:00Z`;
@@ -45,7 +53,15 @@ export async function getMyDay(today: string, includeTest: boolean): Promise<MyD
   const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString();
 
   // V3: só o que precisa da pessoa (audita.funil_retornos) — quem só aguarda resposta sai sozinho em 21 dias
-  const followQ = supabase.rpc("funil_retornos", { p_ate: endOfToday, p_teste: includeTest });
+  const followQ =
+    retornosProntos ??
+    Promise.all([
+      supabase.rpc("funil_retornos", { p_ate: endOfToday, p_teste: includeTest }),
+      supabase.rpc("funil_retornos_contar", { p_ate: endOfToday, p_teste: includeTest }),
+    ]).then(([l, t]) => {
+      const linhas = (l.data ?? []) as RetornoFunil[];
+      return { linhas, total: typeof t.data === "number" ? t.data : linhas.length };
+    });
   let overdueQ = supabase
     .from("demands")
     .select("id, demand_code, summary, due_on, clients(legal_name)", { count: "exact" })
@@ -77,9 +93,7 @@ export async function getMyDay(today: string, includeTest: boolean): Promise<MyD
   }
   const [follow, overdue, waiting, prop, fresh] = await Promise.all([followQ, overdueQ, waitingQ, propQ, newQ]);
 
-  type Retorno = { id: string; legal_name: string; trade_name: string | null; stage: string; next_action_at: string;
-    next_action_note: string | null; phone_confirmed: string | null; whatsapp_confirmed: string | null };
-  const retornos = (follow.data ?? []) as Retorno[];
+  const retornos = follow.linhas;
   const followUps: DayItem[] = retornos.slice(0, LIST).map((l) => ({
     href: `/prospeccao/leads/${l.id}`,
     title: l.trade_name || l.legal_name,
@@ -123,7 +137,7 @@ export async function getMyDay(today: string, includeTest: boolean): Promise<MyD
 
   return {
     followUps,
-    followUpsTotal: retornos.length,
+    followUpsTotal: follow.total,
     demands: uniqueDemands,
     demandsTotal: (overdue.count ?? 0) + (waiting.count ?? 0),
     proposals,

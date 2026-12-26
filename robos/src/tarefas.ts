@@ -118,6 +118,7 @@ export async function cadencia(ctx: Contexto, ate: Date): Promise<Resultado> {
   const nome = primeiroNomeRemetente(conf.sender_name);
   let enviados = 0;
   let falhas = 0;
+  const versoes = new Map<string, number | null>(); // versão de cada texto, uma consulta por texto
   for (const e of devidos) {
     if (ctx.agora() >= ate) break;
     const token = randomBytes(24).toString("hex");
@@ -126,7 +127,8 @@ export async function cadencia(ctx: Contexto, ate: Date): Promise<Resultado> {
     let erro: string | null = null;
     let assunto = e.assunto;
     try {
-      const m = montarEmailCadencia({ assunto: e.assunto, corpo: e.corpo, token, campos: { nome, razaoSocial: e.razao_social, nomeFantasia: e.nome_fantasia, nicho: e.nicho } });
+      if (!versoes.has(e.modelo)) versoes.set(e.modelo, await db.versaoModelo(ctx.sql, e.modelo));
+      const m = montarEmailCadencia({ assunto: e.assunto, corpo: e.corpo, token, versao: versoes.get(e.modelo), campos: { nome, razaoSocial: e.razao_social, nomeFantasia: e.nome_fantasia, nicho: e.nicho } });
       assunto = m.assunto;
       if (chave) {
         const r = await enviarEmail(
