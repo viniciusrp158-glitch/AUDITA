@@ -449,25 +449,46 @@ describe("R1 — robôs e app no celular (PGlite)", () => {
     });
   });
 
-  it("avisos: cabem no iPhone, não repetem, no máximo 3 por dia e nada entre 20h e 7h", async () => {
-    const criar = (usuario: string, titulo: string, texto: string, chave: string | null, agora: string, tipo = "resumo_dia") =>
+  it("avisos: cabem no iPhone, não repetem, no máximo 3 por dia (fora o resumo) e nada entre 20h e 7h", async () => {
+    const criar = (usuario: string, titulo: string, texto: string, chave: string | null, agora: string, tipo = "resumo_dia", push = true) =>
       asRobo(
         async () =>
-          (await q<{ id: string }>(`select audita.robo_criar_aviso($1, $2, $3, $4, '/empresa/hoje', 5, $5, $6, true) as id`, [usuario, tipo, titulo, texto, chave, agora]))[0].id,
+          (
+            await q<{ id: string }>(`select audita.robo_criar_aviso($1, $2, $3, $4, '/empresa/hoje', 5, $5, $6, true, $7) as id`, [
+              usuario,
+              tipo,
+              titulo,
+              texto,
+              chave,
+              agora,
+              push,
+            ])
+          )[0].id,
       );
     const envio = async (id: string) => (await q<{ s: Date; st: string }>(`select send_after as s, push_status as st from audita.notifications where id = $1`, [id]))[0];
     const a = await criar(ADMIN, "☀️ Bom dia, Vinícius!", "📲 7 contatos prontos · 🔁 2 retornos. Comece por aqui.", "resumo:2027-01-04", "2027-01-04 08:00-03");
     expect(await criar(ADMIN, "☀️ Bom dia, Vinícius!", "repetido", "resumo:2027-01-04", "2027-01-04 08:05-03")).toBe(a);
     expect((await envio(a)).s.toISOString()).toBe("2027-01-04T11:00:00.000Z");
-    // 21h: fica para as 7h do dia seguinte; 5h: fica para as 7h do mesmo dia
+    // Resumo criado antes das 8h só sai às 8h
+    const cedo = await criar(ADMIN, "☀️ Bom dia, Vinícius!", "✅ Nada pendente hoje. Bom trabalho!", "resumo:2027-01-07", "2027-01-07 06:00-03");
+    expect((await envio(cedo)).s.toISOString()).toBe("2027-01-07T11:00:00.000Z");
+    // Guardião no silêncio (21h ou 5h): só depois do resumo (8h05); demais avisos da noite: 7h
     const noite = await criar(ADMIN, "⚠️ Robô com problema", "A fila do dia falhou. Já tentei de novo; nada a fazer agora.", "g1", "2027-01-04 21:00-03", "guardiao");
-    expect((await envio(noite)).s.toISOString()).toBe("2027-01-05T10:00:00.000Z");
+    expect((await envio(noite)).s.toISOString()).toBe("2027-01-05T11:05:00.000Z");
     const madrugada = await criar(ADMIN, "⚠️ Robô com problema", "A pesquisa da noite falhou. Já tentei de novo; nada a fazer agora.", "g2", "2027-01-05 05:00-03", "guardiao");
-    expect((await envio(madrugada)).s.toISOString()).toBe("2027-01-05T10:00:00.000Z");
+    expect((await envio(madrugada)).s.toISOString()).toBe("2027-01-05T11:05:00.000Z");
+    const aprovNoite = await criar(ADMIN, "✍️ Aprovação pendente", "Os novos textos aguardam seu OK.", "ap-noite", "2027-01-07 22:00-03", "aprovacao");
+    expect((await envio(aprovNoite)).s.toISOString()).toBe("2027-01-08T10:00:00.000Z");
     const terceiro = await criar(ADMIN, "✍️ Aprovação pendente", "Os textos dos e-mails de prospecção aguardam seu OK.", "ap", "2027-01-05 09:00-03", "aprovacao");
     expect((await envio(terceiro)).st).toBe("pendente");
     const quarto = await criar(ADMIN, "📊 Sua semana na AUDITA", "96 contatos · 6 respostas · 1 diagnóstico. Meta: 100 contatos.", "sem", "2027-01-05 17:00-03", "semana");
     expect((await envio(quarto)).st).toBe("silenciado"); // 4º do dia: fica só na central
+    // O resumo sai sempre por push e não conta no limite, mesmo depois de 3 avisos no dia
+    const resumo5 = await criar(ADMIN, "☀️ Bom dia, Vinícius!", "📲 3 contatos prontos. Comece por aqui.", "resumo:2027-01-05", "2027-01-05 08:00-03");
+    expect(await envio(resumo5)).toMatchObject({ st: "pendente" });
+    // Só na central (ex.: "e-mails parados" fora da segunda-feira)
+    const central = await criar(ADMIN, "🛠️ Preciso de você", "Os e-mails automáticos estão parados: falta a validação jurídica.", "email:x", "2027-01-06 09:00-03", "guardiao_acao", false);
+    expect((await envio(central)).st).toBe("silenciado");
     // Maior que a notificação do iPhone, ou endereço fora do sistema: recusado pelo banco
     const recusa = (titulo: string, texto: string, url: string | null, chave: string) =>
       asRobo(() => err(db.query(`select audita.robo_criar_aviso($1, 'resumo_dia', $2, $3, $4, null, $5, now(), true)`, [ADMIN, titulo, texto, url, chave])));
@@ -526,12 +547,27 @@ describe("R1 — robôs e app no celular (PGlite)", () => {
     expect(saude.inscricoes_recusadas).toEqual([expect.objectContaining({ usuario: ADMIN, aparelho: "iPhone" })]);
     // Falha temporária: tenta de novo (até 3 vezes)
     await asRobo(() => db.query(`select audita.robo_concluir_aviso($1, 0)`, [pend.find((p) => p.aviso !== aviso)!.aviso]));
+    // 8h01: o resumo das 8h sai; os alertas do guardião da madrugada ainda esperam (8h05)
+    const oito = await asRobo(() => q<{ tag: string }>(`select * from audita.robo_avisos_pendentes('2027-01-05 08:01-03', 50)`));
+    expect(oito.map((p) => p.tag)).toEqual(["audita-resumo_dia"]);
     // Mais tarde: o que passou de 6 horas expira; quem não tem inscrição ativa fica só com a central
-    const depois = await asRobo(() => q<{ endpoint: string }>(`select * from audita.robo_avisos_pendentes('2027-01-05 08:01-03', 50)`));
-    expect(depois.length).toBe(2); // os dois avisos das 7h do Diretor, no aparelho que restou
+    const depois = await asRobo(() => q<{ endpoint: string; tag: string }>(`select * from audita.robo_avisos_pendentes('2027-01-05 08:06-03', 50)`));
+    expect(depois.map((p) => p.tag).sort()).toEqual(["audita-guardiao", "audita-guardiao", "audita-resumo_dia"]); // no aparelho que restou
     expect(depois.every((p) => p.endpoint === ENDPOINT(1))).toBe(true);
     expect(await q(`select push_status from audita.notifications where user_id = $1 and kind = 'resumo_dia'`, [OPER])).toEqual([{ push_status: "sem_inscricao" }]);
     expect(await q(`select push_status from audita.notifications where kind = 'resumo_dia' and dedup_key = 'resumo:2027-01-04'`)).toEqual([{ push_status: "expirado" }]);
+    // Silêncio das 20h às 7h também no envio: às 20h30 só sai a notificação de teste; o aviso das 19h espera
+    const g19 = await asRobo(
+      async () =>
+        (await q<{ id: string }>(`select audita.robo_criar_aviso($1, 'guardiao', '⚠️ Robô com problema', 'A fila do dia falhou. Já tentei de novo.', '/empresa/hoje', null, 'g19', '2027-01-09 19:00-03', true) as id`, [ADMIN]))[0].id,
+    );
+    await comoRobo(`insert into audita.notifications (user_id, kind, title, body, send_after, is_test) values ($1, 'teste', '🔔 Notificação de teste', 'Tudo certo! Os avisos da AUDITA chegam neste aparelho.', '2027-01-09 20:10-03', true)`, [ADMIN]);
+    const silencio = await asRobo(() => q<{ aviso: string; tag: string }>(`select * from audita.robo_avisos_pendentes('2027-01-09 20:30-03', 50)`));
+    expect(silencio.length).toBeGreaterThan(0);
+    expect(silencio.every((p) => p.tag === "audita-teste")).toBe(true);
+    expect(silencio.some((p) => p.aviso === g19)).toBe(false);
+    const manha = await asRobo(() => q<{ aviso: string }>(`select * from audita.robo_avisos_pendentes('2027-01-09 19:30-03', 50)`));
+    expect(manha.some((p) => p.aviso === g19)).toBe(true); // antes das 20h, sai normalmente
   });
 
   it("resumos e execuções: números do dia por pessoa; só o administrador vê as execuções", async () => {
