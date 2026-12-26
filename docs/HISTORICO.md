@@ -2380,3 +2380,41 @@ aprovação reais foram testadas pela página de exemplo. Capturas em `_telas_v2
   envio ao Storage 200 e revisão registrada como rascunho, SHA-256 `9e90067c…dacbed` igual ao conferido. Situação no
   banco: Rev.00 vigente, Rev.01 rascunho, Rev.02 rascunho. Falta o Diretor cancelar o rascunho da Rev.01 e aprovar a
   Rev.02 na Biblioteca; a Rev.00 continua vigente até lá.
+
+## 26/12/2026 — Publicação do V2 (app no celular) e dos robôs R1 na produção
+
+- **Auditoria independente:** R1 bloqueado na primeira passada (mesma empresa repetida na fila: matriz e filiais;
+  resumo das 8h podendo ficar sem push; silêncio 20h–7h só na criação). Corrigido (`3d93ba1`, `af944a0`, `bcd77b6`) e
+  reauditado: **aprovado**. V2: **liberado com ressalvas**; ressalvas corrigidas (`444fe71`: `/hoje/exemplo` só com
+  `NEXT_PUBLIC_APP_ENV=desenvolvimento`, um número só no topo do Hoje, contraste `--color-soft`, logo em placa,
+  "Só a diretoria aprova").
+- **Decisão do Diretor (26/12, no chat):** os resumos das 8h e da semana vão **só para ele** (usuário mestre); os alertas
+  do guardião vão para mestre e comestre (`5eb7ebe`).
+- **Ambiente de testes (auditadev):** migração `20261226120000_r1_robos_celular` aplicada; textos propostos carregados
+  ("aguardando aprovação"); robô `audita-robos:20261226-r1dev` rodado avulso: guardião ok, pesquisador lendo sites,
+  fila montada com relógio de teste (dia útil), resumo sem destinatário (o banco de testes não tem usuário mestre —
+  esperado).
+- **Problema achado no teste real e corrigido:** a consulta `robo_candidatos_pesquisa` levava minutos com a carteira
+  completa (o planejador recalculava a contagem de domínios para cada candidato). Migração nova
+  `20261226140000_r1_pesquisa_rapida` (só substitui o corpo da função, mesma assinatura e regras; CTEs materializadas):
+  6 s no banco de testes e ~15 s na produção. Testes de integração R1 19/19 depois da mudança.
+- **Testes do ramo final** (`feat/v2-app-visual`, com o develop juntado): typecheck ok; unitários 186/187 (a falha é a
+  antiga `ca12-escopo`, de `tests/e2e-site/site.spec.ts`, fora desta entrega); integração R1 + prospecção ok; e2e do V2
+  no ambiente de testes (celular 390×844 e computador) conforme a entrada anterior.
+- **Produção (madrugada de 26/12, pouco uso):**
+  - backup `2026-12-26_0005` (db, storage, env, web-env) antes de tudo;
+  - migrações `20261226120000` e `20261226140000` aplicadas em `audita-db`; textos propostos e lembrete de 01/02/2027
+    (tráfego pago, R$ 80/mês) carregados;
+  - `robos.env` (600, fora do Git) com chaves VAPID geradas no servidor, cópia da `AUDITA_SECRETS_KEY`,
+    `ROBO_AMBIENTE=producao` e login do papel `audita_robo` com senha gerada por `openssl` (pela entrada padrão);
+  - `VAPID_PUBLIC_KEY` no `web.env`; imagem `audita-sistema:20261226-v2` testada antes na porta privada 3299 (login 200,
+    `/hoje` e `/perfil` 307 sem sessão, `sw.js` 200, chave VAPID 200, descadastro 200) e publicada; `audita-web` healthy;
+  - serviço `robos` (`audita-robos:20261226-v2`) ligado: healthy, guardião ok, pesquisador em andamento sem saturar o
+    banco; vigia `audita-robos-vigia` no cron a cada 30 min (`status`: running healthy); `audita-email` (modo enviar) e
+    `audita-sistema-backup` (inclui `robos.env`) atualizados.
+- **Para voltar:** em `~/audita/audita-sistema`: `touch robos.pausado && docker compose stop robos`;
+  `cp .env.bak-20261226-v2 .env && cp web.env.bak-20261226-v2 web.env && cp docker-compose.yml.bak-20261226-v2 docker-compose.yml && docker compose up -d web`
+  (imagem anterior `audita-sistema:20261120-biblioteca1`). As migrações são aditivas e ficam.
+- **Pendente:** validação do Diretor no iPhone (instalar na Tela de Início → Perfil → Ativar notificações → teste);
+  aprovação dos textos na tela Hoje; `ROBO_ALERTA_EMAIL` não configurado (o aviso de robô parado fica no log e no push
+  do guardião).
