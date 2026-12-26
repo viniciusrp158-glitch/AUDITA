@@ -3,11 +3,27 @@
  * Campos do texto: {nome} (primeiro nome de quem assina), {empresa} (nome da empresa como se fala) e {segmento}
  * ("indústrias", "construtoras"…). Sempre com o descadastro (link + cabeçalho List-Unsubscribe), como o e-mail de
  * apresentação do módulo de e-mail. Função pura.
+ *
+ * V3 (decisão do Diretor em 26/12/2026, "texto curto + panfleto"): abaixo do texto vai o panfleto de serviços da
+ * AUDITA (arquivo do Diretor, público em /empresa/brand/email/), 600 px, com os serviços também em texto (alt e versão
+ * só texto) e link para o WhatsApp comercial. O rodapé (saída, descadastro e LGPD) não muda.
  */
 import { OPT_OUT_LINE, companyDisplayName, segmentPhrase } from "../../src/lib/prospect/messages";
 
 export const DESCADASTRO_BASE = "https://audita.seg.br/empresa/descadastro";
 const NAVY = "#031b35";
+export const PANFLETO_URL = "https://audita.seg.br/empresa/brand/email/panfleto-servicos.jpg";
+export const WHATSAPP_COMERCIAL = "https://wa.me/5515996891049";
+/** Os serviços do panfleto, em texto (leitores de tela, e-mail com imagens bloqueadas e versão só texto). */
+export const PANFLETO_ALT =
+  "AUDITA — Segurança, Saúde, Meio Ambiente e Sistemas de Gestão. O que fazemos: consultoria de SST (inspeções, EPIs, " +
+  "CIPA e brigada); documentos técnicos (PGR/GRO, APR, ordens de serviço e procedimentos); treinamentos por NR; " +
+  "auditorias e SGI (NRs e ISO 9001, 14001 e 45001); meio ambiente (vencimentos e registros de resíduos); plataformas " +
+  "Audita PRO e Audita HUB. Consultoria mensal ou pontual e treinamentos por turma. Peça seu orçamento pelo WhatsApp " +
+  "(15) 99689-1049. Sorocaba/SP.";
+const PANFLETO_TEXTO =
+  "O que fazemos: consultoria de SST, documentos técnicos (PGR/GRO, APR), treinamentos por NR, auditorias e SGI " +
+  "(ISO 9001, 14001 e 45001), meio ambiente e as plataformas Audita PRO e Audita HUB.";
 const GREEN = "#80bb08";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -41,7 +57,7 @@ export function montarEmailCadencia(v: { assunto: string; corpo: string; campos:
   const descadastro = `${DESCADASTRO_BASE}?t=${v.token}`;
   const assunto = preencher(v.assunto, v.campos).replace(/\s+/g, " ").trim().slice(0, 300);
   const corpo = preencher(v.corpo, v.campos).replace(/\r\n/g, "\n").trim();
-  const texto = `${corpo}\n\n${OPT_OUT_LINE} Para não receber mais: ${descadastro}`;
+  const texto = `${corpo}\n\n${PANFLETO_TEXTO}\nWhatsApp: ${WHATSAPP_COMERCIAL}\n\n${OPT_OUT_LINE} Para não receber mais: ${descadastro}`;
   const paragrafos = corpo
     .split(/\n{2,}/)
     .map((p) => `<p style="margin:0 0 14px;">${p.split("\n").map(linkar).join("<br>")}</p>`)
@@ -54,6 +70,9 @@ export function montarEmailCadencia(v: { assunto: string; corpo: string; campos:
   <tr><td style="height:6px;background:${GREEN};font-size:0;line-height:0;">&nbsp;</td></tr>
   <tr><td style="padding:24px 28px 10px;font-size:15px;line-height:1.6;">
     ${paragrafos}
+  </td></tr>
+  <tr><td style="padding:6px 0 0;font-size:0;line-height:0;">
+    <a href="${WHATSAPP_COMERCIAL}" style="display:block;text-decoration:none;"><img src="${PANFLETO_URL}" width="600" alt="${esc(PANFLETO_ALT)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;text-decoration:none;font-size:13px;line-height:1.5;color:#1d2b3a;"></a>
   </td></tr>
   <tr><td style="background:#f4f7fa;padding:16px 28px;font-size:12px;line-height:1.6;color:#5d6b79;">
     <p style="margin:0;"><strong style="color:${NAVY};">AUDITA | SSMA &amp; SGI</strong> · Sorocaba/SP · (15) 99689-1049 · <a href="https://audita.seg.br" style="color:${NAVY};">audita.seg.br</a></p>

@@ -9,6 +9,8 @@
  *   - retornos (Hoje, selo, resumo das 8h) sem os que só aguardam resposta; busca; hoje_marcar "respondeu" direto.
  * Todos os dados são fictícios e marcados [TESTE].
  */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { asUser, migratedDb } from "../helpers/pglite";
@@ -16,6 +18,7 @@ import { voltaEm } from "../../src/lib/prospect/fases";
 import { somarDiasUteis } from "../../robos/src/feriados";
 import { diaSP, instanteSP } from "../../robos/src/tempo";
 
+const RAIZ = join(__dirname, "..", "..");
 const ADMIN = "00000000-0000-4000-8000-0000000073ad"; // Diretor (mestre de teste)
 const OPER = "00000000-0000-4000-8000-0000000073a0";
 const MKT = "00000000-0000-4000-8000-0000000073ac";
@@ -518,5 +521,33 @@ describe("V3 — funil sem manutenção (PGlite)", () => {
     await asUser(db, MKT, async () => {
       expect(await q(`select id from audita.funil_buscar(null, 30, true)`)).toEqual([]);
     });
+  });
+
+  it("textos da versão 2 (curtos + panfleto): versão nova aguardando aprovação, sem duplicar e sem mexer na versão 1", async () => {
+    const v1 = readFileSync(join(RAIZ, "scripts", "robos", "textos-propostos.sql"), "utf8");
+    const v2 = readFileSync(join(RAIZ, "scripts", "robos", "textos-v2-panfleto.sql"), "utf8");
+    const textos = () => q<{ code: string; version: number; status: string }>(`select code, version, status from audita.message_templates order by code, version`);
+    await db.exec(v2); // sem a versão 1, nada entra
+    expect(await textos()).toEqual([]);
+    await db.exec(v1);
+    await db.exec(v2);
+    await db.exec(v2); // idempotente
+    const ag = "aguardando_aprovacao";
+    expect(await textos()).toEqual([
+      { code: "email_d14", version: 1, status: ag },
+      { code: "email_d14", version: 2, status: ag },
+      { code: "email_d2", version: 1, status: ag },
+      { code: "email_d2", version: 2, status: ag },
+      { code: "email_d7", version: 1, status: ag },
+      { code: "email_d7", version: 2, status: ag },
+      { code: "whatsapp_diagnostico", version: 1, status: ag },
+    ]);
+    // Depois de aprovada a 1, rodar a 2 de novo não muda nada; a 1 continua valendo até a 2 ser aprovada
+    await asUser(db, ADMIN, () => db.query(`update audita.message_templates set status = 'aprovado' where code = 'email_d2' and version = 1`));
+    await db.exec(v2);
+    expect((await textos()).filter((t) => t.code === "email_d2")).toEqual([
+      { code: "email_d2", version: 1, status: "aprovado" },
+      { code: "email_d2", version: 2, status: ag },
+    ]);
   });
 });

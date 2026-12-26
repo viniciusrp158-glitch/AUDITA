@@ -97,6 +97,7 @@ export function calcularSelo(r: Pick<HojeResumo, "pendentes" | "retornos" | "dec
 
 export const NOME_TAREFA_ROBO: Record<string, string> = {
   pesquisador: "Pesquisa da noite",
+  funil: "Limpeza do funil",
   fila: "Fila do dia",
   resumo: "Resumo das 8h",
   cadencia: "E-mails da sequência",

@@ -9,7 +9,7 @@
  * tarefas cuja janela está aberta e que ainda não rodaram no horário. Toda tarefa fica registrada em audita.robot_runs.
  */
 import { writeFileSync } from "node:fs";
-import { INTERVALO_DESPACHANTE_MS, JANELAS, previstoGuardiao, tarefasDevidas, type Tarefa, type TarefaAgendada } from "./agenda";
+import { INTERVALO_DESPACHANTE_MS, JANELAS, previstoFunil, previstoGuardiao, tarefasDevidas, type Tarefa, type TarefaAgendada } from "./agenda";
 import { lerConfig, type Config } from "./config";
 import * as db from "./db";
 import { configurarVapid, gerarChavesVapid } from "./push";
@@ -37,6 +37,7 @@ function execucoes(repetir: (t: TarefaAgendada, previsto: Date, tentativa: numbe
     cadencia: (ctx) => tarefas.cadencia(ctx, fimHoje("cadencia", ctx.agora())),
     semana: (ctx) => tarefas.semana(ctx),
     guardiao: (ctx) => tarefas.guardiao(ctx, repetir),
+    funil: (ctx) => tarefas.funil(ctx),
   };
 }
 
@@ -121,6 +122,11 @@ class Robo {
       if (await db.jaExecutou(this.sql, d.tarefa, d.previsto)) continue;
       this.segundoPlano(this.rodar(d.tarefa, d.previsto, 1));
     }
+    // V3: funil (uma vez por dia, a partir das 7h)
+    const pf = previstoFunil(agora);
+    if (pf && this.cfg.tarefas.has("funil") && !this.emCurso.has("funil") && !(await db.jaExecutou(this.sql, "funil", pf))) {
+      this.segundoPlano(this.rodar("funil", pf, 1));
+    }
     const pg = previstoGuardiao(agora);
     if (this.cfg.tarefas.has("guardiao") && !this.emCurso.has("guardiao") && !(await db.jaExecutou(this.sql, "guardiao", pg))) {
       this.segundoPlano(this.rodar("guardiao", pg, 1));
@@ -168,7 +174,7 @@ class Robo {
       if (!r) log(`${tarefa}: desligada em ROBO_TAREFAS`);
       process.exitCode = r?.situacao === "falhou" ? 1 : 0;
     } else {
-      log(`Tarefa desconhecida: ${tarefa}. Use: pesquisador, fila, resumo, cadencia, semana, guardiao, despachante`);
+      log(`Tarefa desconhecida: ${tarefa}. Use: pesquisador, fila, resumo, cadencia, semana, guardiao, despachante, funil`);
       process.exitCode = 2;
     }
     while (this.emSegundoPlano.size) await Promise.allSettled([...this.emSegundoPlano]);
