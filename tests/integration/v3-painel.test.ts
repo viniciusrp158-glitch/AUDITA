@@ -198,4 +198,26 @@ describe("V3 — painel de metas da prospecção (PGlite)", () => {
     expect(texto).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-/);
     for (const id of Object.values(ids)) expect(texto).not.toContain(id);
   });
+
+  // Por último: acrescenta dados e mudaria os números dos testes acima.
+  it("desempenho (20261227150000): a 'primeira saída' olha todo o histórico, mesmo antes da janela do painel", async () => {
+    const antes = await painel(ADMIN);
+    for (const [i, nome] of ["N", "O"].entries()) {
+      const r = await q<{ id: string }>(`insert into audita.leads (cnpj, legal_name, is_test) values ($1, $2, true) returning id`, [
+        CNPJ(20 + i),
+        `[TESTE] EMPRESA ${nome} LTDA`,
+      ]);
+      ids[nome] = r[0].id;
+    }
+    // N: contato em janeiro (fora de todas as janelas); a resposta de junho não é contato novo
+    await atividade("N", "whatsapp", "enviado", "2026-01-10 10:00-03");
+    await atividade("N", "whatsapp", "interesse", "2026-06-11 10:00-03");
+    // O: só o e-mail do robô em janeiro; a ligação de junho com interesse é a primeira saída feita por uma pessoa
+    await db.query(`insert into audita.lead_activities (lead_id, kind, outcome, template_code, occurred_at) values ($1, 'email', 'enviado', 'email_d2', '2026-01-10 10:00-03')`, [ids.O]);
+    await atividade("O", "ligacao", "interesse", "2026-06-11 11:00-03");
+    const depois = await painel(ADMIN);
+    expect(depois.mes.contatos - antes.mes.contatos).toBe(1);
+    expect(depois.mes.respostas - antes.mes.respostas).toBe(2);
+    expect(depois.ultimos_90.contatos - antes.ultimos_90.contatos).toBe(1);
+  });
 });
