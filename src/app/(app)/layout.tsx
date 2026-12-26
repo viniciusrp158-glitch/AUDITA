@@ -11,7 +11,8 @@ import { countPendingRequests } from "@/lib/clients/queries";
 import { countWaitingTooLong } from "@/lib/demands/queries";
 import { OPERATE } from "@/lib/permissions";
 import { getThemeCookie } from "@/lib/theme";
-import { getNeedsYou, getTodayData, pendingCount } from "./hoje/data";
+import { seloHoje } from "@/components/hoje/selo";
+import { PushBootstrap } from "@/components/push-bootstrap";
 
 // Todas as páginas internas exigem usuário autorizado (verificação no servidor, a cada requisição).
 export const dynamic = "force-dynamic";
@@ -22,10 +23,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     user.role === "admin" ? countPendingRequests() : Promise.resolve(0),
     OPERATE.includes(user.role) ? countWaitingTooLong() : Promise.resolve(0),
     getThemeCookie(),
-    // Selo da aba Hoje: o que pede ação no dia (falha na consulta não derruba a casca)
-    canSee(user.role, "/hoje")
-      ? Promise.all([getTodayData(), getNeedsYou(user.role)]).then(([d, n]) => pendingCount(d, n), () => 0)
-      : Promise.resolve(0),
+    // Selo da aba Hoje (getHojeSelo): contatos pendentes + retornos + decisões; falha na consulta não derruba a casca
+    canSee(user.role, "/hoje") ? seloHoje() : Promise.resolve(0),
   ]);
   const badges = { "/clientes": pending, "/demandas": waiting, "/hoje": today };
   return (
@@ -35,6 +34,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </Suspense>
       <EnvBadge />
       <RecentOwner owner={user.id} />
+      <PushBootstrap />
       <div className="lg:flex">
         <Sidebar
           userName={user.fullName}

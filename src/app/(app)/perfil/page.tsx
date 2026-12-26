@@ -21,7 +21,7 @@ const BIG: Big[] = [
 ];
 
 /**
- * Perfil (V2, 25/12/2026): a conta em cartões grandes, o tema, o espaço das notificações (onda 2), todos os módulos em
+ * Perfil (V2, 25/12/2026): as notificações deste aparelho (no topo), a conta em cartões grandes, o tema, todos os módulos em
  * grade e Sair. É daqui que, no celular, se chega a qualquer módulo que não está na barra inferior.
  */
 export default async function PerfilPage() {
@@ -30,7 +30,7 @@ export default async function PerfilPage() {
   const modules = modulesFor(user.role);
 
   return (
-    <div className="anim-rise space-y-7">
+    <div className="anim-rise space-y-6">
       <header className="flex items-center justify-between gap-4">
         <div className="min-w-0">
           <h1 className="text-[32px] font-extrabold leading-tight tracking-tight text-ink">Perfil</h1>
@@ -42,8 +42,11 @@ export default async function PerfilPage() {
             {user.isMaster ? "Usuário mestre" : ROLE_LABEL[user.role]}
           </p>
         </div>
-        <Avatar name={user.fullName} size={72} className="shadow-card" />
+        <Avatar name={user.fullName} size={64} className="shadow-card" />
       </header>
+
+      {/* No topo e visível sem rolar: o aviso "Preciso de você" do robô abre esta tela */}
+      <NotificationsCard />
 
       <section aria-labelledby="conta-titulo">
         <h2 id="conta-titulo" className="mb-3 text-[22px] font-extrabold tracking-tight text-ink">
@@ -65,9 +68,6 @@ export default async function PerfilPage() {
               </span>
             </Link>
           ))}
-          <div className="col-span-2 lg:col-span-4">
-            <NotificationsCard />
-          </div>
         </div>
       </section>
 

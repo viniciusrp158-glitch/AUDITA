@@ -1,0 +1,112 @@
+/**
+ * Regras da tela Hoje e do cartão de notificações (V2, onda 2) sem banco nem navegador — testadas em
+ * tests/unit/v2-hoje.test.ts. Os dados vêm de getHoje() (src/lib/hoje, agente Robôs); aqui só o que a tela decide:
+ * quantos itens mostrar, qual o próximo contato, a cor do selo dos robôs e os textos curtos das notificações.
+ */
+import type { ContatoFila, MarcacaoContato, SaudeRobos, SituacaoContato } from "@/lib/hoje/types";
+import type { PushStatus } from "@/lib/push/client";
+
+/** Cada bloco mostra no máximo 3 itens; o resto fica no "ver todos". */
+export const MAX_POR_BLOCO = 3;
+
+export function primeiros<T>(itens: T[], max: number = MAX_POR_BLOCO): { visiveis: T[]; resto: T[] } {
+  return { visiveis: itens.slice(0, max), resto: itens.slice(max) };
+}
+
+/** Feito = qualquer resultado, menos "pendente" e "pulado" (pulado volta para o fim da fila). */
+export const contatoFeito = (s: SituacaoContato) => s !== "pendente" && s !== "pulado";
+
+/** Situação de cada contato depois das marcações feitas nesta tela (antes de o servidor devolver a fila nova). */
+export function aplicarMarcacoes(fila: ContatoFila[], marcados: Record<string, MarcacaoContato>): ContatoFila[] {
+  return fila.map((c) => (marcados[c.id] ? { ...c, situacao: marcados[c.id] } : c));
+}
+
+/**
+ * Próximo contato depois de marcar `atualId`: o que o servidor indicou (se ainda estiver por fazer); senão o primeiro
+ * pendente depois do atual, depois o primeiro pendente do começo e, por último, os pulados. null = fila concluída.
+ */
+export function proximoContato(fila: ContatoFila[], atualId: string | null, indicado?: string | null): ContatoFila | null {
+  const porFazer = (c: ContatoFila) => c.id !== atualId && (c.situacao === "pendente" || c.situacao === "pulado");
+  const sugerido = indicado ? fila.find((c) => c.id === indicado && porFazer(c)) : undefined;
+  if (sugerido) return sugerido;
+  const i = atualId ? fila.findIndex((c) => c.id === atualId) : -1;
+  const depois = fila.slice(i + 1).find((c) => c.id !== atualId && c.situacao === "pendente");
+  return depois ?? fila.find((c) => c.id !== atualId && c.situacao === "pendente") ?? fila.find(porFazer) ?? null;
+}
+
+/** Os próximos da fila depois do atual (pendentes primeiro, pulados no fim). */
+export function filaDepois(fila: ContatoFila[], atualId: string | null): ContatoFila[] {
+  const resto = fila.filter((c) => c.id !== atualId && !contatoFeito(c.situacao));
+  return [...resto.filter((c) => c.situacao === "pendente"), ...resto.filter((c) => c.situacao === "pulado")];
+}
+
+/** Resultados em um toque (ordem dos botões). "Não contatar" pede um segundo toque para confirmar. */
+export const BOTOES_RESULTADO: { situacao: MarcacaoContato; rotulo: string; emoji: string; confirmar?: boolean }[] = [
+  { situacao: "enviado", rotulo: "Enviei", emoji: "✅" },
+  { situacao: "respondeu", rotulo: "Respondeu", emoji: "💬" },
+  { situacao: "quer_diagnostico", rotulo: "Quer diagnóstico", emoji: "🎯" },
+  { situacao: "sem_whatsapp", rotulo: "Sem WhatsApp", emoji: "🚫" },
+  { situacao: "pulado", rotulo: "Pular", emoji: "⏭️" },
+  { situacao: "nao_contatar", rotulo: "Não contatar", emoji: "⛔", confirmar: true },
+];
+
+/** Mensagens da página de exemplo (dados fictícios, nada é gravado) — as mesmas frases das ações reais. */
+export const MENSAGEM_EXEMPLO: Record<MarcacaoContato, string> = {
+  enviado: "✅ Registrado. Retorno agendado em 2 dias úteis.",
+  sem_whatsapp: "🚫 Anotado: número sem WhatsApp.",
+  pulado: "⏭️ Pulado. Ele volta no fim da fila.",
+  nao_contatar: "⛔ Pronto. Essa empresa não será mais contatada.",
+  respondeu: "💬 Anotado. Responda até amanhã.",
+  quer_diagnostico: "🎯 Ótimo! Agende o diagnóstico até amanhã.",
+};
+
+/** O pedido de ajuste de um texto precisa dizer o que mudar (3 a 500 caracteres, como a ação do servidor). */
+export function ajusteValido(observacao: string): boolean {
+  const n = observacao.trim().length;
+  return n >= 3 && n <= 500;
+}
+
+/** Selo do rodapé dos robôs: verde (em dia), amarelo (ainda sem execuções) ou vermelho (problema). */
+export type CorRobos = "verde" | "amarelo" | "vermelho";
+export function corRobos(s: SaudeRobos["situacao"]): CorRobos {
+  return s === "em_dia" ? "verde" : s === "atencao" ? "vermelho" : "amarelo";
+}
+
+const diaSP = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(d);
+const horaSP = (d: Date) =>
+  new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", hour12: false }).format(d).replace(":", "h");
+
+/** "hoje 05h12", "ontem 22h40" ou "23/12 05h12" (fuso de São Paulo). */
+export function quandoCurto(iso: string, agora: Date = new Date()): string {
+  const d = new Date(iso);
+  const dia = diaSP(d);
+  const hoje = diaSP(agora);
+  const ontem = diaSP(new Date(agora.getTime() - 864e5));
+  const prefixo = dia === hoje ? "hoje" : dia === ontem ? "ontem" : `${dia.slice(8, 10)}/${dia.slice(5, 7)}`;
+  return `${prefixo} ${horaSP(d)}`;
+}
+
+/** Horário da última execução de qualquer tarefa dos robôs (a mais recente que terminou). */
+export function ultimaExecucao(tarefas: SaudeRobos["tarefas"], agora: Date = new Date()): string | null {
+  const fins = tarefas.map((t) => t.fim).filter((f): f is string => !!f && !Number.isNaN(Date.parse(f)));
+  if (!fins.length) return null;
+  const ultimo = fins.reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a));
+  return quandoCurto(ultimo, agora);
+}
+
+/** Nome do aparelho na lista de inscrições (enablePush). */
+export function nomeAparelho(userAgent: string, toques: number = 0): string {
+  if (/iPad/.test(userAgent) || (userAgent.includes("Macintosh") && toques > 1)) return "iPad";
+  if (/iPhone|iPod/.test(userAgent)) return "iPhone";
+  if (/Android/.test(userAgent)) return "Android";
+  return "Computador";
+}
+
+/** Rótulo curto da situação das notificações neste aparelho (selo do cartão no Perfil). */
+export const ROTULO_PUSH: Record<PushStatus, { texto: string; tom: "ok" | "neutro" | "alerta" | "erro" }> = {
+  ligado: { texto: "Ligadas", tom: "ok" },
+  desligado: { texto: "Desligadas", tom: "neutro" },
+  instalar: { texto: "Falta instalar", tom: "alerta" },
+  bloqueado: { texto: "Bloqueadas", tom: "erro" },
+  sem_suporte: { texto: "Sem suporte", tom: "neutro" },
+};

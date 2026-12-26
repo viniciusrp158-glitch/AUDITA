@@ -8,8 +8,6 @@ import { parseTheme, themeForAccount } from "@/lib/theme";
 import { activeHref, activeTab, canSee, firstName, initialOf, modulesFor, tabsFor } from "@/components/nav-items";
 import { forOwner, parseStore, pushRecent, RECENT_MAX, sinceLabel, type RecentItem } from "@/components/recent-core";
 import { greeting, shortDate } from "@/components/greeting";
-import { pendingCount, startHere } from "@/app/(app)/hoje/start";
-import type { DayItem } from "@/lib/indicators/meu-dia";
 
 describe("tema (Automático, Claro, Escuro)", () => {
   it("quem nunca escolheu fica no automático; valores desconhecidos também", () => {
@@ -117,25 +115,5 @@ describe("saudação do Início (horário de São Paulo)", () => {
   });
   it("data curta em português", () => {
     expect(shortDate(new Date("2026-12-25T15:00:00Z"))).toMatch(/^sexta.*25.*dez/);
-  });
-});
-
-describe("tela Hoje: selo e \"Por onde começar\"", () => {
-  const item = (title: string, late = false): DayItem => ({ href: `/x/${title}`, title, detail: "", when: "", late });
-  const empty = { followUps: [], demands: [], proposals: [] };
-  it("selo soma retornos, demandas, propostas e o que precisa do Diretor", () => {
-    expect(pendingCount({ followUpsTotal: 2, demandsTotal: 1, proposalsTotal: 3 })).toBe(6);
-    expect(pendingCount({ followUpsTotal: 0, demandsTotal: 0, proposalsTotal: 0 }, [{ href: "/a", title: "a", detail: "", count: 4 }])).toBe(4);
-  });
-  it("ordem: retorno atrasado, decisão, retorno de hoje, demanda, proposta, contatos, tudo em dia", () => {
-    const need = [{ href: "/clientes/solicitacoes", title: "2 cadastros", detail: "", count: 2 }];
-    expect(startHere({ ...empty, followUps: [item("hoje"), item("atrasado", true)] }, need, null)).toMatchObject({ kind: "retorno", title: "atrasado", eyebrow: "Retorno atrasado" });
-    expect(startHere({ ...empty, followUps: [item("hoje")] }, need, null)).toMatchObject({ kind: "decisao", href: "/clientes/solicitacoes" });
-    expect(startHere({ ...empty, followUps: [item("hoje")], demands: [item("d")] }, [], null)).toMatchObject({ kind: "retorno", eyebrow: "Retorno de hoje" });
-    expect(startHere({ ...empty, demands: [item("d")], proposals: [item("p")] }, [], null)).toMatchObject({ kind: "demanda" });
-    expect(startHere({ ...empty, proposals: [item("p")] }, [], null)).toMatchObject({ kind: "proposta" });
-    expect(startHere(empty, [], { today: 0, goal: 20 })).toMatchObject({ kind: "contatos", title: "Faça os 20 contatos do dia" });
-    expect(startHere(empty, [], { today: 15, goal: 20 })).toMatchObject({ kind: "contatos", title: "Faltam 5 contato(s) para a meta" });
-    expect(startHere(empty, [], { today: 20, goal: 20 })).toMatchObject({ kind: "feito" });
   });
 });
