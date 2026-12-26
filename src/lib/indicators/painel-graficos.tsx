@@ -6,7 +6,7 @@
  * Leitor de tela: cada gráfico tem texto alternativo com os números por extenso (porExtenso).
  */
 import { AlertTriangle, CheckCircle2, CircleDashed, OctagonAlert } from "lucide-react";
-import { pct, pctExtenso, porExtenso, type Anel, type CorSemaforo, type LinhaFunil, type Semaforo } from "./painel-calc";
+import { pct, porExtenso, type Anel, type CorSemaforo, type LinhaFunil, type Semaforo } from "./painel-calc";
 
 const num = (n: number) => n.toLocaleString("pt-BR");
 
@@ -59,14 +59,10 @@ export function BarrasFunil({ linhas, rotulo = "Funil do mês", testid = "funil-
   return (
     <ol className="space-y-2" aria-label={rotulo} data-testid={testid}>
       {linhas.map((l, i) => {
-        const anterior = i > 0 ? linhas[i - 1].rotulo.toLowerCase() : null;
-        const fala =
-          `${l.rotulo}: ${porExtenso(l.valor)}` +
-          (anterior === null ? "." : l.taxa === null ? `; sem ${anterior} para calcular a taxa.` : `; ${pctExtenso(l.taxa)} dos ${anterior}.`);
         const cor = l.chave === "clientes" ? "var(--color-green-dark)" : "var(--color-navy)";
         return (
           <li key={l.chave} className="grid grid-cols-[5.75rem_minmax(0,1fr)_2.25rem_2.75rem] items-center gap-2" data-testid={`${pre}-${l.chave}`}>
-            <span className="sr-only">{fala}</span>
+            <span className="sr-only">{l.fala}</span>
             <span className="truncate text-[13px] font-semibold text-ink" aria-hidden>
               {l.rotulo}
             </span>

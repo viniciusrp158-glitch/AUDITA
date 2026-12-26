@@ -60,6 +60,18 @@ describe("taxas e funil", () => {
     expect(funil(ZERO).every((x) => x.largura === 0 && (x.taxa === null || x.taxa === 0))).toBe(true);
     expect(funil(ZERO).slice(1).every((x) => x.taxa === null)).toBe(true);
   });
+
+  it("leitor de tela: números e taxas por extenso, com o artigo certo", () => {
+    const l = funil({ contatos: 200, respostas: 20, diagnosticos: 5, propostas: 2, clientes: 0 });
+    expect(l.map((x) => x.fala)).toEqual([
+      "Contatos: duzentos.",
+      "Respostas: vinte; dez por cento dos contatos.",
+      "Diagnósticos: cinco; vinte e cinco por cento das respostas.",
+      "Propostas: dois; quarenta por cento dos diagnósticos.",
+      "Clientes: zero; zero por cento das propostas.",
+    ]);
+    expect(funil(ZERO)[1].fala).toBe("Respostas: zero; sem contatos para calcular a taxa.");
+  });
 });
 
 describe("semáforo da semana", () => {

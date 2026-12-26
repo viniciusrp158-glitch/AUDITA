@@ -38,12 +38,12 @@ export type PainelDados = {
 };
 
 /** Ordem do funil e rótulos (alinhados às fases da seção 3.3: Conversando → Diagnóstico → Proposta → Cliente). */
-export const ETAPAS: { chave: Etapa; rotulo: string; singular: string; plural: string }[] = [
-  { chave: "contatos", rotulo: "Contatos", singular: "contato", plural: "contatos" },
-  { chave: "respostas", rotulo: "Respostas", singular: "resposta", plural: "respostas" },
-  { chave: "diagnosticos", rotulo: "Diagnósticos", singular: "diagnóstico", plural: "diagnósticos" },
-  { chave: "propostas", rotulo: "Propostas", singular: "proposta", plural: "propostas" },
-  { chave: "clientes", rotulo: "Clientes", singular: "cliente", plural: "clientes" },
+export const ETAPAS: { chave: Etapa; rotulo: string; singular: string; plural: string; dos: string }[] = [
+  { chave: "contatos", rotulo: "Contatos", singular: "contato", plural: "contatos", dos: "dos contatos" },
+  { chave: "respostas", rotulo: "Respostas", singular: "resposta", plural: "respostas", dos: "das respostas" },
+  { chave: "diagnosticos", rotulo: "Diagnósticos", singular: "diagnóstico", plural: "diagnósticos", dos: "dos diagnósticos" },
+  { chave: "propostas", rotulo: "Propostas", singular: "proposta", plural: "propostas", dos: "das propostas" },
+  { chave: "clientes", rotulo: "Clientes", singular: "cliente", plural: "clientes", dos: "dos clientes" },
 ];
 
 const num = (n: number) => n.toLocaleString("pt-BR");
@@ -61,7 +61,15 @@ export function taxa(parte: number, base: number): number | null {
   return Math.min(1, Math.max(0, parte / base));
 }
 
-export type LinhaFunil = { chave: Etapa; rotulo: string; valor: number; taxa: number | null; largura: number };
+export type LinhaFunil = {
+  chave: Etapa;
+  rotulo: string;
+  valor: number;
+  taxa: number | null;
+  largura: number;
+  /** Texto do leitor de tela: "Respostas: dez; vinte por cento dos contatos." */
+  fala: string;
+};
 
 /** Barras do funil: largura proporcional ao maior valor (os contatos), com um mínimo visível quando há valor. */
 export function funil(e: Etapas): LinhaFunil[] {
@@ -69,13 +77,11 @@ export function funil(e: Etapas): LinhaFunil[] {
   return ETAPAS.map((x, i) => {
     const valor = e[x.chave] ?? 0;
     const anterior = i === 0 ? null : (e[ETAPAS[i - 1].chave] ?? 0);
-    return {
-      chave: x.chave,
-      rotulo: x.rotulo,
-      valor,
-      taxa: anterior === null ? null : taxa(valor, anterior),
-      largura: max > 0 && valor > 0 ? Math.max(0.03, valor / max) : 0,
-    };
+    const t = anterior === null ? null : taxa(valor, anterior);
+    const fala =
+      `${x.rotulo}: ${porExtenso(valor)}` +
+      (i === 0 ? "." : t === null ? `; sem ${ETAPAS[i - 1].plural} para calcular a taxa.` : `; ${pctExtenso(t)} ${ETAPAS[i - 1].dos}.`);
+    return { chave: x.chave, rotulo: x.rotulo, valor, taxa: t, largura: max > 0 && valor > 0 ? Math.max(0.03, valor / max) : 0, fala };
   });
 }
 
