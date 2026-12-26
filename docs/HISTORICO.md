@@ -2498,3 +2498,5 @@ aprovação reais foram testadas pela página de exemplo. Capturas em `_telas_v2
 - **Testes:** typecheck ok; unitários 251/252 (falha antiga `ca12-escopo`); integração PGlite 47/47 (`v3-fila`,
   `r1-robos`, `v3-funil`, `v3-painel`, `r1-textos`, `r1-correcoes`); e2e no ambiente de testes 9/9 (`v3-fila`,
   `v2-hoje`, celular e computador).
+- **Produção:** backup `2026-12-26_1911`; migração aplicada; imagens `audita-sistema:20261226-v3b` (testada na 3299) e
+  `audita-robos:20261226-v3b` publicadas (voltar: `.env.bak-20261226-v3b`, tags `20261226-v3`).
