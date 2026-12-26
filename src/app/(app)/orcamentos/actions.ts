@@ -16,6 +16,7 @@ import { todaySaoPaulo } from "@/lib/format";
 import { getEmissionBlockers, getQuoteOr404, getVigenteParameterSet, getVigenteTemplate } from "@/lib/pricing/queries";
 import { acceptanceSchema, quoteHeaderSchema, quoteItemSchema, reasonSchema, refusalSchema } from "@/lib/pricing/schema";
 import { createClient } from "@/lib/supabase/server";
+import { listQuoteCandidates, type QuoteCandidate } from "./dados";
 import {
   DEFAULT_ADDITIONAL_EXPENSES,
   DEFAULT_CANCELLATION_TERMS,
@@ -46,6 +47,15 @@ function dbMessage(error: { code?: string; message?: string } | null): string {
 }
 
 /** Cria a cotação da demanda (uma por demanda), já com a versão vigente dos parâmetros e um item do serviço da demanda. */
+/**
+ * V3 Gestão — folha "Novo orçamento": demandas em aberto ainda sem cotação (somente leitura, pela RLS de quem pede).
+ * A cotação continua sendo criada por createQuoteAction, igual ao botão "Criar cotação" da demanda.
+ */
+export async function loadQuoteCandidatesAction(): Promise<QuoteCandidate[]> {
+  await requireAppUser(OPERATE);
+  return listQuoteCandidates();
+}
+
 export async function createQuoteAction(demandId: string): Promise<void> {
   await requireAppUser(OPERATE);
   if (!uuidRe.test(demandId)) redirect("/demandas");
