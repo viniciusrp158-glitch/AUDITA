@@ -3,13 +3,13 @@
  * Definições (as mesmas das metas da semana):
  *   contato   = WhatsApp, ligação ou e-mail registrado (reunião e anotação não contam como contato);
  *   resposta  = contato com retorno da empresa: tem interesse, reunião marcada, pediu contato depois, reunião realizada
- *               ou pediu para não ser contatado;
+ *               ou pediu para não ser contatado; V3: também "não tem interesse" (botão "Alguém respondeu?");
  *   reunião   = contato com resultado "reunião marcada".
  * Conversão por etapa: dos leads que entraram no funil no período, quantos chegaram a cada etapa (pelo histórico de
  * etapas, em qualquer data), em percentual sobre os que entraram.
  */
 export const CONTACT_KINDS = ["whatsapp", "ligacao", "email"];
-export const REPLY_OUTCOMES = ["interesse", "reuniao_marcada", "retornar_depois", "realizada", "nao_contatar"];
+export const REPLY_OUTCOMES = ["interesse", "reuniao_marcada", "retornar_depois", "realizada", "nao_contatar", "sem_interesse"];
 /** Ordem do funil (sem "perdido", que é saída). */
 export const FUNNEL = ["importado", "qualificado", "primeiro_contato", "aguardando_retorno", "negociacao", "reuniao", "proposta", "cliente"] as const;
 

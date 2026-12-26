@@ -52,6 +52,11 @@ export async function montarFila(sql: Sql, dia: string, qtd: number, teste: bool
   const [r] = await sql`select audita.robo_montar_fila(${dia}::date, ${qtd}, ${teste}) as n`;
   return Number(r.n);
 }
+/** V3: encerra como "Sem retorno" quem aguarda resposta há 21 dias corridos (idempotente; nada no silêncio). */
+export async function encerrarSemRetorno(sql: Sql, agora: Date, teste: boolean): Promise<number> {
+  const [r] = await sql`select audita.robo_encerrar_sem_retorno(${agora}, ${teste}) as n`;
+  return Number(r.n);
+}
 
 // Pessoas, resumos e avisos ------------------------------------------------------------------------------------------
 /** mestre = mestre ou comestre (alertas do guardião); diretor = só o usuário mestre (resumos das 8h e da semana). */

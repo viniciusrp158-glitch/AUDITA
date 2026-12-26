@@ -3,7 +3,7 @@
 import { useActionState, useMemo, useState } from "react";
 import { Alert, maskOnInput, SubmitButton } from "@/components/form";
 import { applyMask } from "@/lib/mask";
-import { ClipboardCheck, Mail, MessageCircle, Phone } from "lucide-react";
+import { Mail, MessageCircle } from "lucide-react";
 import { ACTIVITY_KINDS, OUTCOMES, renderTemplate, STAGES, TEMPLATES, whatsappLink } from "@/lib/prospect/labels";
 import { linkLeadToClientAction, moveStageAction, registerActivityAction, suppressAction, updateContactAction, type ProspectState } from "../../actions";
 
@@ -11,7 +11,10 @@ const input = "w-full min-h-11 rounded-lg border border-line bg-white px-3 py-2 
 const label = "block text-sm font-medium text-ink";
 const err = (s: ProspectState, k: string) => (s.fieldErrors?.[k] ? <span className="mt-1 block text-xs text-danger">{s.fieldErrors[k]}</span> : null);
 
-/** Contato assistido: o sistema prepara a mensagem e abre o WhatsApp, o e-mail ou a ligação; quem envia é a pessoa. */
+/**
+ * Contato assistido: o sistema prepara a mensagem e abre o WhatsApp ou o e-mail; quem envia é a pessoa. Fica em
+ * "Dados da empresa" (V3); o WhatsApp direto, a ligação e o mapa estão no cartão principal da ficha.
+ */
 export function ContactPanel({
   leadId,
   company,
@@ -68,91 +71,30 @@ export function ContactPanel({
         Mensagem (revise antes de enviar)
         <textarea value={text} onChange={(e) => setText(e.target.value)} rows={7} maxLength={1500} className={`mt-1 ${input}`} />
       </label>
-      {/* Celular (layout próprio): ações sempre à mão numa barra fixa acima da barra de atalhos */}
-      <div
-        role="group"
-        aria-label="Ações rápidas"
-        className="fixed inset-x-3 bottom-[calc(var(--tabbar-space)+0.25rem)] z-20 grid grid-cols-4 gap-1.5 rounded-3xl border border-line/70 bg-glass p-1.5 shadow-float lg:hidden"
-      >
+      {/* V3: WhatsApp, Ligar e Mapa ficam no cartão principal da ficha; aqui só a mensagem escolhida e o registro */}
+      <div className="grid gap-2 sm:grid-cols-2">
         {wa || waLandline ? (
           <a
             href={wa ?? waLandline ?? undefined}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => setKind("whatsapp")}
-            aria-label={wa ? "Abrir no WhatsApp" : "Tentar no WhatsApp pelo fixo do cadastro"}
-            className={`flex min-h-12 flex-col items-center justify-center rounded-[22px] text-xs font-semibold ${wa ? "bg-ok text-white" : "border border-ok text-ok"}`}
+            className={`flex min-h-11 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-center text-sm font-semibold ${wa ? "bg-ok text-white hover:opacity-90" : "border border-ok bg-white text-ok hover:bg-ok/5"}`}
           >
-            <MessageCircle size={18} /> WhatsApp
-            {!wa && <span className="text-[10px] font-medium leading-none">pelo fixo</span>}
+            <MessageCircle size={16} aria-hidden /> Enviar esta mensagem no WhatsApp
           </a>
         ) : (
-          <span className="flex min-h-12 flex-col items-center justify-center rounded-[22px] border border-dashed border-line text-[11px] text-muted">
-            <MessageCircle size={18} /> Sem celular
-          </span>
-        )}
-        {phone ? (
-          <a href={`tel:+55${phone}`} onClick={() => setKind("ligacao")} aria-label="Ligar" className="flex min-h-12 flex-col items-center justify-center rounded-[22px] border border-line text-xs font-semibold text-ink">
-            <Phone size={18} /> Ligar
-          </a>
-        ) : (
-          <span className="flex min-h-12 flex-col items-center justify-center rounded-[22px] border border-dashed border-line text-[11px] text-muted">
-            <Phone size={18} /> Sem telefone
-          </span>
+          <span className="rounded-2xl border border-dashed border-line px-3 py-2 text-center text-xs text-muted">Sem celular para WhatsApp — confirme o número abaixo</span>
         )}
         {mail ? (
-          <a href={mail} onClick={() => setKind("email")} aria-label="Escrever e-mail" className="flex min-h-12 flex-col items-center justify-center rounded-[22px] border border-line text-xs font-semibold text-ink">
-            <Mail size={18} /> E-mail
+          <a href={mail} onClick={() => setKind("email")} className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-white px-4 py-2.5 text-center text-sm font-semibold text-ink hover:border-navy/40">
+            <Mail size={16} aria-hidden /> Escrever e-mail
           </a>
         ) : (
-          <span className="flex min-h-12 flex-col items-center justify-center rounded-[22px] border border-dashed border-line text-[11px] text-muted">
-            <Mail size={18} /> Sem e-mail
-          </span>
-        )}
-        <a href="#registrar" className="flex min-h-12 flex-col items-center justify-center rounded-[22px] bg-navy text-xs font-semibold text-white">
-          <ClipboardCheck size={18} /> Registrar
-        </a>
-      </div>
-      <div className="hidden gap-2 lg:grid lg:grid-cols-3">
-        {wa ? (
-          <a href={wa} target="_blank" rel="noopener noreferrer" onClick={() => setKind("whatsapp")} className="rounded-md bg-ok px-4 py-2.5 text-center text-sm font-semibold text-white hover:opacity-90">
-            Abrir no WhatsApp
-          </a>
-        ) : waLandline ? (
-          <a
-            href={waLandline}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => setKind("whatsapp")}
-            className="rounded-md border border-ok bg-white px-3 py-2.5 text-center text-sm font-semibold text-ok hover:bg-ok/5"
-          >
-            Tentar no WhatsApp pelo fixo do cadastro
-          </a>
-        ) : (
-          <span className="rounded-md border border-dashed border-line px-3 py-2 text-center text-xs text-muted">Sem celular para WhatsApp — confirme o número abaixo</span>
-        )}
-        {phone ? (
-          <a href={`tel:+55${phone}`} onClick={() => setKind("ligacao")} className="min-h-11 rounded-full border border-line bg-white px-4 py-2.5 text-center text-sm font-semibold text-ink hover:border-navy/40">
-            Ligar
-          </a>
-        ) : (
-          <span className="rounded-md border border-dashed border-line px-3 py-2 text-center text-xs text-muted">Sem telefone</span>
-        )}
-        {mail ? (
-          <a href={mail} onClick={() => setKind("email")} className="min-h-11 rounded-full border border-line bg-white px-4 py-2.5 text-center text-sm font-semibold text-ink hover:border-navy/40">
-            Escrever e-mail
-          </a>
-        ) : (
-          <span className="rounded-md border border-dashed border-line px-3 py-2 text-center text-xs text-muted">Sem e-mail</span>
+          <span className="rounded-2xl border border-dashed border-line px-3 py-2 text-center text-xs text-muted">Sem e-mail</span>
         )}
       </div>
       {whatsappSource && <p className="text-xs text-muted">{whatsappSource}</p>}
-      {waLandline && (
-        <p className="text-xs text-muted">
-          A base pública não traz celular para esta empresa. Muitas usam o WhatsApp Business no telefone fixo: se o número
-          não tiver WhatsApp, o aplicativo avisa — nesse caso, ligue e confirme o número em &quot;Contato confirmado&quot;.
-        </p>
-      )}
 
       <form id="registrar" action={action} className="scroll-mt-20 space-y-3 rounded-lg border border-line bg-surface/40 p-3">
         <input type="hidden" name="id" value={leadId} />

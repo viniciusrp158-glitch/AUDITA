@@ -3,6 +3,7 @@
  * tela com `getHoje()` (queries.ts) e as ações de actions.ts; tudo pela sessão do usuário (RLS).
  * Datas em "AAAA-MM-DD" (dia de São Paulo); instantes em ISO 8601 (UTC). Os textos já vêm prontos em pt-BR.
  */
+import type { LeadResposta } from "@/lib/prospect/resposta";
 
 /** Resultado de um contato da fila, marcado em um toque. */
 export type SituacaoContato = "pendente" | "enviado" | "sem_whatsapp" | "pulado" | "nao_contatar" | "respondeu" | "quer_diagnostico";
@@ -79,7 +80,10 @@ export type ContatoFila = {
   teste: boolean;
 };
 
-/** Retorno combinado (próxima ação do lead para hoje ou atrasada). */
+/**
+ * Retorno combinado que precisa da pessoa (V3): respondeu com interesse, "falar depois" vencido e diagnóstico do dia
+ * (audita.funil_retornos). Quem só aguarda resposta não entra (sai sozinho em 21 dias).
+ */
 export type Retorno = {
   leadId: string;
   href: string;
@@ -143,6 +147,8 @@ export type Hoje = {
   proximo: ContatoFila | null;
   retornos: Retorno[];
   retornosTotal: number;
+  /** "Alguém respondeu?": os últimos contatados que aguardam resposta (audita.funil_buscar sem termo). */
+  respostas: LeadResposta[];
   precisaDeVoce: PrecisaDeVoce[];
   demandas: ItemDia[];
   demandasTotal: number;
