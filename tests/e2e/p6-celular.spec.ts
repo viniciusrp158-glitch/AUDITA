@@ -13,7 +13,7 @@ const noOverflow = (page: Page) => page.evaluate(() => document.documentElement.
 test.skip(!OPER.email, "Defina TEST_OPERADOR_* (ambiente de testes)");
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "pt-BR" });
 
-test("celular: funil por etapa, ficha com ações rápidas e pesquisa com toque", async ({ page }) => {
+test("celular: funil por fase, ficha com ações rápidas e pesquisa com toque", async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto("/empresa/login");
   await page.getByLabel("E-mail").fill(OPER.email);
@@ -21,35 +21,33 @@ test("celular: funil por etapa, ficha com ações rápidas e pesquisa com toque"
   await page.getByRole("button", { name: "Entrar" }).click();
   await page.waitForURL(/\/empresa(\/clientes|\/?)$/, { timeout: 60_000 });
 
-  // Funil: faixa de etapas + lista da etapa escolhida (sem o quadro largo)
+  // Funil (V3): chips das fases + lista da fase escolhida (sem o quadro largo)
   await page.goto("/empresa/prospeccao/funil");
-  const etapas = page.getByRole("navigation", { name: "Etapas do funil" });
-  await expect(etapas).toBeVisible();
+  const fases = page.getByRole("navigation", { name: "Fases do funil" });
+  await expect(fases).toBeVisible();
   await expect(page.getByTestId("funil-quadro")).toBeHidden();
-  const atual = etapas.locator('[aria-current="page"]');
+  const atual = fases.locator('[aria-current="page"]');
   await expect(atual).toHaveCount(1);
   expect(await noOverflow(page)).toBe(true);
   await shot(page, "p6-funil");
-  await etapas.getByRole("link", { name: /^Perdido ou desqualificado/ }).click();
-  await expect(page).toHaveURL(/etapa=perdido/);
-  await expect(page.getByRole("region", { name: "Leads em Perdido ou desqualificado" })).toBeVisible();
-  await etapas.getByRole("link", { name: /^Lead importado/ }).click();
-  await page.getByRole("region", { name: "Leads em Lead importado" }).getByRole("link").first().click();
+  await fases.getByRole("link", { name: /Encerrados/ }).click();
+  await expect(page).toHaveURL(/fase=encerrados/);
+  await expect(page.getByRole("region", { name: "Leads em Encerrados" })).toBeVisible();
+  await fases.getByRole("link", { name: /Aguardando/ }).click();
+  await page.getByRole("region", { name: "Leads em Aguardando" }).getByRole("link").first().click();
 
-  // Ficha: ações rápidas fixas acima da barra de atalhos, visíveis sem rolar
+  // Ficha (V3): WhatsApp · Ligar · Mapa no cartão principal, visíveis sem rolar
   const acoes = page.getByRole("group", { name: "Ações rápidas" });
-  await expect(acoes).toBeVisible();
-  const box = (await acoes.boundingBox())!;
-  const nav = (await page.getByRole("navigation", { name: "Atalhos" }).boundingBox())!;
-  expect(box.y + box.height).toBeLessThanOrEqual(nav.y + 1);
-  await expect(acoes.getByRole("link", { name: /WhatsApp/ }).or(acoes.getByText("Sem celular"))).toBeVisible();
+  await expect(acoes).toBeInViewport();
+  await expect(acoes.getByRole("link", { name: /WhatsApp/ }).or(acoes.getByText(/Sem celular|Bloqueado/))).toBeVisible();
   const ligar = acoes.getByRole("link", { name: "Ligar" });
   if (await ligar.count()) await expect(ligar).toHaveAttribute("href", /^tel:\+55\d{10,11}$/);
-  const wa = acoes.getByRole("link", { name: /WhatsApp/ });
+  const wa = acoes.getByRole("link", { name: "Abrir no WhatsApp" });
   if (await wa.count()) await expect(wa).toHaveAttribute("href", /^https:\/\/wa\.me\/55\d{10,11}\?text=/);
   await shot(page, "p6-lead");
-  await acoes.getByRole("link", { name: "Registrar" }).click();
-  await expect(page.getByLabel("Canal")).toBeInViewport();
+  // Registrar contato fica em "Dados da empresa" (recolhido no celular)
+  await page.locator("summary", { hasText: "Dados da empresa" }).click();
+  await expect(page.getByLabel("Canal")).toBeVisible();
   expect(await noOverflow(page)).toBe(true);
 
   // Pesquisa: tocar na linha marca a empresa; a barra de envio fica acima dos atalhos

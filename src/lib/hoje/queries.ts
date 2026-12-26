@@ -15,6 +15,7 @@ import { isMobile } from "@/lib/prospect/labels";
 import { companyDisplayName } from "@/lib/prospect/messages";
 import { paraLeadResposta, type LinhaBusca } from "@/lib/prospect/resposta";
 import { createClient } from "@/lib/supabase/server";
+import { textosPendentes, type LinhaTexto } from "./textos";
 import { calcularSelo, porOndeComecar, saudeRobos, type ExecucaoRobo } from "./comecar";
 import { exemploTexto, linkWhatsapp, mensagemWhatsapp, telefoneLegivel, type ModeloWhatsapp } from "./mensagem";
 import { META_DIA, type ContatoFila, type Hoje, type HojeResumo, type PrecisaDeVoce, type Retorno, type SituacaoContato, type TextoParaAprovar } from "./types";
@@ -163,7 +164,10 @@ export async function getHoje(today: string = todaySaoPaulo(), includeTest: bool
   });
 
   const precisa: PrecisaDeVoce[] = [];
-  for (const t of todosTextos.filter((x) => x.status === "aguardando_aprovacao")) {
+  // V3: só a versão aguardando mais nova de cada texto (a v2 com panfleto substitui a v1 que ainda não foi aprovada)
+  // e nunca uma versão mais antiga que a aprovada (a v1 esquecida não volta depois que a v2 for aprovada)
+  const textosAguardando = textosPendentes(todosTextos);
+  for (const t of todosTextos.filter((x) => textosAguardando.has(x.id))) {
     const texto: TextoParaAprovar = {
       id: t.id,
       codigo: t.code,
@@ -264,12 +268,12 @@ export async function getHojeSelo(today: string = todaySaoPaulo(), includeTest: 
   const fimHoje = `${addDays(today, 1)}T03:00:00Z`;
   const semanaPassada = new Date(Date.now() - 7 * 864e5).toISOString();
   let filaQ = supabase.from("daily_queue").select("id", { count: "exact", head: true }).eq("day", today).eq("status", "pendente");
-  let textosQ = supabase.from("message_templates").select("id", { count: "exact", head: true }).eq("status", "aguardando_aprovacao");
+  let textosQ = supabase.from("message_templates").select("id, code, version, status").in("status", ["aprovado", "aguardando_aprovacao"]);
   if (!includeTest) {
     filaQ = filaQ.eq("is_test", false);
     textosQ = textosQ.eq("is_test", false);
   }
-  const zero = Promise.resolve({ count: 0 });
+  const zero = Promise.resolve({ count: 0, data: [] as LinhaTexto[] });
   const [fila, retornos, textos, rascunhos, lembretes, alertas] = await Promise.all([
     filaQ,
     supabase.rpc("funil_retornos", { p_ate: fimHoje, p_teste: includeTest }),
@@ -281,6 +285,7 @@ export async function getHojeSelo(today: string = todaySaoPaulo(), includeTest: 
   return calcularSelo({
     pendentes: fila.count ?? 0,
     retornos: retornos.error ? 0 : ((retornos.data ?? []) as unknown[]).length,
-    decisoes: (textos.count ?? 0) + (rascunhos.count ?? 0) + (lembretes.count ?? 0) + (alertas.count ?? 0),
+    // um aviso por texto, mesmo com duas versões aguardando (v1 e v2)
+    decisoes: textosPendentes((textos.data ?? []) as LinhaTexto[]).size + (rascunhos.count ?? 0) + (lembretes.count ?? 0) + (alertas.count ?? 0),
   });
 }

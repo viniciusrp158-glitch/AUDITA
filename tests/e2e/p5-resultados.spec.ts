@@ -23,7 +23,9 @@ test("resultados: período, conversão, nicho, canal e CSV", async ({ page }) =>
   await login(page);
   await page.goto("/empresa/prospeccao");
   await page.getByRole("navigation", { name: "Seções da prospecção" }).getByRole("link", { name: "Resultados" }).click();
-  await expect(page.getByRole("heading", { name: "Resultados da prospecção" })).toBeVisible();
+  // V3: a aba abre o painel de metas; os detalhes por período, canal e nicho ficam a um toque
+  await page.getByRole("link", { name: /Detalhes por período, canal e nicho/ }).click();
+  await expect(page.getByRole("heading", { name: "Detalhes dos resultados" })).toBeVisible();
   const periodo = page.getByRole("navigation", { name: "Período" });
   await expect(periodo.getByRole("link", { name: "30 dias" })).toHaveAttribute("aria-current", "page");
   await periodo.getByRole("link", { name: "Desde o início" }).click();
