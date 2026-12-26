@@ -2481,3 +2481,20 @@ aprovação reais foram testadas pela página de exemplo. Capturas em `_telas_v2
   (computador 1440 e iPhone 13, sem rolagem lateral).
 - **Produção:** imagem `audita-site:20261226-artigo` (só o container `audita-site`), testada na porta privada; `/artigos/` e o sitemap conferidos (200).
 - **Para voltar:** em `~/audita/audita-sistema`: `cp .env.bak-20261226-artigo .env && docker compose up -d site`.
+
+## 26/12/2026 — Fila: "Sem WhatsApp" fora da meta, reposição na hora e "Qualidade da fila"
+
+- **Decisão do Diretor (26/12):** "Sem WhatsApp / número errado" não conta para a meta de 20 contatos; cada número ruim
+  faz entrar outra empresa na fila, sem limite fixo (até 20 envios reais ou acabarem os candidatos); tudo vira indicador.
+- **Banco** (`20261227160000_v3_fila_reposicao.sql`, aditiva): posição da fila até 200; `replaces_id` (uma reposição
+  por item); `fila_repor` (SECURITY DEFINER, `can_operate()`), mesmas regras da fila do robô; `feitos`/`total`,
+  resumos das 8h e da semana e painel sem `sem_whatsapp`/`numero_errado`; `painel_fila` (só contagens); marcações da
+  fila no `audit_log`.
+- **Tela:** anel x/20 com envios reais; selo "🔄 Reposição"; "Sem WhatsApp" pede segundo toque (não volta atrás);
+  bloco "Qualidade da fila" em Resultados (oferecidas, envios reais, sem WhatsApp com %, pulados, não contatar,
+  reposições; 3 nichos com mais números ruins). Contadores antigos de contato também sem "número errado".
+- **Auditoria:** LIBERADO COM RESSALVAS; corrigidos o contador das Oportunidades, os contadores antigos e a
+  confirmação do "Sem WhatsApp".
+- **Testes:** typecheck ok; unitários 251/252 (falha antiga `ca12-escopo`); integração PGlite 47/47 (`v3-fila`,
+  `r1-robos`, `v3-funil`, `v3-painel`, `r1-textos`, `r1-correcoes`); e2e no ambiente de testes 9/9 (`v3-fila`,
+  `v2-hoje`, celular e computador).

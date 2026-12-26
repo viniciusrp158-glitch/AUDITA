@@ -449,7 +449,7 @@ export async function getDashboard(): Promise<{
     due: due.slice(0, 12),
     stale,
     week: {
-      contatos: a.filter((x) => ["whatsapp", "ligacao", "email"].includes(x.kind)).length,
+      contatos: a.filter((x) => ["whatsapp", "ligacao", "email"].includes(x.kind) && x.outcome !== "numero_errado").length,
       respostas: a.filter((x) => ["interesse", "reuniao_marcada", "retornar_depois", "nao_contatar"].includes(x.outcome ?? "")).length,
       reunioes: a.filter((x) => x.outcome === "reuniao_marcada").length,
     },

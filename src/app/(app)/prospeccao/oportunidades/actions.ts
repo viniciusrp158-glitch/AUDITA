@@ -91,6 +91,8 @@ export async function quickContactAction(input: { cnpj: string; kind: string; ou
     .select("id", { count: "exact", head: true })
     .eq("created_by", user.id)
     .in("kind", ["whatsapp", "ligacao", "email"])
+    // "Número sem WhatsApp / errado" não conta para a meta (decisão do Diretor, 26/12/2026)
+    .or("outcome.is.null,outcome.neq.numero_errado")
     .gte("occurred_at", new Date(`${todaySaoPaulo()}T00:00:00-03:00`).toISOString());
   const n = count ?? 0;
   if (p.data.outcome === "reuniao_marcada") return { ok: `🎉 Reunião marcada! Excelente. (${n} de ${DAILY_GOAL} contatos hoje)`, celebrate: true };

@@ -40,12 +40,12 @@ export function filaDepois(fila: ContatoFila[], atualId: string | null): Contato
   return [...resto.filter((c) => c.situacao === "pendente"), ...resto.filter((c) => c.situacao === "pulado")];
 }
 
-/** Resultados em um toque (ordem dos botões). "Não contatar" pede um segundo toque para confirmar. */
+/** Resultados em um toque (ordem dos botões). "Sem WhatsApp" (põe outra empresa no lugar) e "Não contatar" pedem um segundo toque. */
 export const BOTOES_RESULTADO: { situacao: MarcacaoContato; rotulo: string; emoji: string; confirmar?: boolean }[] = [
   { situacao: "enviado", rotulo: "Enviei", emoji: "✅" },
   { situacao: "respondeu", rotulo: "Respondeu", emoji: "💬" },
   { situacao: "quer_diagnostico", rotulo: "Quer diagnóstico", emoji: "🎯" },
-  { situacao: "sem_whatsapp", rotulo: "Sem WhatsApp", emoji: "🚫" },
+  { situacao: "sem_whatsapp", rotulo: "Sem WhatsApp", emoji: "🚫", confirmar: true },
   { situacao: "pulado", rotulo: "Pular", emoji: "⏭️" },
   { situacao: "nao_contatar", rotulo: "Não contatar", emoji: "⛔", confirmar: true },
 ];

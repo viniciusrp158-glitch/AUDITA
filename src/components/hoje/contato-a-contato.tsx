@@ -30,7 +30,7 @@ export function ContatoAContato({
 }) {
   const [marcados, setMarcados] = useState<Record<string, MarcacaoContato>>({});
   const [atualId, setAtualId] = useState<string | null>(proximoId);
-  const [confirmar, setConfirmar] = useState(false);
+  const [confirmar, setConfirmar] = useState<MarcacaoContato | null>(null);
   const [aviso, setAviso] = useState<Aviso>(null);
   const [repostos, setRepostos] = useState<ContatoFila[]>([]);
   const [pendente, iniciar] = useTransition();
@@ -44,11 +44,12 @@ export function ContatoAContato({
 
   function marcar(situacao: MarcacaoContato) {
     if (!atual) return;
-    if (situacao === "nao_contatar" && !confirmar) {
-      setConfirmar(true);
+    // "Sem WhatsApp" (entra outra empresa no lugar e não volta atrás) e "Não contatar" pedem um segundo toque
+    if (BOTOES_RESULTADO.find((b) => b.situacao === situacao)?.confirmar && confirmar !== situacao) {
+      setConfirmar(situacao);
       return;
     }
-    setConfirmar(false);
+    setConfirmar(null);
     const id = atual.id;
     iniciar(async () => {
       // Exemplo: a reposição sai das reservas fictícias (uma por item, enquanto houver)
@@ -164,7 +165,7 @@ export function ContatoAContato({
           <p className="mt-4 text-xs font-bold uppercase tracking-wider text-muted">Como foi?</p>
           <div className="mt-2 grid grid-cols-2 gap-2" role="group" aria-label="Resultado do contato">
             {BOTOES_RESULTADO.map((b) => {
-              const confirmando = b.confirmar && confirmar;
+              const confirmando = b.confirmar && confirmar === b.situacao;
               return (
                 <button
                   key={b.situacao}
@@ -176,7 +177,7 @@ export function ContatoAContato({
                       ? "bg-marinho text-branco"
                       : confirmando
                         ? "bg-danger text-white"
-                        : b.confirmar
+                        : b.situacao === "nao_contatar"
                           ? "border border-danger/40 text-danger"
                           : "bg-tint text-ink"
                   }`}
@@ -186,7 +187,8 @@ export function ContatoAContato({
               );
             })}
           </div>
-          {confirmar && <p className="mt-2 text-xs text-danger">Toque em Confirmar: a empresa não será mais contatada.</p>}
+          {confirmar === "nao_contatar" && <p className="mt-2 text-xs text-danger">Toque em Confirmar: a empresa não será mais contatada.</p>}
+          {confirmar === "sem_whatsapp" && <p className="mt-2 text-xs text-danger">Toque em Confirmar: o número sai do cadastro e entra outra empresa no lugar.</p>}
         </div>
       ) : (
         <div className="px-4 pb-4 pt-3 text-center" data-testid="fila-vazia">

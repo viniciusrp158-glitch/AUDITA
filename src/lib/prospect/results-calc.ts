@@ -62,7 +62,8 @@ export function computeResults(
   const proposals = reachedIn("proposta");
   const clients = reachedIn("cliente");
 
-  const isContact = (a: ResultActivity) => CONTACT_KINDS.includes(a.kind);
+  // "Número sem WhatsApp / errado" não é contato feito (decisão do Diretor, 26/12/2026)
+  const isContact = (a: ResultActivity) => CONTACT_KINDS.includes(a.kind) && a.outcome !== "numero_errado";
   const isReply = (a: ResultActivity) => REPLY_OUTCOMES.includes(a.outcome ?? "");
 
   const funnel = FUNNEL.map((s) => {

@@ -38,6 +38,7 @@ test.describe("celular 390×844", () => {
     await expect(empresa).toHaveText("[TESTE] Transportes Gama");
 
     await fila.getByRole("button", { name: /Sem WhatsApp/ }).click();
+    await fila.getByRole("button", { name: /Confirmar/ }).click(); // segundo toque
     await expect(fila.getByTestId("fila-aviso")).toContainText("Entrou outra empresa na fila");
     await expect(progresso).toHaveText("2/20"); // não conta
     await expect(empresa).toHaveText("[TESTE] Ferragens Mu");
@@ -47,8 +48,10 @@ test.describe("celular 390×844", () => {
     await shot(page, "v3-fila-reposicao");
 
     await fila.getByRole("button", { name: /Sem WhatsApp/ }).click();
+    await fila.getByRole("button", { name: /Confirmar/ }).click(); // segundo toque
     await expect(empresa).toHaveText("[TESTE] Madeireira Nu");
     await fila.getByRole("button", { name: /Sem WhatsApp/ }).click();
+    await fila.getByRole("button", { name: /Confirmar/ }).click(); // segundo toque
     await expect(fila.getByTestId("fila-aviso")).toContainText("Sem mais empresas para repor hoje");
     await expect(progresso).toHaveText("2/20");
     await expect(empresa).toHaveText("[TESTE] Auto Center Delta");
@@ -91,6 +94,7 @@ test.describe("computador 1440×900", () => {
     await page.goto("/empresa/hoje/exemplo");
     const fila = page.getByTestId("contato-a-contato");
     await fila.getByRole("button", { name: /Sem WhatsApp/ }).click();
+    await fila.getByRole("button", { name: /Confirmar/ }).click(); // segundo toque
     await expect(fila.getByTestId("contato-reposicao")).toBeVisible();
     await expect(fila.getByTestId("fila-progresso")).toHaveText("2/20");
   });
