@@ -40,6 +40,7 @@ export default async function EditarItemPage({
         cancelHref={`/orcamentos/${id}`}
         canPrice={user.role === "admin"}
         submitLabel="Salvar item"
+        editing
       />
       <div className="mt-8">
         <Card title="Remover item">

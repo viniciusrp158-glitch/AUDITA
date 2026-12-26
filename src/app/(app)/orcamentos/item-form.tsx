@@ -1,8 +1,10 @@
 "use client";
 
-import Link from "next/link";
-import { useActionState, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { Alert, CheckboxField, Field, SelectField, SubmitButton, TextAreaField } from "@/components/form";
+import { FormSteps, StepMore, type FormStep } from "@/components/form-steps";
+import { ITEM_STEPS } from "@/components/gestao-passos";
 import { DiscountAuthorizedBadge, ItemStatusPill } from "@/components/pricing-status";
 import { formatBRL, formatHours, formatPercent, fractionToPercentInput, numberToInput, parseBR, percentToFraction } from "@/lib/pricing/engine";
 import { COST_FIELDS, HOUR_FIELDS, OVERRIDE_FIELDS, PERIODICITY } from "@/lib/pricing/labels";
@@ -72,6 +74,11 @@ function toItemValues(f: Record<string, string>): ItemValues {
   };
 }
 
+/**
+ * Item do orçamento em passos (V3 Gestão): Serviço → Horas técnicas → Custos diretos → Ajustes e preço (este só para o
+ * administrador). A prévia AUDDOC011 continua calculada ao vivo pela MESMA função de antes (calculateItem, sem nenhuma
+ * mudança de fórmula, arredondamento ou margem) e aparece na barra fixa (situação + preço) e no quadro "Prévia".
+ */
 export function ItemForm({
   action,
   params,
@@ -80,6 +87,7 @@ export function ItemForm({
   cancelHref,
   submitLabel,
   canPrice = true,
+  editing = false,
 }: {
   action: (s: QuoteActionState, f: FormData) => Promise<QuoteActionState>;
   params: ParameterValues | null;
@@ -89,6 +97,8 @@ export function ItemForm({
   submitLabel: string;
   /** Operador administrativo prepara horas e despesas sem ver preços nem definir margem/desconto (AUDDOC017 §10). */
   canPrice?: boolean;
+  /** Edição: dá para salvar em qualquer passo. */
+  editing?: boolean;
 }) {
   const [state, formAction] = useActionState<QuoteActionState, FormData>(action, {});
   const e = state.fieldErrors ?? {};
@@ -100,6 +110,11 @@ export function ItemForm({
   const r = calc.result;
   const families = [...new Set(services.map((s) => s.family))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   const period = PERIODICITY[snap.periodicity === "mensal" ? "mensal" : "unica"].short;
+  // Prévia recolhível no celular; aberta no computador (ao lado do formulário)
+  const previewRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (previewRef.current && window.matchMedia("(min-width: 1024px)").matches) previewRef.current.open = true;
+  }, []);
 
   return (
     <form
@@ -120,150 +135,191 @@ export function ItemForm({
         setSnap(Object.fromEntries([...fd.entries()].map(([k, v]) => [k, String(v)])));
       }}
     >
-      <div className="min-w-0 space-y-6">
-        {state.error && <Alert kind="error">{state.error}</Alert>}
-
-        <fieldset className="space-y-4">
-          <legend className="mb-2 text-sm font-semibold text-navy">Escopo do item</legend>
-          <label className="block">
-            <span className="mb-1 block text-sm font-medium text-ink">Serviço do catálogo</span>
-            <select
-              name="service_id"
-              defaultValue={values.service_id}
-              key={`svc-${values.service_id}`}
-              className="w-full min-h-11 rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-navy focus:ring-2 focus:ring-navy/15"
-            >
-              <option value="">— Item sem serviço do catálogo —</option>
-              {families.map((fam) => (
-                <optgroup key={fam} label={fam}>
-                  {services
-                    .filter((s) => s.family === fam)
-                    .map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.label}
-                      </option>
-                    ))}
-                </optgroup>
-              ))}
-            </select>
-            {e.service_id && <span className="mt-1 block text-xs text-danger">{e.service_id}</span>}
-          </label>
-          {calc.notReleased && (
-            <Alert kind="warning">
-              Serviço ainda não liberado comercialmente (AUDDOC004): a simulação interna é permitida, mas a proposta não poderá ser emitida
-              enquanto a situação não for “Apto comercialmente”.
-            </Alert>
-          )}
-          {calc.noModel && (
-            <Alert kind="warning">
-              Serviço sem modelo de precificação aprovado (SaaS): não é calculado por hora técnica e fica fora dos totais.
-            </Alert>
-          )}
-          <Field label="Descrição do item" name="description" defaultValue={values.description} error={e.description} maxLength={300} />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <SelectField
-              label="Periodicidade"
-              name="periodicity"
-              required
-              defaultValue={values.periodicity}
-              error={e.periodicity}
-              options={[
-                { value: "unica", label: PERIODICITY.unica.label },
-                { value: "mensal", label: PERIODICITY.mensal.label },
-              ]}
-              hint="Valores mensais nunca são somados aos únicos."
-            />
-            <Field
-              label="Quantidade / referência"
-              name="quantity_ref"
-              required={false}
-              defaultValue={values.quantity_ref}
-              error={e.quantity_ref}
-              hint="Ex.: 12 colaboradores, 1 unidade."
-              maxLength={120}
-            />
+      <div className="min-w-0">
+        {state.error && (
+          <div className="mb-4">
+            <Alert kind="error">{state.error}</Alert>
           </div>
-          <TextAreaField label="Notas de escopo" name="scope_notes" defaultValue={values.scope_notes} error={e.scope_notes} maxLength={2000} />
-        </fieldset>
-
-        <fieldset className="space-y-4">
-          <legend className="mb-2 text-sm font-semibold text-navy">Horas técnicas (h)</legend>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-            {HOUR_FIELDS.map((f) => (
-              <Field key={f.key} label={f.label} name={f.key} required={false} inputMode="decimal" defaultValue={values[f.key]} error={e[f.key]} />
-            ))}
-          </div>
-        </fieldset>
-
-        <fieldset className="space-y-4">
-          <legend className="mb-2 text-sm font-semibold text-navy">Custos diretos (R$)</legend>
-          <div className="grid grid-cols-2 gap-4">
-            {COST_FIELDS.map((f) => (
-              <Field key={f.key} label={f.label} name={f.key} required={false} inputMode="decimal" defaultValue={values[f.key]} error={e[f.key]} />
-            ))}
-          </div>
-          <p className="text-xs text-muted">Vazio ≠ zero: se não houver custo direto, informe 0.</p>
-        </fieldset>
-
-        {canPrice && (
-        <fieldset className="space-y-4">
-          <legend className="mb-2 text-sm font-semibold text-navy">Ajustes do item (%)</legend>
-          <div className="grid gap-4 sm:grid-cols-3">
-            {OVERRIDE_FIELDS.map((f) => (
-              <Field
-                key={f.key}
-                label={f.label}
-                name={f.key}
-                required={false}
-                inputMode="decimal"
-                defaultValue={values[f.key]}
-                error={e[f.key]}
-                hint={f.hint}
-              />
-            ))}
-          </div>
-          <Field
-            label="Justificativa do desconto"
-            name="discount_reason"
-            required={false}
-            defaultValue={values.discount_reason}
-            error={e.discount_reason}
-            maxLength={500}
-          />
-          {calc.status === "REVER_MARGEM" && r.discount.gt(0) && (
-            <div className="rounded-md border border-warn/40 bg-warn/5 p-3" data-testid="discount-authorization">
-              <p className="mb-2 text-xs text-ink">
-                Pela fórmula do AUDDOC011, todo desconto deixa a margem efetiva abaixo da meta ({formatPercent(r.effectiveMargin)} contra{" "}
-                {formatPercent(r.targetMargin)}). O desconto está dentro do máximo e pode seguir com autorização expressa.
-              </p>
-              <CheckboxField
-                name="discount_authorized"
-                label="Autorizo este desconto com margem efetiva abaixo da margem-alvo (AUDDOC011 §§4.6 e 5)."
-                hint="A autorização, a justificativa, o responsável e a data ficam registrados no item e na revisão."
-                defaultChecked={values.discount_authorized === "on"}
-              />
-              {e.discount_authorized && <p className="mt-1 text-xs text-danger">{e.discount_authorized}</p>}
-            </div>
-          )}
-        </fieldset>
         )}
-
-        {/* Celular/tablet: resumo fixo do cálculo enquanto preenche (a prévia completa fica ao final) */}
-        {canPrice && (
-        <div className="sticky bottom-[var(--tabbar-space)] z-10 -mx-4 flex items-center justify-between gap-3 border-t border-line bg-white/95 px-4 py-2 sm:-mx-8 sm:px-8 backdrop-blur lg:hidden">
-          <ItemStatusPill status={calc.status} />
-          <span className="text-sm font-semibold tabular-nums text-navy">{formatBRL(r.finalPrice)}</span>
-        </div>
-        )}
-
-        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
-          <Link href={cancelHref} className="text-center text-sm text-muted hover:text-navy">
-            Cancelar
-          </Link>
-          <div className="sm:ml-auto sm:w-56">
-            <SubmitButton pendingText="Salvando…">{submitLabel}</SubmitButton>
-          </div>
-        </div>
+        <FormSteps
+          errors={e}
+          errorKey={state.fieldErrors ? state : undefined}
+          cancelHref={cancelHref}
+          submit={<SubmitButton pendingText="Salvando…">{submitLabel}</SubmitButton>}
+          secondarySubmit={
+            editing ? (
+              <SubmitButton pendingText="Salvando…" variant="secondary">
+                {submitLabel}
+              </SubmitButton>
+            ) : undefined
+          }
+          footerExtra={
+            canPrice ? (
+              <span className="flex items-center justify-between gap-3">
+                <ItemStatusPill status={calc.status} />
+                <span className="text-sm font-extrabold tabular-nums text-navy">
+                  <span data-testid="item-footer-price">{formatBRL(r.finalPrice)}</span> <span className="text-xs font-semibold text-muted">{period}</span>
+                </span>
+              </span>
+            ) : undefined
+          }
+          steps={[
+            {
+              id: "servico",
+              title: "Serviço",
+              description: "Do catálogo (ou um item avulso), a descrição e se é único ou mensal.",
+              fields: ITEM_STEPS.servico,
+              content: (
+                <>
+                  <label className="block">
+                    <span className="mb-1 block text-sm font-medium text-ink">Serviço do catálogo</span>
+                    <select
+                      name="service_id"
+                      defaultValue={values.service_id}
+                      key={`svc-${values.service_id}`}
+                      className="w-full min-h-11 rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-navy focus:ring-2 focus:ring-navy/15"
+                    >
+                      <option value="">— Item sem serviço do catálogo —</option>
+                      {families.map((fam) => (
+                        <optgroup key={fam} label={fam}>
+                          {services
+                            .filter((s) => s.family === fam)
+                            .map((s) => (
+                              <option key={s.id} value={s.id}>
+                                {s.label}
+                              </option>
+                            ))}
+                        </optgroup>
+                      ))}
+                    </select>
+                    {e.service_id && (
+                      <span className="mt-1 block text-xs text-danger" data-field-error>
+                        {e.service_id}
+                      </span>
+                    )}
+                  </label>
+                  {calc.notReleased && (
+                    <Alert kind="warning">
+                      Serviço ainda não liberado comercialmente (AUDDOC004): a simulação interna é permitida, mas a proposta não poderá ser emitida
+                      enquanto a situação não for “Apto comercialmente”.
+                    </Alert>
+                  )}
+                  {calc.noModel && (
+                    <Alert kind="warning">
+                      Serviço sem modelo de precificação aprovado (SaaS): não é calculado por hora técnica e fica fora dos totais.
+                    </Alert>
+                  )}
+                  <Field label="Descrição do item" name="description" defaultValue={values.description} error={e.description} maxLength={300} />
+                  <SelectField
+                    label="Periodicidade"
+                    name="periodicity"
+                    required
+                    defaultValue={values.periodicity}
+                    error={e.periodicity}
+                    options={[
+                      { value: "unica", label: PERIODICITY.unica.label },
+                      { value: "mensal", label: PERIODICITY.mensal.label },
+                    ]}
+                    hint="Valores mensais nunca são somados aos únicos."
+                  />
+                  <StepMore hint="quantidade e notas de escopo" defaultOpen={Boolean(e.quantity_ref || e.scope_notes)}>
+                    <Field
+                      label="Quantidade / referência"
+                      name="quantity_ref"
+                      required={false}
+                      defaultValue={values.quantity_ref}
+                      error={e.quantity_ref}
+                      hint="Ex.: 12 colaboradores, 1 unidade."
+                      maxLength={120}
+                    />
+                    <TextAreaField label="Notas de escopo" name="scope_notes" defaultValue={values.scope_notes} error={e.scope_notes} maxLength={2000} />
+                  </StepMore>
+                </>
+              ),
+            },
+            {
+              id: "horas",
+              title: "Horas técnicas",
+              description: "Horas de cada etapa (em horas; vazio = não informado).",
+              fields: ITEM_STEPS.horas,
+              content: (
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                  {HOUR_FIELDS.map((f) => (
+                    <Field key={f.key} label={f.label} name={f.key} required={false} inputMode="decimal" defaultValue={values[f.key]} error={e[f.key]} />
+                  ))}
+                </div>
+              ),
+            },
+            {
+              id: "custos",
+              title: "Custos diretos",
+              description: "Valores em R$. Vazio ≠ zero: se não houver custo direto, informe 0.",
+              fields: ITEM_STEPS.custos,
+              content: (
+                <div className="grid grid-cols-2 gap-4">
+                  {COST_FIELDS.map((f) => (
+                    <Field key={f.key} label={f.label} name={f.key} required={false} inputMode="decimal" defaultValue={values[f.key]} error={e[f.key]} />
+                  ))}
+                </div>
+              ),
+            },
+            ...(canPrice
+              ? [
+                  {
+                    id: "ajustes",
+                    title: "Ajustes e preço",
+                    description: "Contingência, margem e desconto do item (vazio = padrão dos parâmetros).",
+                    fields: ITEM_STEPS.ajustes,
+                    content: (
+                      <>
+                        <div className="grid gap-4 sm:grid-cols-3">
+                          {OVERRIDE_FIELDS.map((f) => (
+                            <Field
+                              key={f.key}
+                              label={f.label}
+                              name={f.key}
+                              required={false}
+                              inputMode="decimal"
+                              defaultValue={values[f.key]}
+                              error={e[f.key]}
+                              hint={f.hint}
+                            />
+                          ))}
+                        </div>
+                        <Field
+                          label="Justificativa do desconto"
+                          name="discount_reason"
+                          required={false}
+                          defaultValue={values.discount_reason}
+                          error={e.discount_reason}
+                          maxLength={500}
+                        />
+                        {calc.status === "REVER_MARGEM" && r.discount.gt(0) && (
+                          <div className="rounded-2xl border border-warn/40 bg-warn/5 p-3" data-testid="discount-authorization">
+                            <p className="mb-2 text-xs text-ink">
+                              Pela fórmula do AUDDOC011, todo desconto deixa a margem efetiva abaixo da meta ({formatPercent(r.effectiveMargin)} contra{" "}
+                              {formatPercent(r.targetMargin)}). O desconto está dentro do máximo e pode seguir com autorização expressa.
+                            </p>
+                            <CheckboxField
+                              name="discount_authorized"
+                              label="Autorizo este desconto com margem efetiva abaixo da margem-alvo (AUDDOC011 §§4.6 e 5)."
+                              hint="A autorização, a justificativa, o responsável e a data ficam registrados no item e na revisão."
+                              defaultChecked={values.discount_authorized === "on"}
+                            />
+                            {e.discount_authorized && (
+                              <p className="mt-1 text-xs text-danger" data-field-error>
+                                {e.discount_authorized}
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </>
+                    ),
+                  } satisfies FormStep,
+                ]
+              : []),
+          ]}
+        />
       </div>
 
       {!canPrice ? (
@@ -278,13 +334,19 @@ export function ItemForm({
         </aside>
       ) : (
       <aside className="min-w-0 lg:sticky lg:top-4 lg:self-start" aria-label="Prévia do cálculo">
-        <section className="rounded-3xl border border-line/70 bg-white shadow-card">
-          <div className="border-b border-line bg-navy px-4 py-2.5 text-sm font-semibold text-white">Prévia AUDDOC011</div>
-          <div className="space-y-3 p-4 text-sm">
-            <div data-testid="item-status" className="flex flex-wrap gap-1">
+        <details ref={previewRef} className="group overflow-hidden rounded-3xl border border-line/70 bg-white shadow-card">
+          {/* A situação do item fica sempre à vista, mesmo com a prévia recolhida */}
+          <summary className="block cursor-pointer">
+            <span className="flex items-center justify-between gap-3 bg-navy px-4 py-2.5 text-sm font-semibold text-white">
+              Prévia AUDDOC011
+              <ChevronDown size={18} aria-hidden className="shrink-0 transition group-open:rotate-180" />
+            </span>
+            <span data-testid="item-status" className="flex flex-wrap gap-1 border-b border-line px-4 py-2.5">
               <ItemStatusPill status={calc.status} />
               {calc.discountAuthorized && <DiscountAuthorizedBadge />}
-            </div>
+            </span>
+          </summary>
+          <div className="space-y-3 p-4 text-sm">
             <dl className="space-y-1.5">
               {[
                 ["Horas totais", formatHours(r.hours)],
@@ -325,7 +387,7 @@ export function ItemForm({
             )}
             <p className="text-xs text-muted">Cálculo decimal exato; valores arredondados a centavos apenas na exibição.</p>
           </div>
-        </section>
+        </details>
       </aside>
       )}
     </form>

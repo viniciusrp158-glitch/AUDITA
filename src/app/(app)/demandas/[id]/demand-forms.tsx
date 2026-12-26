@@ -1,76 +1,35 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect } from "react";
 import { Alert, Field, SelectField, SubmitButton, TextAreaField } from "@/components/form";
-import { DEMAND_STATUS, DEMAND_STATUS_KEYS, EVENT_TYPES, REASON_REQUIRED, type DemandStatus } from "@/lib/demands/labels";
+import { EVENT_TYPES } from "@/lib/demands/labels";
 import { todaySaoPaulo } from "@/lib/format";
 import type { DemandActionState } from "../actions";
 
 type Action = (s: DemandActionState, f: FormData) => Promise<DemandActionState>;
 
-export function StatusForm({ action, current }: { action: Action; current: DemandStatus }) {
+/**
+ * Registro de acompanhamento (anotação, contato ou visita) — mesmos campos e validação de antes (eventSchema).
+ * No V3 fica numa folha: `onDone` fecha a folha quando o servidor confirma.
+ * (A mudança de situação passou para a folha de demand-status-sheet.tsx.)
+ */
+export function EventForm({ action, onDone }: { action: Action; onDone?: (msg: string) => void }) {
   const [state, formAction] = useActionState<DemandActionState, FormData>(action, {});
-  return <StatusFields key={state.seq ?? 0} state={state} formAction={formAction} current={current} />;
+  useEffect(() => {
+    if (state.ok) onDone?.(state.ok);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reage só à confirmação do servidor
+  }, [state.seq]);
+  return <EventFields key={state.seq ?? 0} state={state} formAction={formAction} showOk={!onDone} />;
 }
 
-function StatusFields({ state, formAction, current }: { state: DemandActionState; formAction: (f: FormData) => void; current: DemandStatus }) {
-  const v = state.ok ? {} : (state.values ?? {});
-  const e = state.fieldErrors ?? {};
-  const [target, setTarget] = useState<string>(v.status ?? "");
-  const needsReason = (REASON_REQUIRED as string[]).includes(target);
-  return (
-    <form action={formAction} className="space-y-3" noValidate>
-      {state.error && <Alert kind="error">{state.error}</Alert>}
-      {state.ok && <Alert kind="info">{state.ok}</Alert>}
-      <label className="block">
-        <span className="mb-1 block text-sm font-medium text-ink">
-          Nova situação<span className="text-danger" aria-hidden> *</span>
-        </span>
-        <select
-          name="status"
-          value={target}
-          onChange={(ev) => setTarget(ev.target.value)}
-          aria-invalid={e.status ? true : undefined}
-          className={`w-full rounded-md border bg-white px-3 py-2 text-sm text-ink outline-none focus:border-navy focus:ring-2 focus:ring-navy/15 ${e.status ? "border-danger" : "border-line"}`}
-        >
-          <option value="">Selecione</option>
-          {DEMAND_STATUS_KEYS.filter((k) => k !== current).map((k) => (
-            <option key={k} value={k}>
-              {DEMAND_STATUS[k].label}
-            </option>
-          ))}
-        </select>
-        {e.status && <span className="mt-1 block text-xs text-danger">{e.status}</span>}
-      </label>
-      <TextAreaField
-        label={needsReason ? "Motivo" : "Observação"}
-        name="note"
-        required={needsReason}
-        defaultValue={v.note}
-        error={e.note}
-        rows={2}
-        hint={needsReason ? "Obrigatório para cancelar ou marcar como não viável." : "Opcional. Fica registrada na linha do tempo."}
-      />
-      <SubmitButton pendingText="Atualizando…" full={false}>
-        Atualizar situação
-      </SubmitButton>
-    </form>
-  );
-}
-
-export function EventForm({ action }: { action: Action }) {
-  const [state, formAction] = useActionState<DemandActionState, FormData>(action, {});
-  return <EventFields key={state.seq ?? 0} state={state} formAction={formAction} />;
-}
-
-function EventFields({ state, formAction }: { state: DemandActionState; formAction: (f: FormData) => void }) {
+function EventFields({ state, formAction, showOk }: { state: DemandActionState; formAction: (f: FormData) => void; showOk: boolean }) {
   const v = state.ok ? {} : (state.values ?? {});
   const e = state.fieldErrors ?? {};
   return (
     <form action={formAction} className="space-y-3" noValidate>
       {state.error && <Alert kind="error">{state.error}</Alert>}
-      {state.ok && <Alert kind="info">{state.ok}</Alert>}
-      <div className="grid gap-3 sm:grid-cols-2">
+      {showOk && state.ok && <Alert kind="info">{state.ok}</Alert>}
+      <div className="grid grid-cols-2 gap-3">
         <SelectField
           label="Tipo"
           name="event_type"
@@ -82,9 +41,7 @@ function EventFields({ state, formAction }: { state: DemandActionState; formActi
         <Field label="Data" name="occurred_on" type="date" defaultValue={v.occurred_on ?? todaySaoPaulo()} error={e.occurred_on} />
       </div>
       <TextAreaField label="Descrição" name="description" required defaultValue={v.description} error={e.description} rows={3} maxLength={4000} />
-      <SubmitButton pendingText="Registrando…" variant="secondary" full={false}>
-        Registrar acompanhamento
-      </SubmitButton>
+      <SubmitButton pendingText="Registrando…">Registrar acompanhamento</SubmitButton>
     </form>
   );
 }

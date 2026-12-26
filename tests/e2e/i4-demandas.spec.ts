@@ -77,22 +77,25 @@ test("FL-05: demanda do registro ao encerramento", async ({ page }) => {
   await expect(page.getByText(/Responsável Fictício/)).toBeVisible();
   await expect(page.locator("header").getByText("Recorrente")).toBeVisible();
 
-  // Acompanhamento (visita) e mudanças de situação
+  // Acompanhamento (visita) e mudanças de situação — V3: cada um abre numa folha pelo botão do detalhe
+  await page.getByRole("button", { name: "Acompanhamento" }).click();
   await page.getByLabel("Tipo").selectOption("visita");
   await page.locator('textarea[name="description"]').fill("Visita técnica para levantamento do escopo (fictício).");
   await page.getByRole("button", { name: "Registrar acompanhamento" }).click();
   await expect(page.getByText("Acompanhamento registrado.")).toBeVisible();
   await expect(page.getByText("Visita técnica para levantamento do escopo (fictício).")).toBeVisible();
 
-  await page.getByLabel(/Nova situação/).selectOption("em_analise");
+  await page.getByRole("button", { name: "Mudar situação" }).click();
+  await page.getByLabel("Em análise", { exact: true }).check();
   await page.getByRole("button", { name: "Atualizar situação" }).click();
   await expect(page.getByText("Situação atualizada.")).toBeVisible();
   await expect(page.locator("header").getByText("Em análise")).toBeVisible();
 
-  await page.getByLabel(/Nova situação/).selectOption("cancelada");
+  await page.getByRole("button", { name: "Mudar situação" }).click();
+  await page.getByLabel("Cancelada", { exact: true }).check();
   await page.getByRole("button", { name: "Atualizar situação" }).click();
   await expect(page.getByText("Informe o motivo.")).toBeVisible();
-  await page.getByLabel(/Nova situação/).selectOption("encerrada");
+  await page.getByLabel("Encerrada", { exact: true }).check(); // a folha continua aberta com o erro
   await page.getByLabel("Observação").fill("Encerrada no teste automatizado.");
   await page.getByRole("button", { name: "Atualizar situação" }).click();
   await expect(page.locator("header").getByText("Encerrada")).toBeVisible();
@@ -123,7 +126,8 @@ test("demandas no celular: lista em cartões e ficha sem rolagem horizontal", as
   await expect(page.getByRole("table")).toBeHidden();
   await page.screenshot({ path: `${SHOTS}/43-demandas-celular.png` });
   await page.locator('ul a[href^="/empresa/demandas/"]:not([href^="/empresa/demandas/servicos"])').first().click();
-  await expect(page.getByRole("button", { name: "Atualizar situação" })).toBeVisible();
+  await page.waitForURL(/\/demandas\/[0-9a-f-]{36}/); // V3: os cartões da lista também têm "Mudar situação de DEM-…"
+  await expect(page.getByRole("button", { name: "Mudar situação", exact: true })).toBeVisible(); // V3: a situação muda numa folha
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
   await page.screenshot({ path: `${SHOTS}/44-demanda-celular.png`, fullPage: true });
   await page.goto("/demandas/nova");

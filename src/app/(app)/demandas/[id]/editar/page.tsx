@@ -49,6 +49,7 @@ export default async function EditarDemandaPage({ params }: { params: Promise<{ 
           submitLabel="Salvar alterações"
           cancelHref={`/demandas/${d.id}`}
           isDev={false}
+          editing
         />
       </div>
     </>
