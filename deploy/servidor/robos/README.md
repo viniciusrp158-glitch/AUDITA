@@ -6,9 +6,9 @@ Um container Node 20, sem porta aberta, que faz sozinho (fuso de São Paulo):
 |---|---|---|
 | Pesquisador | toda noite, 00h30–05h30 | lê o site da própria empresa (domínio do e-mail dela) e guarda o WhatsApp publicado, com a página de prova; para quando há 60 contatos prontos |
 | Fila do dia | dias úteis, a partir de 7h30 | escolhe até 20 contatos (5 por segmento) e cria os leads |
-| Resumo | todo dia, 8h | notificação curta no celular de cada usuário (cabe inteira no iPhone) |
+| Resumo | todo dia, 8h | notificação curta no celular do Diretor (só o usuário mestre; cabe inteira no iPhone) |
 | Cadência de e-mails | dias úteis, 9h–11h | D2, D7 e D14 depois do WhatsApp, **só com texto aprovado** pelo Diretor, pelo Brevo da prospecção |
-| Resumo da semana | sexta, 17h | contatos, respostas e diagnósticos da semana |
+| Resumo da semana | sexta, 17h (só o Diretor) | contatos, respostas e diagnósticos da semana |
 | Guardião | a cada 15 min | repete o que falhou (até 2 vezes) e avisa no máximo 1 vez por dia por problema |
 | Despachante | a cada ~30 s | envia as notificações pendentes (inclusive o teste do app); desativa aparelhos recusados |
 
@@ -54,6 +54,7 @@ grep '^AUDITA_SECRETS_KEY=' web.env >> robos.env
 
 cat >> robos.env <<'EOF'
 VAPID_SUBJECT=https://audita.seg.br
+# Obrigatório (sem ele, ou com outro valor, o robô não parte): producao ou desenvolvimento
 ROBO_AMBIENTE=producao
 # E-mail que recebe os avisos do vigia (robô parado). Sem ele, o aviso fica só no log.
 ROBO_ALERTA_EMAIL=<e-mail do Diretor>
@@ -66,15 +67,14 @@ A linha `DATABASE_URL` entra no passo 3 (com a senha gerada lá). Conferir sem m
 ## 3. Ligar o login do papel `audita_robo` (senha gerada no servidor)
 
 A migração cria o papel **sem login** e com permissão só para executar as funções `robo_*` (não lê nem grava tabela
-nenhuma diretamente). Ligar o login com uma senha aleatória, sem que ela apareça na tela nem no histórico:
+nenhuma diretamente). Ligar o login com uma senha aleatória, sem que ela apareça na tela, no histórico nem na lista de
+processos: a senha vai pela **entrada padrão** do psql (`printf` é comando interno do shell), nunca na linha de comando.
 
 ```bash
 cd ~/audita/audita-sistema
 SENHA=$(openssl rand -hex 24)
-docker exec -i audita-db psql -X -q -U postgres -d postgres -v ON_ERROR_STOP=1 -v senha="$SENHA" <<'SQL'
-alter role audita_robo with login password :'senha';
-grant connect on database postgres to audita_robo;
-SQL
+printf "alter role audita_robo with login password '%s';\ngrant connect on database postgres to audita_robo;\n" "$SENHA" \
+  | docker exec -i audita-db psql -X -q -U postgres -d postgres -v ON_ERROR_STOP=1
 echo "DATABASE_URL=postgres://audita_robo:${SENHA}@audita-db:5432/postgres" >> robos.env
 unset SENHA
 ```
@@ -86,6 +86,7 @@ unset SENHA
 ```bash
 cd ~/audita/audita-sistema
 grep '^VAPID_PUBLIC_KEY=' robos.env >> web.env
+# Atenção: recriar o audita-web tira o sistema do ar por alguns segundos (fazer fora do horário de uso)
 docker compose up -d web          # recria o audita-web lendo o web.env novo
 curl -s http://127.0.0.1:3200/empresa/api/push/vapid    # deve responder {"key":"B…"}
 ```
@@ -132,11 +133,14 @@ docker exec audita-robos node main.cjs rodar resumo       # pesquisador | fila |
 O ambiente de testes usa o banco `auditadev-db` (rede `supabase-audita-dev_default`) e só tem dados fictícios.
 
 ```bash
-sh ~/audita/repo/deploy/servidor/dev/apply.sh          # aplica a migração R1 no auditadev-db
+# O apply.sh lê as migrações de /home/deploy/audita/dev/supabase/migrations: copiar antes a migração nova
+mkdir -p /home/deploy/audita/dev/supabase/migrations
+cp ~/audita/repo/supabase/migrations/*.sql /home/deploy/audita/dev/supabase/migrations/
+sh ~/audita/repo/deploy/servidor/dev/apply.sh          # aplica as pendentes (inclui a R1) no auditadev-db
 docker exec -i auditadev-db psql -X -q -U postgres -d postgres -v ON_ERROR_STOP=1 < ~/audita/repo/scripts/robos/textos-propostos.sql
 ```
 
-`robos-dev.env` (600) como no passo 2, mas com `ROBO_AMBIENTE=desenvolvimento` (e-mails **só simulados**, registrados
+`robos-dev.env` (600, fora do Git) como no passo 2, mas com `ROBO_AMBIENTE=desenvolvimento` (e-mails **só simulados**, registrados
 como "simulado"), chaves VAPID próprias do desenvolvimento, a senha do passo 3 aplicada no `auditadev-db` e
 `DATABASE_URL=postgres://audita_robo:<senha>@auditadev-db:5432/postgres`. Para testar fila e cadência num dia útil,
 pode-se usar `ROBO_AGORA=2027-01-04T07:45:00-03:00` (relógio de teste; recusado na produção).

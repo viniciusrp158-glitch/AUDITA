@@ -112,4 +112,28 @@ describe("R1 — correções: matriz e filial (PGlite)", () => {
     expect(await q(`select left(cnpj, 8) as raiz, count(*)::int as n from audita.daily_queue group by 1`)).toEqual([{ raiz: "00000081", n: 1 }]);
     expect(await q(`select count(*)::int as n from audita.leads where left(cnpj, 8) = '00000081'`)).toEqual([{ n: 1 }]);
   });
+
+  it("decisão do Diretor: resumos só para o usuário mestre; alertas do guardião para mestre e comestre", async () => {
+    const MESTRE = "00000000-0000-4000-8000-00000000740a";
+    const COMESTRE = "00000000-0000-4000-8000-00000000740b";
+    const OPERADOR = "00000000-0000-4000-8000-00000000740c";
+    await db.exec(`
+      insert into auth.users (id, email) values ('${MESTRE}', 'm74@exemplo.test'), ('${COMESTRE}', 'c74@exemplo.test'), ('${OPERADOR}', 'o74@exemplo.test');
+      insert into audita.app_users (user_id, full_name, role) values
+        ('${MESTRE}', '[TESTE] Mestre', 'admin'), ('${COMESTRE}', '[TESTE] Comestre', 'admin'), ('${OPERADOR}', '[TESTE] Operador', 'operador');
+      update audita.app_users set is_master = true where user_id = '${MESTRE}';
+      update audita.app_users set is_comaster = true where user_id = '${COMESTRE}';
+    `);
+    const d = await asRobo(() =>
+      q<{ usuario: string; mestre: boolean; diretor: boolean }>(`select usuario, mestre, diretor from audita.robo_destinatarios(false) order by usuario`),
+    );
+    expect(d).toEqual([
+      { usuario: MESTRE, mestre: true, diretor: true },
+      { usuario: COMESTRE, mestre: true, diretor: false },
+      { usuario: OPERADOR, mestre: false, diretor: false },
+    ]);
+    // No desenvolvimento (dados de teste), o mestre de teste faz o papel do Diretor
+    const t = await asRobo(() => q<{ usuario: string }>(`select usuario from audita.robo_destinatarios(true) where diretor`));
+    expect(t.map((x) => x.usuario).sort()).toEqual([ADMIN, MESTRE].sort());
+  });
 });

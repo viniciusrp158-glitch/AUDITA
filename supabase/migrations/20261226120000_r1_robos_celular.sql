@@ -1105,8 +1105,11 @@ end;
 $$;
 
 -- 5.4 Destinatários, resumos e avisos ---------------------------------------------------------------------------------
+-- Quem recebe os avisos do robô. "mestre" (mestre ou comestre) recebe os alertas do guardião; "diretor" (só o usuário
+-- mestre, sem o comestre; no desenvolvimento, o mestre de teste) recebe os resumos das 8h e da semana (decisão do
+-- Diretor em 12/2026: os resumos vão só para ele).
 create or replace function audita.robo_destinatarios(p_teste boolean default false)
-returns table (usuario uuid, primeiro_nome text, mestre boolean, inscricoes integer, aparelho text)
+returns table (usuario uuid, primeiro_nome text, mestre boolean, inscricoes integer, aparelho text, diretor boolean)
 language sql
 stable
 security definer
@@ -1116,7 +1119,8 @@ as $$
          split_part(regexp_replace(btrim(u.full_name), '^\[TESTE\]\s*', ''), ' ', 1),
          (u.role = 'admin' and (u.is_master or u.is_comaster or (u.is_test and u.is_test_master))),
          (select count(*)::integer from audita.push_subscriptions s where s.user_id = u.user_id and s.active),
-         (select s.device from audita.push_subscriptions s where s.user_id = u.user_id order by s.active desc, s.created_at desc limit 1)
+         (select s.device from audita.push_subscriptions s where s.user_id = u.user_id order by s.active desc, s.created_at desc limit 1),
+         (u.role = 'admin' and (u.is_master or (coalesce(p_teste, false) and u.is_test and u.is_test_master)))
     from audita.app_users u
    where u.status = 'active' and u.role in ('admin', 'operador')
      and (coalesce(p_teste, false) or not u.is_test);
