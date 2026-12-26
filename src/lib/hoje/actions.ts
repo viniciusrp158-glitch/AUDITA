@@ -57,7 +57,7 @@ export async function aprovarTexto(textoId: string): Promise<AcaoHoje> {
   if (!id.success) return { ok: false, erro: "Pedido inválido. Atualize a tela." };
   const user = await getAppUser();
   if (!user) return { ok: false, erro: "Sessão expirada. Entre de novo." };
-  if (!user.isMaster) return { ok: false, erro: "Só o Diretor aprova os textos." };
+  if (!user.isMaster) return { ok: false, erro: "Só a diretoria aprova os textos." };
   const supabase = await createClient();
   const { data, error } = await supabase.from("message_templates").update({ status: "aprovado" }).eq("id", id.data).select("id, channel").maybeSingle();
   if (error || !data) {
@@ -76,7 +76,7 @@ export async function pedirAjusteTexto(textoId: string, observacao: string): Pro
   if (!nota.success) return { ok: false, erro: nota.error.issues[0]?.message ?? "Diga em poucas palavras o que mudar." };
   const user = await getAppUser();
   if (!user) return { ok: false, erro: "Sessão expirada. Entre de novo." };
-  if (!user.isMaster) return { ok: false, erro: "Só o Diretor revisa os textos." };
+  if (!user.isMaster) return { ok: false, erro: "Só a diretoria revisa os textos." };
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("message_templates")
