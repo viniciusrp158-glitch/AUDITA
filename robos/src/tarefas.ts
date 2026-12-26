@@ -12,7 +12,7 @@ import { montarEmailCadencia, primeiroNomeRemetente } from "./modelos-email";
 import { emParalelo, pesquisarSite } from "./pesquisa";
 import { enviarPush } from "./push";
 import { dominioDoEmail } from "./site";
-import { diaSP, segundaDaSemana } from "./tempo";
+import { diaDaSemana, diaSP, segundaDaSemana } from "./tempo";
 import { avisoAprovacao, avisoEmailParado, avisoGuardiao, avisoPushParou, avisoResumo, avisoSemana, type MotivoEmail, type TarefaAviso } from "./textos";
 
 export type Contexto = { sql: db.Sql; cfg: Config; agora: () => Date; log: (msg: string) => void };
@@ -182,8 +182,8 @@ export async function guardiao(ctx: Contexto, repetir: (tarefa: TarefaAgendada, 
   const s = await db.saude(ctx.sql);
   const pessoas = await db.destinatarios(ctx.sql, teste(ctx));
   const mestres = pessoas.filter((p) => p.mestre);
-  const avisar = async (usuarios: { usuario: string }[], a: AvisoSemUsuario) => {
-    for (const u of usuarios) await db.criarAviso(ctx.sql, { usuario: u.usuario, ...a }, agora, teste(ctx));
+  const avisar = async (usuarios: { usuario: string }[], a: AvisoSemUsuario, push = true) => {
+    for (const u of usuarios) await db.criarAviso(ctx.sql, { usuario: u.usuario, ...a }, agora, teste(ctx), push);
   };
   let acoes = 0;
   for (const acao of avaliarGuardiao(agora, s.execucoes)) {
@@ -214,7 +214,8 @@ export async function guardiao(ctx: Contexto, repetir: (tarefa: TarefaAgendada, 
           : ultimaCadencia?.situacao === "falhou" && ultimaCadencia.mensagem === ERRO_CHAVE
             ? "chave_invalida"
             : null;
-    if (motivo) await avisar(mestres, avisoEmailParado(motivo, dia));
+    // Um aviso por semana na central; push só às segundas-feiras (o Diretor quer poucas notificações)
+    if (motivo) await avisar(mestres, avisoEmailParado(motivo, segundaDaSemana(dia)), diaDaSemana(dia) === 1);
   }
   return { situacao: "ok", itens: acoes, mensagem: acoes ? qtd(acoes, "providência", "providências") : "Tudo em ordem" };
 }

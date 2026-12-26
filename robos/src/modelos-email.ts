@@ -57,7 +57,7 @@ export function montarEmailCadencia(v: { assunto: string; corpo: string; campos:
   </td></tr>
   <tr><td style="background:#f4f7fa;padding:16px 28px;font-size:12px;line-height:1.6;color:#5d6b79;">
     <p style="margin:0;"><strong style="color:${NAVY};">AUDITA | SSMA &amp; SGI</strong> · Sorocaba/SP · (15) 99689-1049 · <a href="https://audita.seg.br" style="color:${NAVY};">audita.seg.br</a></p>
-    <p style="margin:8px 0 0;">${esc(OPT_OUT_LINE)} <a href="${esc(descadastro)}" style="color:${NAVY};">Não quero receber mais e-mails</a>. Usamos dados públicos de empresas (Receita Federal) conforme a LGPD — <a href="https://audita.seg.br/privacidade" style="color:${NAVY};">privacidade</a>.</p>
+    <p style="margin:8px 0 0;">${esc(OPT_OUT_LINE)} <a href="${esc(descadastro)}" style="color:${NAVY};">Não quero receber mais e-mails</a>. Usamos dados públicos de empresas (Receita Federal e site da própria empresa) conforme a LGPD — <a href="https://audita.seg.br/privacidade" style="color:${NAVY};">privacidade</a>.</p>
   </td></tr>
 </table>
 </td></tr></table>

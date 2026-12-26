@@ -1,8 +1,9 @@
 /**
  * Textos das notificações (docs/ESPEC_APP_CELULAR_E_ROBOS.md, seção 6). Curtos, com emoji, e que CABEM INTEIROS na
  * notificação do iPhone: título até 32 caracteres e texto até 90, contando emoji como 2 (a mesma conta de
- * audita.aviso_tamanho no banco, que recusa o que passar). No máximo 3 avisos por dia por pessoa e nenhum entre 20h e
- * 7h (regras aplicadas em audita.robo_criar_aviso). Ao tocar, abre /empresa/hoje, salvo indicação.
+ * audita.aviso_tamanho no banco, que recusa o que passar). Regras em audita.robo_criar_aviso e robo_avisos_pendentes:
+ * o resumo das 8h sempre sai (fora do limite); os demais, no máximo 3 por dia por pessoa; nenhum push entre 20h e 7h
+ * (exceto o teste pedido no app); alertas do guardião da madrugada só depois do resumo. Ao tocar, abre /empresa/hoje.
  * Funções puras: recebem os números já calculados no banco.
  */
 import { NOME_DIA, diaDaSemana } from "./tempo";
@@ -198,13 +199,14 @@ const MOTIVO_EMAIL: Record<MotivoEmail, string> = {
 };
 
 /** Guardião, precisa do Diretor: há e-mails da cadência devidos, mas o envio está travado. */
-export function avisoEmailParado(motivo: MotivoEmail, dia: string): Aviso {
+/** Semanal: `semana` = segunda-feira da semana (uma entrada por semana na central). */
+export function avisoEmailParado(motivo: MotivoEmail, semana: string): Aviso {
   return garantir({
     tipo: "guardiao_acao",
     titulo: "🛠️ Preciso de você",
     texto: `Os e-mails automáticos estão parados: ${MOTIVO_EMAIL[motivo]}.`,
     url: URL_EMAIL,
     selo: null,
-    chave: `email:${motivo}:${dia}`,
+    chave: `email:${motivo}:${semana}`,
   });
 }

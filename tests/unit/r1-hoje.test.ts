@@ -115,10 +115,27 @@ describe("Inscrição de notificação (rotas /api/push)", () => {
 
   it("aceita os serviços de push conhecidos e recusa qualquer outro endereço", () => {
     expect(inscricaoSchema.safeParse(ok).success).toBe(true);
-    for (const e of ["https://fcm.googleapis.com/fcm/send/abc", "https://updates.push.services.mozilla.com/wpush/v2/x", "https://wns2-par02p.notify.windows.com/w/?token=x"]) {
+    for (const e of [
+      "https://fcm.googleapis.com/fcm/send/abc",
+      "https://updates.push.services.mozilla.com/wpush/v2/x",
+      "https://push.services.mozilla.com/x",
+      "https://wns2-par02p.notify.windows.com/w/?token=x",
+      "https://web.push.apple.com/x",
+    ]) {
       expect(ENDPOINT_PERMITIDO.test(e), e).toBe(true);
     }
-    for (const e of ["http://web.push.apple.com/x", "https://push.apple.com.golpe.io/x", "https://127.0.0.1/x", "https://audita.seg.br/x"]) {
+    for (const e of [
+      "http://web.push.apple.com/x",
+      "https://push.apple.com.golpe.io/x",
+      "https://push.apple.com/x",
+      "https://android.googleapis.com/gcm/send/x",
+      "https://storage.googleapis.com/x",
+      "https://golpe.mozilla.com/x",
+      "https://notify.windows.com/x",
+      "https://golpe.windows.com/x",
+      "https://127.0.0.1/x",
+      "https://audita.seg.br/x",
+    ]) {
       expect(inscricaoSchema.safeParse({ ...ok, subscription: { ...ok.subscription, endpoint: e } }).success, e).toBe(false);
     }
     expect(inscricaoSchema.safeParse({ ...ok, subscription: { ...ok.subscription, keys: { p256dh: "<script>", auth: "x" } } }).success).toBe(false);
