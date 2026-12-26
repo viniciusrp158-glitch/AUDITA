@@ -2436,3 +2436,31 @@ aprovação reais foram testadas pela página de exemplo. Capturas em `_telas_v2
   dentro da tela (largura do documento = 390).
 - **Produção:** backup `2026-12-26_1219`; imagem `audita-sistema:20261226-v3a` testada na porta 3299 e publicada.
   Para voltar: `AUDITA_WEB_TAG=20261226-v2` (`.env.bak-20261226-v3a`).
+
+## 26/12/2026 — V3: funil sem manutenção, Orçamentos e Demandas repaginados, painel de metas
+
+- **Pedido do Diretor (26/12):** parar de atualizar contato por contato; telas diretas e visuais no celular; painel com
+  meta. Decisões: sem retorno em 21 dias; volta após 6 meses (uma vez) e depois 18 meses; meta 1 cliente/mês; e-mail
+  com texto curto + panfleto. Especificação: `docs/ESPEC_V3_FUNIL_GESTAO.md`.
+- **Funil:** só se registra quem responde ("Alguém respondeu?", 2 toques a partir do Hoje); o robô encerra "Sem
+  retorno" após 21 dias (tarefa `funil`, 7h–20h, idempotente); reaproveitamento reabre o mesmo lead; Prospecção com 3
+  abas + Explorar; funil por fase; ficha do lead em ~1,6 tela; Retornos/selo/Meu dia sem quem só aguarda resposta.
+  Migrações `20261227120000_v3_funil`, `20261227140000_v3_funil_desempenho` (colunas do ciclo por gatilho).
+- **Painel de metas** (`/prospeccao/resultados`): anel "clientes no mês: X de 1", funil do mês, semana com semáforo,
+  "para chegar a 1 cliente/mês" só com taxas reais (sem dados ⇒ "ainda sem dados"), "o que melhorar"; cartão no Início.
+  Migrações `20261227130000_v3_painel`, `20261227150000_v3_painel_desempenho`.
+- **Orçamentos e Demandas:** pastilhas com contagem (R$ só para o administrador), cartões por situação e urgência,
+  folha "Mudar situação" (mesmas transições), formulários em passos, botão flutuante "Novo orçamento". Nenhum cálculo
+  mudou (`git diff` vazio em `src/lib` e `supabase` na entrega da gestão).
+- **E-mail:** panfleto `public/brand/email/panfleto-servicos.jpg` só com textos v2 ou maiores; textos v2 carregados
+  como "aguardando aprovação" (`scripts/robos/textos-v2-panfleto.sql`).
+- **Auditoria independente:** 2 rodadas, LIBERADO COM RESSALVAS; ressalvas corrigidas (desempenho das consultas do
+  Hoje de ~19 s para ~40 ms no PGlite com 30 mil leads, panfleto só na v2, folha de situação só para o administrador,
+  foco da folha, toques de 44 px, papel em `registrarResposta`).
+- **Testes:** typecheck ok (app e robôs); unitários 245/246 (falha antiga `ca12-escopo`); integração PGlite 50/50;
+  e2e no ambiente de testes 12/12 (`v3-funil`, `v3-painel`, `v3-gestao`, celular e computador) e regressão P5/P6/P7,
+  i4, i6, a-frente-a. Falhas antigas por dados do ambiente de testes: i6 FL-02 (serviços não liberados), i9-1 (admin
+  de teste não é mestre), homologacao-i9 (indicadores já fora do Início).
+- **Produção:** backup `2026-12-26_1727`; 4 migrações aplicadas; textos v2 carregados; imagem
+  `audita-sistema:20261226-v3` testada na porta 3299 e publicada (voltar: `.env.bak-20261226-v3`, tag `20261226-v3a`).
+  Imagem `audita-robos:20261226-v3` montada; a troca do robô aguarda o OK do Diretor para a primeira limpeza.
