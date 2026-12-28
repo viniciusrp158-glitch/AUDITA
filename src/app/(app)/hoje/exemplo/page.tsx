@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { greeting, shortDate } from "@/components/greeting";
-import { hojeExemplo } from "@/components/hoje/exemplo";
+import { hojeExemplo, reservasExemplo } from "@/components/hoje/exemplo";
 import { TelaHoje } from "@/components/hoje/tela-hoje";
 import { firstName } from "@/components/nav-items";
 import { requireAppUser } from "@/lib/auth";
@@ -22,7 +22,7 @@ export default async function HojeExemploPage() {
       <p className="mb-4 rounded-2xl bg-warn/15 px-4 py-3 text-sm font-semibold text-ink" data-testid="aviso-exemplo">
         🧪 Exemplo com dados fictícios [TESTE]. Nada aqui é gravado.
       </p>
-      <TelaHoje hoje={hojeExemplo(todaySaoPaulo(), user.fullName, now)} subtitulo={`${shortDate(now)} · ${greeting(now)}, ${firstName(user.fullName)}`} podeAprovar simular />
+      <TelaHoje hoje={hojeExemplo(todaySaoPaulo(), user.fullName, now)} subtitulo={`${shortDate(now)} · ${greeting(now)}, ${firstName(user.fullName)}`} podeAprovar simular reservas={reservasExemplo(user.fullName, now)} />
     </>
   );
 }

@@ -9,6 +9,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getAppUser } from "@/lib/auth";
+import { mensagemSemWhatsapp } from "@/components/hoje/regras";
 import { createClient } from "@/lib/supabase/server";
 import type { AcaoHoje, MarcacaoContato } from "./types";
 
@@ -47,8 +48,14 @@ export async function marcarContato(itemId: string, situacao: MarcacaoContato): 
     return { ok: false, erro: erroDoBanco(error.code, "Não foi possível registrar agora. Tente de novo.") };
   }
   const r = (Array.isArray(data) ? data[0] : data) as { proximo: string | null; feitos: number; total: number } | undefined;
+  // "Sem WhatsApp" abre uma vaga: o banco já incluiu outra empresa (audita.fila_repor), se havia candidata
+  let mensagem = MENSAGEM_MARCACAO[s.data];
+  if (s.data === "sem_whatsapp") {
+    const repo = await supabase.from("daily_queue").select("id").eq("replaces_id", id.data).maybeSingle();
+    mensagem = mensagemSemWhatsapp(!!repo.data);
+  }
   revalidatePath("/hoje");
-  return { ok: true, mensagem: MENSAGEM_MARCACAO[s.data], proximo: r?.proximo ?? null, feitos: r?.feitos ?? 0, total: r?.total ?? 0 };
+  return { ok: true, mensagem, proximo: r?.proximo ?? null, feitos: r?.feitos ?? 0, total: r?.total ?? 0 };
 }
 
 /** O Diretor aprova o texto (a versão aprovada anterior do mesmo canal/passo passa a "substituída"). */

@@ -9,13 +9,14 @@
  *   semana       sexta-feira, a partir das 17h (até 19h30)
  *   guardiao     a cada 15 minutos
  *   despachante  a cada ~30 segundos
+ *   funil        todos os dias, uma vez, a partir das 7h (V3: encerra os "sem retorno" de 21 dias; fora do silêncio)
  */
 import { diaUtil } from "./feriados";
 import { diaDaSemana, instanteSP, partesSP } from "./tempo";
 
 export type TarefaAgendada = "pesquisador" | "fila" | "resumo" | "cadencia" | "semana";
-export type Tarefa = TarefaAgendada | "guardiao" | "despachante";
-export const TAREFAS: Tarefa[] = ["pesquisador", "fila", "resumo", "cadencia", "semana", "guardiao", "despachante"];
+export type Tarefa = TarefaAgendada | "guardiao" | "despachante" | "funil";
+export const TAREFAS: Tarefa[] = ["pesquisador", "fila", "resumo", "cadencia", "semana", "guardiao", "despachante", "funil"];
 
 export type Janela = {
   dias: "todos" | "uteis" | "sexta";
@@ -72,6 +73,19 @@ export function tarefasDevidas(agora: Date): { tarefa: TarefaAgendada; previsto:
     const j = janelaAberta(tarefa, agora);
     return j ? [{ tarefa, ...j }] : [];
   });
+}
+
+/**
+ * V3 — funil sem manutenção: uma vez por dia, das 7h às 20h (fora do silêncio), o robô encerra como "Sem retorno" os
+ * leads que aguardam resposta há 21 dias (audita.robo_encerrar_sem_retorno, idempotente). Fica fora de ORDEM (não
+ * entra na avaliação do guardião): se uma rodada falhar, a do dia seguinte encerra o que faltou. Devolve o horário
+ * previsto do dia (7h) ou null fora da janela.
+ */
+export const JANELA_FUNIL: { inicio: [number, number]; fim: [number, number] } = { inicio: [7, 0], fim: [20, 0] };
+export function previstoFunil(agora: Date): Date | null {
+  const { dia } = partesSP(agora);
+  const p = instanteSP(dia, ...JANELA_FUNIL.inicio);
+  return agora >= p && agora < instanteSP(dia, ...JANELA_FUNIL.fim) ? p : null;
 }
 
 /** Horário (múltiplo de 15 minutos) da rodada do guardião. */

@@ -59,6 +59,15 @@ export async function fila(ctx: Contexto): Promise<Resultado> {
   return { situacao: "ok", itens: n, mensagem: n ? `${qtd(n, "contato", "contatos")} na fila de hoje` : "Sem contatos prontos para a fila de hoje" };
 }
 
+/**
+ * Funil sem manutenção (V3, todos os dias a partir das 7h): quem recebeu o contato e não respondeu em 21 dias sai
+ * sozinho como "Sem retorno" (volta à fila depois de 6 meses; do 2º encerramento em diante, de 18 meses).
+ */
+export async function funil(ctx: Contexto): Promise<Resultado> {
+  const n = await db.encerrarSemRetorno(ctx.sql, ctx.agora(), teste(ctx));
+  return { situacao: "ok", itens: n, mensagem: n ? `${qtd(n, "lead saiu", "leads saíram")} sem retorno (21 dias)` : "Nenhum lead com 21 dias sem resposta" };
+}
+
 /** Resumo das 8h (todos os dias), só para o Diretor (usuário mestre; decisão do Diretor em 12/2026). */
 export async function resumo(ctx: Contexto): Promise<Resultado> {
   const agora = ctx.agora();
@@ -109,6 +118,7 @@ export async function cadencia(ctx: Contexto, ate: Date): Promise<Resultado> {
   const nome = primeiroNomeRemetente(conf.sender_name);
   let enviados = 0;
   let falhas = 0;
+  const versoes = new Map<string, number | null>(); // versão de cada texto, uma consulta por texto
   for (const e of devidos) {
     if (ctx.agora() >= ate) break;
     const token = randomBytes(24).toString("hex");
@@ -117,7 +127,8 @@ export async function cadencia(ctx: Contexto, ate: Date): Promise<Resultado> {
     let erro: string | null = null;
     let assunto = e.assunto;
     try {
-      const m = montarEmailCadencia({ assunto: e.assunto, corpo: e.corpo, token, campos: { nome, razaoSocial: e.razao_social, nomeFantasia: e.nome_fantasia, nicho: e.nicho } });
+      if (!versoes.has(e.modelo)) versoes.set(e.modelo, await db.versaoModelo(ctx.sql, e.modelo));
+      const m = montarEmailCadencia({ assunto: e.assunto, corpo: e.corpo, token, versao: versoes.get(e.modelo), campos: { nome, razaoSocial: e.razao_social, nomeFantasia: e.nome_fantasia, nicho: e.nicho } });
       assunto = m.assunto;
       if (chave) {
         const r = await enviarEmail(

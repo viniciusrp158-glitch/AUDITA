@@ -351,7 +351,7 @@ describe("R1 — robôs e app no celular (PGlite)", () => {
       await q(`select * from audita.hoje_marcar($1, 'enviado')`, [f[3].id]); // 4: enviado e depois quer o diagnóstico
       await q(`select * from audita.hoje_marcar($1, 'quer_diagnostico')`, [f[3].id]);
       await q(`select * from audita.hoje_marcar($1, 'pulado')`, [f[4].id]); // 5: pulado e depois enviado
-      expect(await q(`select * from audita.hoje_marcar($1, 'enviado')`, [f[4].id])).toEqual([{ situacao: "enviado", proximo: f[5].id, feitos: 5, total: 7 }]);
+      expect(await q(`select * from audita.hoje_marcar($1, 'enviado')`, [f[4].id])).toEqual([{ situacao: "enviado", proximo: f[5].id, feitos: 4, total: 6 }]); // V3 (26/12): o sem WhatsApp não conta nos feitos nem ocupa a fila
       expect((await err(db.query(`select * from audita.hoje_marcar($1, 'pulado')`, [f[0].id])))?.code).toBe("22023");
       expect((await err(db.query(`select * from audita.hoje_marcar($1, 'qualquer')`, [f[0].id])))?.code).toBe("22023");
       expect((await err(db.query(`select * from audita.hoje_marcar('00000000-0000-4000-8000-000000000000', 'enviado')`)))?.code).toBe("P0002");
@@ -572,7 +572,7 @@ describe("R1 — robôs e app no celular (PGlite)", () => {
 
   it("resumos e execuções: números do dia por pessoa; só o administrador vê as execuções", async () => {
     const r = await asRobo(async () => (await q<{ r: Record<string, unknown> }>(`select audita.robo_resumo_do_dia($1, '2026-12-28', true) as r`, [ADMIN]))[0].r);
-    expect(r).toMatchObject({ primeiro_nome: "Vinícius", dia_util: true, dia_semana: 1, feriado: null, proximo_dia_util: "2026-12-29", fila_total: 7, contatos_prontos: 2, aprovacoes: 0 });
+    expect(r).toMatchObject({ primeiro_nome: "Vinícius", dia_util: true, dia_semana: 1, feriado: null, proximo_dia_util: "2026-12-29", fila_total: 6 /* V3: sem o sem WhatsApp */, contatos_prontos: 2, aprovacoes: 0 });
     const natal = await asRobo(async () => (await q<{ r: Record<string, unknown> }>(`select audita.robo_resumo_do_dia($1, '2026-12-25', true) as r`, [OPER]))[0].r);
     expect(natal).toMatchObject({ primeiro_nome: "Operadora", dia_util: false, feriado: "Natal", proximo_dia_util: "2026-12-28", aprovacoes: 0, rascunhos: 0 });
     expect(await asRobo(() => q<{ usuario: string; mestre: boolean }>(`select usuario, mestre from audita.robo_destinatarios(true) order by mestre desc`))).toEqual([

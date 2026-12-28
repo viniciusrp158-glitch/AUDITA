@@ -1,6 +1,6 @@
 /**
  * "Meu dia" do Início (Frente A, A5): o que pede ação hoje, em listas curtas com atalho para cada registro.
- * Retornos da prospecção (atrasados e de hoje), demandas com prazo vencido ou paradas aguardando o cliente, propostas
+ * Retornos da prospecção que precisam da pessoa (atrasados e de hoje; V3: sem os que só aguardam resposta), demandas com prazo vencido ou paradas aguardando o cliente, propostas
  * emitidas vencidas ou a vencer em 7 dias e leads que entraram no funil nos últimos 7 dias. Só leitura, pela RLS.
  */
 import "server-only";
@@ -36,7 +36,15 @@ const addDays = (day: string, n: number) => {
 };
 const clientName = (c: unknown) => (c && typeof c === "object" && "legal_name" in c ? String((c as { legal_name: string }).legal_name) : "");
 
-export async function getMyDay(today: string, includeTest: boolean): Promise<MyDay> {
+/** Linha de audita.funil_retornos. */
+export type RetornoFunil = { id: string; legal_name: string; trade_name: string | null; stage: string; next_action_at: string;
+  next_action_note: string | null; phone_confirmed: string | null; whatsapp_confirmed: string | null };
+
+/**
+ * `retornosProntos`: quem já consultou audita.funil_retornos (a tela Hoje) passa o resultado, para não repetir a
+ * consulta; sem ele, o Meu dia consulta a lista e o total (funil_retornos_contar, sem o limite da lista).
+ */
+export async function getMyDay(today: string, includeTest: boolean, retornosProntos?: Promise<{ linhas: RetornoFunil[]; total: number }>): Promise<MyDay> {
   const supabase = await createClient();
   // Fim do dia em São Paulo (UTC−3, sem horário de verão desde 2019)
   const endOfToday = `${addDays(today, 1)}T03:00:00Z`;
@@ -44,14 +52,16 @@ export async function getMyDay(today: string, includeTest: boolean): Promise<MyD
   const in7 = addDays(today, 7);
   const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString();
 
-  let followQ = supabase
-    .from("leads")
-    .select("id, legal_name, trade_name, stage, next_action_at, next_action_note, phone_confirmed, whatsapp_confirmed", { count: "exact" })
-    .eq("status", "ativo")
-    .not("next_action_at", "is", null)
-    .lt("next_action_at", endOfToday)
-    .order("next_action_at")
-    .limit(LIST);
+  // V3: só o que precisa da pessoa (audita.funil_retornos) — quem só aguarda resposta sai sozinho em 21 dias
+  const followQ =
+    retornosProntos ??
+    Promise.all([
+      supabase.rpc("funil_retornos", { p_ate: endOfToday, p_teste: includeTest }),
+      supabase.rpc("funil_retornos_contar", { p_ate: endOfToday, p_teste: includeTest }),
+    ]).then(([l, t]) => {
+      const linhas = (l.data ?? []) as RetornoFunil[];
+      return { linhas, total: typeof t.data === "number" ? t.data : linhas.length };
+    });
   let overdueQ = supabase
     .from("demands")
     .select("id, demand_code, summary, due_on, clients(legal_name)", { count: "exact" })
@@ -76,7 +86,6 @@ export async function getMyDay(today: string, includeTest: boolean): Promise<MyD
     .limit(LIST);
   let newQ = supabase.from("leads").select("id", { count: "exact", head: true }).eq("status", "ativo").gte("created_at", weekAgo);
   if (!includeTest) {
-    followQ = followQ.eq("is_test", false);
     overdueQ = overdueQ.eq("is_test", false);
     waitingQ = waitingQ.eq("is_test", false);
     propQ = propQ.eq("is_test", false);
@@ -84,12 +93,13 @@ export async function getMyDay(today: string, includeTest: boolean): Promise<MyD
   }
   const [follow, overdue, waiting, prop, fresh] = await Promise.all([followQ, overdueQ, waitingQ, propQ, newQ]);
 
-  const followUps: DayItem[] = (follow.data ?? []).map((l) => ({
+  const retornos = follow.linhas;
+  const followUps: DayItem[] = retornos.slice(0, LIST).map((l) => ({
     href: `/prospeccao/leads/${l.id}`,
     title: l.trade_name || l.legal_name,
     detail: l.next_action_note || (isStage(l.stage) ? STAGE_LABEL[l.stage] : ""),
-    when: l.next_action_at!,
-    late: l.next_action_at! < startOfToday,
+    when: l.next_action_at,
+    late: new Date(l.next_action_at).getTime() < new Date(startOfToday).getTime(),
     phone: l.phone_confirmed,
     whatsapp: l.whatsapp_confirmed ?? (isMobile(l.phone_confirmed) ? l.phone_confirmed : null),
   }));
@@ -127,7 +137,7 @@ export async function getMyDay(today: string, includeTest: boolean): Promise<MyD
 
   return {
     followUps,
-    followUpsTotal: follow.count ?? followUps.length,
+    followUpsTotal: follow.total,
     demands: uniqueDemands,
     demandsTotal: (overdue.count ?? 0) + (waiting.count ?? 0),
     proposals,

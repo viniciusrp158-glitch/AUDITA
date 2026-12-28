@@ -5,6 +5,7 @@ import {
   Calculator,
   CalendarCheck2,
   ChartColumn,
+  ChevronRight,
   ClipboardList,
   GraduationCap,
   Target,
@@ -21,6 +22,9 @@ import { requireAppUser } from "@/lib/auth";
 import { NAV_ROLES } from "@/lib/permissions";
 import { getGoalProgress } from "@/lib/prospect/goal";
 import { seloHoje } from "@/components/hoje/selo";
+import { getPainel } from "@/lib/indicators/painel";
+import { anel as anelPainel, META_CLIENTES_MES, oQueMelhorar } from "@/lib/indicators/painel-calc";
+import { AnelClientes } from "@/lib/indicators/painel-graficos";
 
 export const metadata = { title: "Início" };
 
@@ -41,9 +45,11 @@ const CIRCLES: Circle[] = [
 export default async function InicioPage() {
   const user = await requireAppUser(NAV_ROLES["/"]);
   const now = new Date();
-  const [pend, goal] = await Promise.all([
+  const [pend, goal, painel] = await Promise.all([
     canSee(user.role, "/hoje") ? seloHoje() : Promise.resolve(0),
     canSee(user.role, "/prospeccao") ? getGoalProgress(user.id).catch(() => null) : Promise.resolve(null),
+    // V3: cartão do painel de metas, só para o administrador (falha na consulta não derruba o Início)
+    user.role === "admin" ? getPainel().catch(() => null) : Promise.resolve(null),
   ]);
 
   const slides: Slide[] = [
@@ -117,6 +123,24 @@ export default async function InicioPage() {
             ))}
           </ul>
         </section>
+      )}
+
+      {/* V3 (ESPEC_V3_FUNIL_GESTAO, seção 4): resumo do painel de metas — só administrador */}
+      {user.role === "admin" && painel && (
+        <Link
+          href="/prospeccao/resultados"
+          data-testid="cartao-painel"
+          className="flex items-center gap-4 rounded-3xl border border-line/70 bg-white p-4 shadow-card transition active:scale-[0.99] sm:max-w-xl"
+        >
+          <AnelClientes anel={anelPainel(painel)} size={64} testid="mini-anel-clientes" decorativo />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-extrabold text-ink">
+              Clientes no mês: {painel.mes.clientes.toLocaleString("pt-BR")} de {META_CLIENTES_MES}
+            </span>
+            <span className="mt-0.5 line-clamp-2 block text-[13px] leading-snug text-muted">{oQueMelhorar(painel)}</span>
+          </span>
+          <ChevronRight size={20} className="shrink-0 text-muted" aria-hidden />
+        </Link>
       )}
 
       <section aria-labelledby="continue-titulo">

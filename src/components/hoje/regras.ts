@@ -40,12 +40,12 @@ export function filaDepois(fila: ContatoFila[], atualId: string | null): Contato
   return [...resto.filter((c) => c.situacao === "pendente"), ...resto.filter((c) => c.situacao === "pulado")];
 }
 
-/** Resultados em um toque (ordem dos botões). "Não contatar" pede um segundo toque para confirmar. */
+/** Resultados em um toque (ordem dos botões). "Sem WhatsApp" (põe outra empresa no lugar) e "Não contatar" pedem um segundo toque. */
 export const BOTOES_RESULTADO: { situacao: MarcacaoContato; rotulo: string; emoji: string; confirmar?: boolean }[] = [
   { situacao: "enviado", rotulo: "Enviei", emoji: "✅" },
   { situacao: "respondeu", rotulo: "Respondeu", emoji: "💬" },
   { situacao: "quer_diagnostico", rotulo: "Quer diagnóstico", emoji: "🎯" },
-  { situacao: "sem_whatsapp", rotulo: "Sem WhatsApp", emoji: "🚫" },
+  { situacao: "sem_whatsapp", rotulo: "Sem WhatsApp", emoji: "🚫", confirmar: true },
   { situacao: "pulado", rotulo: "Pular", emoji: "⏭️" },
   { situacao: "nao_contatar", rotulo: "Não contatar", emoji: "⛔", confirmar: true },
 ];
@@ -59,6 +59,13 @@ export const MENSAGEM_EXEMPLO: Record<MarcacaoContato, string> = {
   respondeu: "💬 Anotado. Responda até amanhã.",
   quer_diagnostico: "🎯 Ótimo! Agende o diagnóstico até amanhã.",
 };
+
+/** Depois do "sem WhatsApp": a vaga foi reposta (entrou outra empresa) ou não há mais candidatos hoje. */
+export const REPOSICAO = { reposto: "Entrou outra empresa na fila.", semCandidatos: "Sem mais empresas para repor hoje." } as const;
+export const mensagemSemWhatsapp = (reposto: boolean) => `${MENSAGEM_EXEMPLO.sem_whatsapp} ${reposto ? REPOSICAO.reposto : REPOSICAO.semCandidatos}`;
+
+/** Barra "x de 20": só envios reais, até 100%. */
+export const progressoMeta = (envios: number, meta: number) => Math.min(100, meta > 0 ? Math.round((envios / meta) * 100) : 0);
 
 /** O pedido de ajuste de um texto precisa dizer o que mudar (3 a 500 caracteres, como a ação do servidor). */
 export function ajusteValido(observacao: string): boolean {

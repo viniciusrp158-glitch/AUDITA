@@ -31,7 +31,8 @@ test.describe("celular", () => {
     context.on("page", (p) => p.close()); // o WhatsApp abre em outra aba
     await login(page);
     await page.goto("/empresa/prospeccao");
-    await page.getByRole("navigation", { name: "Seções da prospecção" }).getByRole("link", { name: "Oportunidades" }).click();
+    // V3: Oportunidades fica no cartão da aba Contatos (3 abas: Contatos, Funil e Resultados)
+    await page.getByRole("link", { name: "Abrir", exact: true }).first().click();
     await expect(page).toHaveURL(/\/prospeccao\/oportunidades/);
     const grupos = page.getByRole("navigation", { name: "Grupos de chance" });
     await expect(grupos.getByRole("link", { name: /Quentes/ })).toHaveAttribute("aria-current", "page"); // começa pelos Quentes

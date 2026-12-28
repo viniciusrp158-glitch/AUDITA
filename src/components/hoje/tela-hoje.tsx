@@ -1,14 +1,16 @@
 /**
  * Tela Hoje (V2, onda 2) — abre pela notificação das 8h. De cima para baixo: anel "x de 20", UM cartão "Por onde
- * começar", contato a contato, retornos, "Precisa de você", demandas e propostas e o rodapé dos robôs (só admin).
+ * começar", "Alguém respondeu?" (V3: registrar a resposta em 2 toques), contato a contato, retornos (só o que precisa
+ * da pessoa), "Precisa de você", demandas e propostas e o rodapé dos robôs (só admin).
  * Até 3 itens por bloco, com "ver todos". Usada por /hoje (dados reais, getHoje) e /hoje/exemplo (dados fictícios).
  */
 import Link from "next/link";
 import { ArrowRight, ChevronRight, MessageCircle, Phone } from "lucide-react";
 import { ProgressRing } from "@/components/progress-ring";
 import { formatDateTime, formatDay } from "@/lib/format";
-import type { Hoje, ItemDia, Retorno } from "@/lib/hoje/types";
+import type { ContatoFila, Hoje, ItemDia, Retorno } from "@/lib/hoje/types";
 import { whatsappLink } from "@/lib/prospect/labels";
+import { AlguemRespondeu } from "./alguem-respondeu";
 import { ContatoAContato } from "./contato-a-contato";
 import { AprovarTexto, ItemComAcao } from "./precisa-de-voce";
 import { comecarSemNumero, corRobos, fraseAnel, primeiros, ultimaExecucao } from "./regras";
@@ -21,9 +23,11 @@ type Props = {
   /** Solicitações de cadastro de cliente pendentes (só administrador). */
   cadastros?: number;
   simular?: boolean;
+  /** Só no exemplo: empresas fictícias para simular a reposição do "sem WhatsApp". */
+  reservas?: ContatoFila[];
 };
 
-export function TelaHoje({ hoje, subtitulo, podeAprovar, cadastros = 0, simular = false }: Props) {
+export function TelaHoje({ hoje, subtitulo, podeAprovar, cadastros = 0, simular = false, reservas }: Props) {
   const { resumo } = hoje;
   const comecar = comecarSemNumero(hoje.comecar, resumo);
   const ancora = comecar.href.startsWith("#");
@@ -68,11 +72,13 @@ export function TelaHoje({ hoje, subtitulo, podeAprovar, cadastros = 0, simular 
         </article>
       </section>
 
+      <AlguemRespondeu sugestoes={hoje.respostas} hoje={resumo.dia} simular={simular} />
+
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start" data-testid="meu-dia">
-        <ContatoAContato fila={hoje.fila} proximoId={hoje.proximo?.id ?? null} diaUtil={resumo.diaUtil} simular={simular} />
+        <ContatoAContato fila={hoje.fila} proximoId={hoje.proximo?.id ?? null} diaUtil={resumo.diaUtil} simular={simular} reservas={reservas} />
 
         <div className="space-y-4">
-          <Bloco id="retornos" emoji="🔁" titulo="Retornos" total={hoje.retornosTotal} vazio="Nenhum para hoje" mais={{ href: "/prospeccao/funil", rotulo: "Ver todos" }} mostrados={hoje.retornos.length}>
+          <Bloco id="retornos" emoji="🔁" titulo="Retornos" total={hoje.retornosTotal} vazio="Nenhum para hoje" mais={{ href: "/prospeccao/funil?fase=conversando", rotulo: "Ver todos" }} mostrados={hoje.retornos.length}>
             {primeiros(hoje.retornos).visiveis.map((r) => (
               <LinhaRetorno key={r.leadId + r.quando} r={r} />
             ))}

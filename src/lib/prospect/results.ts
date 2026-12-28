@@ -100,7 +100,7 @@ export async function getProspectExportRows(period: Period) {
       return {
         ...l,
         niche: l.niche_id ? (d.nicheName.get(l.niche_id) ?? "") : "",
-        contacts: a.filter((x) => CONTACT_KINDS.includes(x.kind)).length,
+        contacts: a.filter((x) => CONTACT_KINDS.includes(x.kind) && x.outcome !== "numero_errado").length,
         replies: a.filter((x) => REPLY_OUTCOMES.includes(x.outcome ?? "")).length,
       };
     })

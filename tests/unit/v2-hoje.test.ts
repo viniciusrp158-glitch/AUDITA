@@ -53,9 +53,9 @@ describe("contato a contato", () => {
   it("a seguir: pendentes antes dos pulados, sem o atual nem os feitos", () => {
     expect(filaDepois([c(1, "pulado"), c(2), c(3, "enviado"), c(4)], "id2").map((x) => x.id)).toEqual(["id4", "id1"]);
   });
-  it("seis resultados em um toque; só 'Não contatar' pede confirmação", () => {
+  it("seis resultados; 'Sem WhatsApp' (V3: repõe na hora) e 'Não contatar' pedem confirmação", () => {
     expect(BOTOES_RESULTADO).toHaveLength(6);
-    expect(BOTOES_RESULTADO.filter((b) => b.confirmar).map((b) => b.situacao)).toEqual(["nao_contatar"]);
+    expect(BOTOES_RESULTADO.filter((b) => b.confirmar).map((b) => b.situacao)).toEqual(["sem_whatsapp", "nao_contatar"]);
   });
 });
 

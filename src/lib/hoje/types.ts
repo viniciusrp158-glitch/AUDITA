@@ -3,6 +3,7 @@
  * tela com `getHoje()` (queries.ts) e as ações de actions.ts; tudo pela sessão do usuário (RLS).
  * Datas em "AAAA-MM-DD" (dia de São Paulo); instantes em ISO 8601 (UTC). Os textos já vêm prontos em pt-BR.
  */
+import type { LeadResposta } from "@/lib/prospect/resposta";
 
 /** Resultado de um contato da fila, marcado em um toque. */
 export type SituacaoContato = "pendente" | "enviado" | "sem_whatsapp" | "pulado" | "nao_contatar" | "respondeu" | "quer_diagnostico";
@@ -22,6 +23,13 @@ export const ROTULO_SITUACAO: Record<SituacaoContato, string> = {
 /** Meta diária de contatos (a mesma da prospecção: DAILY_GOAL). */
 export const META_DIA = 20;
 
+/**
+ * Envios reais (decisão do Diretor, 26/12/2026): só estes contam na meta de 20 ("x de 20"). "Sem WhatsApp" não conta
+ * (e abre uma vaga: outra empresa entra na fila) e "pulado" ainda está por fazer.
+ */
+export const ENVIOS_REAIS = ["enviado", "respondeu", "quer_diagnostico", "nao_contatar"] as const satisfies readonly SituacaoContato[];
+export const envioReal = (s: SituacaoContato) => (ENVIOS_REAIS as readonly SituacaoContato[]).includes(s);
+
 /** Números do topo da tela (anel "x de 20") e do selo da aba Hoje. */
 export type HojeResumo = {
   dia: string;
@@ -29,9 +37,9 @@ export type HojeResumo = {
   /** Nome do feriado nacional, quando houver. */
   feriado: string | null;
   proximoDiaUtil: string;
-  /** Contatos na fila de hoje (até 20). */
+  /** Contatos na fila de hoje, sem os números sem WhatsApp (as reposições ocupam as vagas). */
   filaTotal: number;
-  /** Já marcados (qualquer resultado diferente de "pendente"). */
+  /** Envios reais de hoje (ENVIOS_REAIS): o "x" do anel "x de 20". */
   feitos: number;
   /** Ainda por fazer (pendente; "pulado" volta para o fim). */
   pendentes: number;
@@ -77,9 +85,14 @@ export type ContatoFila = {
   /** Ficha do lead. */
   href: string;
   teste: boolean;
+  /** Reposição: id do item marcado "sem WhatsApp" que este substitui (null = veio na fila do robô). */
+  substitui?: string | null;
 };
 
-/** Retorno combinado (próxima ação do lead para hoje ou atrasada). */
+/**
+ * Retorno combinado que precisa da pessoa (V3): respondeu com interesse, "falar depois" vencido e diagnóstico do dia
+ * (audita.funil_retornos). Quem só aguarda resposta não entra (sai sozinho em 21 dias).
+ */
 export type Retorno = {
   leadId: string;
   href: string;
@@ -143,6 +156,8 @@ export type Hoje = {
   proximo: ContatoFila | null;
   retornos: Retorno[];
   retornosTotal: number;
+  /** "Alguém respondeu?": os últimos contatados que aguardam resposta (audita.funil_buscar sem termo). */
+  respostas: LeadResposta[];
   precisaDeVoce: PrecisaDeVoce[];
   demandas: ItemDia[];
   demandasTotal: number;

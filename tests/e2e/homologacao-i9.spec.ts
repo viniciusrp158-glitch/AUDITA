@@ -137,7 +137,9 @@ test("homologação: jornada completa FL-01 → FL-05 → FL-02 → FL-03 com co
     ["entregue", "Entregue"],
     ["encerrada", "Encerrada"],
   ] as const) {
-    await page.getByLabel(/Nova situação/).selectOption(status);
+    // V3: a situação muda numa folha aberta pelo botão "Mudar situação"
+    await page.getByRole("button", { name: "Mudar situação" }).click();
+    await page.getByLabel(label, { exact: true }).check();
     if (status === "encerrada") await page.getByLabel("Observação").fill("[Homologação] Turmas realizadas e registros entregues.");
     await page.getByRole("button", { name: "Atualizar situação" }).click();
     await expect(page.locator("header").getByText(label)).toBeVisible();

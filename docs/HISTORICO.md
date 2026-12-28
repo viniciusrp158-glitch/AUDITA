@@ -2437,6 +2437,34 @@ aprovação reais foram testadas pela página de exemplo. Capturas em `_telas_v2
 - **Produção:** backup `2026-12-26_1219`; imagem `audita-sistema:20261226-v3a` testada na porta 3299 e publicada.
   Para voltar: `AUDITA_WEB_TAG=20261226-v2` (`.env.bak-20261226-v3a`).
 
+## 26/12/2026 — V3: funil sem manutenção, Orçamentos e Demandas repaginados, painel de metas
+
+- **Pedido do Diretor (26/12):** parar de atualizar contato por contato; telas diretas e visuais no celular; painel com
+  meta. Decisões: sem retorno em 21 dias; volta após 6 meses (uma vez) e depois 18 meses; meta 1 cliente/mês; e-mail
+  com texto curto + panfleto. Especificação: `docs/ESPEC_V3_FUNIL_GESTAO.md`.
+- **Funil:** só se registra quem responde ("Alguém respondeu?", 2 toques a partir do Hoje); o robô encerra "Sem
+  retorno" após 21 dias (tarefa `funil`, 7h–20h, idempotente); reaproveitamento reabre o mesmo lead; Prospecção com 3
+  abas + Explorar; funil por fase; ficha do lead em ~1,6 tela; Retornos/selo/Meu dia sem quem só aguarda resposta.
+  Migrações `20261227120000_v3_funil`, `20261227140000_v3_funil_desempenho` (colunas do ciclo por gatilho).
+- **Painel de metas** (`/prospeccao/resultados`): anel "clientes no mês: X de 1", funil do mês, semana com semáforo,
+  "para chegar a 1 cliente/mês" só com taxas reais (sem dados ⇒ "ainda sem dados"), "o que melhorar"; cartão no Início.
+  Migrações `20261227130000_v3_painel`, `20261227150000_v3_painel_desempenho`.
+- **Orçamentos e Demandas:** pastilhas com contagem (R$ só para o administrador), cartões por situação e urgência,
+  folha "Mudar situação" (mesmas transições), formulários em passos, botão flutuante "Novo orçamento". Nenhum cálculo
+  mudou (`git diff` vazio em `src/lib` e `supabase` na entrega da gestão).
+- **E-mail:** panfleto `public/brand/email/panfleto-servicos.jpg` só com textos v2 ou maiores; textos v2 carregados
+  como "aguardando aprovação" (`scripts/robos/textos-v2-panfleto.sql`).
+- **Auditoria independente:** 2 rodadas, LIBERADO COM RESSALVAS; ressalvas corrigidas (desempenho das consultas do
+  Hoje de ~19 s para ~40 ms no PGlite com 30 mil leads, panfleto só na v2, folha de situação só para o administrador,
+  foco da folha, toques de 44 px, papel em `registrarResposta`).
+- **Testes:** typecheck ok (app e robôs); unitários 245/246 (falha antiga `ca12-escopo`); integração PGlite 50/50;
+  e2e no ambiente de testes 12/12 (`v3-funil`, `v3-painel`, `v3-gestao`, celular e computador) e regressão P5/P6/P7,
+  i4, i6, a-frente-a. Falhas antigas por dados do ambiente de testes: i6 FL-02 (serviços não liberados), i9-1 (admin
+  de teste não é mestre), homologacao-i9 (indicadores já fora do Início).
+- **Produção:** backup `2026-12-26_1727`; 4 migrações aplicadas; textos v2 carregados; imagem
+  `audita-sistema:20261226-v3` testada na porta 3299 e publicada (voltar: `.env.bak-20261226-v3`, tag `20261226-v3a`).
+  Robô `audita-robos:20261226-v3` ligado com o OK do Diretor (26/12, 18h24): primeira limpeza encerrou os leads com
+  21 dias sem resposta (voltar: `.env.bak-20261226-v3robos`, tag `20261226-v2`).
 ## Artigos — 26/12/2026 (publicação automática)
 
 - **No ar hoje:** nenhum artigo novo (não há data da pauta em 26/12; execução iniciada à mão num sábado). Seguem no ar os 5 já
@@ -2453,6 +2481,25 @@ aprovação reais foram testadas pela página de exemplo. Capturas em `_telas_v2
   (computador 1440 e iPhone 13, sem rolagem lateral).
 - **Produção:** imagem `audita-site:20261226-artigo` (só o container `audita-site`), testada na porta privada; `/artigos/` e o sitemap conferidos (200).
 - **Para voltar:** em `~/audita/audita-sistema`: `cp .env.bak-20261226-artigo .env && docker compose up -d site`.
+
+## 26/12/2026 — Fila: "Sem WhatsApp" fora da meta, reposição na hora e "Qualidade da fila"
+
+- **Decisão do Diretor (26/12):** "Sem WhatsApp / número errado" não conta para a meta de 20 contatos; cada número ruim
+  faz entrar outra empresa na fila, sem limite fixo (até 20 envios reais ou acabarem os candidatos); tudo vira indicador.
+- **Banco** (`20261227160000_v3_fila_reposicao.sql`, aditiva): posição da fila até 200; `replaces_id` (uma reposição
+  por item); `fila_repor` (SECURITY DEFINER, `can_operate()`), mesmas regras da fila do robô; `feitos`/`total`,
+  resumos das 8h e da semana e painel sem `sem_whatsapp`/`numero_errado`; `painel_fila` (só contagens); marcações da
+  fila no `audit_log`.
+- **Tela:** anel x/20 com envios reais; selo "🔄 Reposição"; "Sem WhatsApp" pede segundo toque (não volta atrás);
+  bloco "Qualidade da fila" em Resultados (oferecidas, envios reais, sem WhatsApp com %, pulados, não contatar,
+  reposições; 3 nichos com mais números ruins). Contadores antigos de contato também sem "número errado".
+- **Auditoria:** LIBERADO COM RESSALVAS; corrigidos o contador das Oportunidades, os contadores antigos e a
+  confirmação do "Sem WhatsApp".
+- **Testes:** typecheck ok; unitários 251/252 (falha antiga `ca12-escopo`); integração PGlite 47/47 (`v3-fila`,
+  `r1-robos`, `v3-funil`, `v3-painel`, `r1-textos`, `r1-correcoes`); e2e no ambiente de testes 9/9 (`v3-fila`,
+  `v2-hoje`, celular e computador).
+- **Produção:** backup `2026-12-26_1911`; migração aplicada; imagens `audita-sistema:20261226-v3b` (testada na 3299) e
+  `audita-robos:20261226-v3b` publicadas (voltar: `.env.bak-20261226-v3b`, tags `20261226-v3`).
 
 ## Artigos — 27/12/2026 (publicação automática)
 
