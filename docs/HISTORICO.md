@@ -2453,3 +2453,19 @@ aprovação reais foram testadas pela página de exemplo. Capturas em `_telas_v2
   (computador 1440 e iPhone 13, sem rolagem lateral).
 - **Produção:** imagem `audita-site:20261226-artigo` (só o container `audita-site`), testada na porta privada; `/artigos/` e o sitemap conferidos (200).
 - **Para voltar:** em `~/audita/audita-sistema`: `cp .env.bak-20261226-artigo .env && docker compose up -d site`.
+
+## Artigos — 27/12/2026 (publicação automática)
+
+- **No ar hoje:** nenhum artigo novo (não há data da pauta em 27/12; execução iniciada à mão num domingo). Seguem no ar os 5 já
+  publicados, o mais recente [Inspeção de segurança: checklist para pequenas empresas](https://audita.seg.br/artigos/inspecao-de-seguranca-checklist-para-pequenas-empresas/) (24/12).
+- **Agendado:** "Indicadores de SST para pequenas empresas", para 07/01/2027 (aparece em "Em breve"). Capa IMG-09; foto no texto
+  img-20; figuras `:::numeros` e `:::etapas`; serviço Audita HUB (`/audita-hub/`). "CA do EPI vencido" (pauta de 17/12) continua
+  aguardando decisão do Diretor. Pauta do plano relida no documento do Diretor: sem mudanças.
+- **Fontes conferidas em 27/12/2026:** NR-1 (PDF `nr-01-atualizada-2025-i-3.pdf`, Portaria MTE nº 765/2025, capítulo 1.5 em vigor
+  desde 26/05/2026), itens 1.5.5.3.1 a 1.5.5.3.2.1, 1.5.5.5.1 a 1.5.5.5.2, 1.8.4 e 1.8.5; NR-4 (PDF `nr-04-atualizada-2023.pdf`),
+  item 4.3.1 (alíneas "a" a "k"); NR-5 (PDF `NR05atualizada2023.pdf`), itens 5.3.1, 5.6.1 e 5.6.1.1; lista de portarias de SST de
+  2026 do gov.br, sem alteração da NR-1, NR-4 ou NR-5. ABNT NBR 14280 citada só pelo número e assunto.
+- **Testes:** lint ok; site 51/51; capturas em `_capturas_artigos/2026-12-27` e do agendado em `_capturas_artigos/2026-12-27-rascunho`
+  (computador 1440 e iPhone 13, sem rolagem lateral).
+- **Produção:** imagem `audita-site:20261227-artigo` (só o container `audita-site`), testada na porta privada; `/artigos/` e o sitemap conferidos (200).
+- **Para voltar:** em `~/audita/audita-sistema`: `cp .env.bak-20261227-artigo .env && docker compose up -d site`.
