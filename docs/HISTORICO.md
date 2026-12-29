@@ -2535,3 +2535,33 @@ aprovação reais foram testadas pela página de exemplo. Capturas em `_telas_v2
 - **Produção:** imagem `audita-site:20261229-artigo` (só o container `audita-site`), testada na porta privada; artigo (200), `/artigos/` e o
   sitemap conferidos.
 - **Para voltar:** em `~/audita/audita-sistema`: `cp .env.bak-20261229-artigo .env && docker compose up -d site`.
+
+## 29/12/2026 — V4: Caixa com contas de todo mês, Indicadores reformulados e Prospecção só com WhatsApp do site
+
+**Pedido do Diretor (29/12):** a Prospecção mostrava muitos números sem WhatsApp; opções diferentes da Fila de hoje para o mesmo objetivo;
+Indicadores "só números jogados"; Caixa com gestão completa e contas recorrentes (ex.: mensalidade do Claude lançada uma vez).
+**Respostas do Diretor:** Prospecção só com WhatsApp achado no site; recorrente entra em "A pagar" e ele toca "Pago"; quer contas a
+receber, aviso no resumo das 8h e previsão de 3 meses (não quis comprovante em foto).
+
+- **Causa raiz (WhatsApp):** a Fila usa o WhatsApp que o robô acha no site da empresa (celular, com a página de prova); as Oportunidades
+  usavam o telefone do cadastro da Receita (quase sempre fixo, antigo ou da contabilidade).
+- **Prospecção:** Contatos passou a ser a mesma fila do Hoje (mesmo componente e botões) + bloco "Prontas com WhatsApp confirmado" +
+  "Mais 10 empresas" (`audita.fila_mais`, mesmas regras da fila). `/prospeccao/oportunidades` leva para Contatos. Ficha do lead: WhatsApp
+  só confirmado (site ou salvo pelo usuário), nunca pelo telefone da Receita. Os envios manuais de e-mail pelo cartão e o lote das
+  Oportunidades saíram da tela (a cadência D2/D7/D14 do robô continua); testes p7 e parte do p8 marcados como aposentados.
+- **Caixa:** migração `20261229120000_v4_caixa_contas` — `cash_recurrences` e `cash_bills` (RLS, só admin lê; escrita só por funções
+  DEFINER com `search_path` vazio; sem exclusão física), geração mensal idempotente (dia 31 → último dia do mês), "Pago/Recebido" cria o
+  lançamento efetivo (data futura recusada; AUDDOC011 §7 mantido: conta aberta é previsão), estorno reabre a conta, alterar vale de hoje
+  em diante, encerrar cancela as futuras. Tela nova: topo com saldo do mês e o que ainda vem; abas Contas, Lançamentos (por mês), Todo
+  mês, Previsão (3 meses, decimal exato) e Ano (quadro da planilha). Robô: o resumo das 8h gera as contas do mês (`robo_caixa_gerar`) e
+  avisa "💰 N contas" (que vencem hoje ou atrasadas), dentro do limite da notificação.
+- **Indicadores:** período em botões (sem "Aplicar"); "Metas do mês" com 4 indicadores, barra da meta e comparação com o período anterior;
+  blocos Dinheiro (caixa efetivo, 6 meses, ainda a receber/pagar), Vendas, Prospecção (clientes no mês × meta 1) e Operação, cada um com
+  a fonte e o link para os registros. Mesmas funções do banco (CA-11); "Andamento do desenvolvimento" saiu da tela.
+- **Testes:** unitários 264/265 (só a falha antiga `ca12-escopo`); integração V4 8/8 e regressão (v3-fila, r1-robos, r1-correcoes, v1-1
+  caixa, v3-funil, v3-painel) 54/54; e2e no ambiente de testes, celular 390×844: V4 3/3, regressão (i8, v1-1 caixa, v3-funil, v3-fila,
+  v2-hoje) 21/21 + 1 repetido isolado (login do operador estourou o tempo com 6 em paralelo pelo túnel). Capturas em `_telas_v4`.
+- **Produção:** backup `2026-12-29_2043` (banco, arquivos e configurações); migrações aplicadas (52 registradas); imagens
+  `audita-sistema:20261229-v4` e `audita-robos:20261229-v4`, testadas na porta privada (200) antes da troca; login em produção 200.
+- **Para voltar:** em `~/audita/audita-sistema`: `cp .env.bak-20261229-v4 .env && docker compose --profile robos up -d web robos`
+  (as tabelas novas ficam, sem uso).
