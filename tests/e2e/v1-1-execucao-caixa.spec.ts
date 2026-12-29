@@ -142,6 +142,8 @@ test("caixa gerencial: lançamento, quadro mensal, data futura recusada, estorno
   await expect(page.getByTestId("cash-kpis")).toBeVisible();
   await page.getByRole("link", { name: "Abrir caixa gerencial" }).click();
   await expect(page).toHaveURL(/\/caixa/);
+  // V4 (29/12/2026): "Já aconteceu" abre o lançamento do que entrou ou saiu de fato
+  await page.getByRole("link", { name: "+ Já aconteceu" }).click();
   const f = page.getByTestId("cash-form");
   await f.locator('input[name="occurred_on"]').fill("2099-01-01");
   await f.locator('input[name="amount"]').fill("1.234,56");
@@ -154,6 +156,7 @@ test("caixa gerencial: lançamento, quadro mensal, data futura recusada, estorno
   await f2.locator('input[name="description"]').fill(`[TESTE] Recebimento ${tag}`);
   await f2.getByRole("button", { name: "Lançar movimentação" }).click();
   await expect(page.getByText("Lançamento registrado.")).toBeVisible();
+  await page.goto("/empresa/caixa?aba=lancamentos");
   const entry = page.getByTestId("cash-entries").locator("li", { hasText: `[TESTE] Recebimento ${tag}` });
   await expect(entry).toContainText("+ R$ 1.234,56");
   await entry.locator("summary", { hasText: "Estornar" }).click();

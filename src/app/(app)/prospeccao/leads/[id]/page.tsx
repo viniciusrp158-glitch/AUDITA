@@ -56,14 +56,12 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
   const motivo = fase === "encerrados" ? motivoDoEncerramento(lead) : null;
   const remetente = user.fullName.split(" ")[0];
 
-  // WhatsApp: confirmado > telefone confirmado (celular) > cadastro da Receita (celular), sempre dizendo a origem
-  const rfbMobile = [company?.phone1, company?.phone2].find((p) => isMobile(p)) ?? null;
-  const wa = lead.whatsapp_confirmed ?? (isMobile(lead.phone_confirmed) ? lead.phone_confirmed : null) ?? rfbMobile;
-  const waSource = lead.whatsapp_confirmed
-    ? "WhatsApp confirmado por você."
-    : wa && wa === rfbMobile
-      ? "Celular do cadastro da Receita: pode ser do contador. Confirme com a empresa e salve em \"Contato confirmado\"."
-      : null;
+  // WhatsApp (V4, decisão do Diretor em 29/12/2026): só o confirmado (achado no site pelo robô ou salvo por você) ou o
+  // celular que você confirmou. O telefone do cadastro da Receita (quase sempre fixo ou da contabilidade) não abre WhatsApp.
+  const wa = lead.whatsapp_confirmed ?? (isMobile(lead.phone_confirmed) ? lead.phone_confirmed : null);
+  const waSource = wa
+    ? null
+    : "Sem WhatsApp confirmado. Se descobrir o número da empresa, salve em \"Contato confirmado\".";
   const phone = lead.phone_confirmed ?? company?.phone1 ?? company?.phone2 ?? null;
   const email = lead.email_confirmed ?? company?.email ?? null;
   const mapsQuery = encodeURIComponent([lead.legal_name, company?.street, company?.number, lead.municipality, "SP"].filter(Boolean).join(", "));
@@ -72,7 +70,6 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
   const primeiroContato = fase === "aguardando" && !ciclo.aguardando_desde;
   const textoWhats = primeiroContato ? renderTemplate(templateForNiche(niche?.code), { empresa: name, remetente }) : `Olá! Aqui é ${remetente}, da AUDITA | SSMA & SGI.`;
   const waLink = suppressed ? null : whatsappLink(wa, textoWhats);
-  const waFixo = suppressed || waLink ? null : whatsappLink(phone, textoWhats);
 
   const items = lead.score_detail?.items ?? [];
   // RP-12: cliente vinculado ou, se ainda não, cliente que já existe com o mesmo CNPJ
@@ -141,20 +138,13 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
             </p>
 
             <div role="group" aria-label="Ações rápidas" className="mt-3 grid grid-cols-3 gap-2">
-              {waLink || waFixo ? (
-                <a
-                  href={waLink ?? waFixo ?? undefined}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={waLink ? "Abrir no WhatsApp" : "Tentar no WhatsApp pelo fixo do cadastro"}
-                  className={`${BOTAO} ${waLink ? "bg-ok text-white dark:text-marinho" : "border border-ok text-ok"}`}
-                >
+              {waLink ? (
+                <a href={waLink} target="_blank" rel="noopener noreferrer" aria-label="Abrir no WhatsApp" className={`${BOTAO} bg-ok text-white dark:text-marinho`}>
                   <MessageCircle size={20} aria-hidden /> WhatsApp
-                  {!waLink && <span className="text-[10px] font-medium leading-none">pelo fixo</span>}
                 </a>
               ) : (
                 <span className={`${BOTAO} border border-dashed border-line font-medium text-muted`}>
-                  <MessageCircle size={20} aria-hidden /> {suppressed ? "Bloqueado" : "Sem celular"}
+                  <MessageCircle size={20} aria-hidden /> {suppressed ? "Bloqueado" : "Sem WhatsApp"}
                 </span>
               )}
               {phone && !suppressed ? (
@@ -171,11 +161,6 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
               </a>
             </div>
             {waSource && !suppressed && <p className="mt-2 text-xs text-muted">{waSource}</p>}
-            {waFixo && (
-              <p className="mt-2 text-xs text-muted">
-                A base pública não traz celular para esta empresa. Muitas usam o WhatsApp Business no telefone fixo: se o número não tiver WhatsApp, o aplicativo avisa.
-              </p>
-            )}
           </article>
 
           {/* Próximo passo */}

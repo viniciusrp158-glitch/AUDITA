@@ -94,6 +94,9 @@ export type ResumoDia = {
   alertas: number;
   demandas: number;
   propostas: number;
+  /** V4: contas do Caixa (a pagar ou a receber) que vencem hoje ou estão atrasadas (só para o administrador). */
+  contas?: number;
+  contas_atrasadas?: number;
 };
 
 /** "Precisa de você": aprovações, rascunhos da Biblioteca, lembretes e alertas do robô que pedem ação. */
@@ -110,11 +113,13 @@ export function avisoResumo(r: ResumoDia): Aviso {
     const qual = r.feriado ? "feriado" : r.dia_semana === 6 ? "sábado" : r.dia_semana === 7 ? "domingo" : "feriado";
     const proximo = NOME_DIA[diaDaSemana(r.proximo_dia_util)];
     let texto: string;
-    if (!ret && !d) texto = "Nada urgente hoje. Bom descanso!";
+    const cx = n999(r.contas ?? 0);
+    if (!ret && !d && !cx) texto = "Nada urgente hoje. Bom descanso!";
     else {
       const ini = d ? `Sem pressa: ✋ ${plural(d, "decisão sua", "decisões suas")}.` : "Nada urgente hoje.";
       const fim = ret ? ` 🔁 ${plural(ret, "retorno fica", "retornos ficam")} para ${proximo}.` : "";
-      texto = `${ini}${fim}`;
+      const contas = cx ? ` 💰 ${plural(cx, "conta vencendo", "contas vencendo")}.` : "";
+      texto = cabeTexto(`${ini}${fim}${contas}`) ? `${ini}${fim}${contas}` : `${ini}${fim}`;
     }
     return garantir({ tipo: "resumo_fim_semana", titulo: tituloComNome(`🌤️ Bom ${qual}`, r.primeiro_nome), texto, ...base });
   }
@@ -123,7 +128,9 @@ export function avisoResumo(r: ResumoDia): Aviso {
     c ? `📲 ${plural(c, "contato pronto", "contatos prontos")}` : "",
     ret ? `🔁 ${plural(ret, "retorno", "retornos")}` : "",
     d ? `✋ ${plural(d, "decisão sua", "decisões suas")}` : "",
+    n999(r.contas ?? 0) ? `💰 ${plural(n999(r.contas ?? 0), "conta", "contas")}` : "",
   ].filter(Boolean);
+  if (partes.length > 1 && !cabeTexto(`${partes.join(" · ")}.`)) partes.pop();
   let texto: string;
   if (!partes.length) texto = n999(r.fila_total) ? "✅ Fila do dia em dia. Bom trabalho!" : "✅ Nada pendente hoje. Bom trabalho!";
   else {
