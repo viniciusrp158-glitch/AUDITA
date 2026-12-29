@@ -2516,3 +2516,22 @@ aprovação reais foram testadas pela página de exemplo. Capturas em `_telas_v2
   (computador 1440 e iPhone 13, sem rolagem lateral).
 - **Produção:** imagem `audita-site:20261227-artigo` (só o container `audita-site`), testada na porta privada; `/artigos/` e o sitemap conferidos (200).
 - **Para voltar:** em `~/audita/audita-sistema`: `cp .env.bak-20261227-artigo .env && docker compose up -d site`.
+
+## Artigos — 29/12/2026 (publicação automática)
+
+- **No ar hoje:** [CIPA: quando a empresa precisa e como organizar as reuniões](https://audita.seg.br/artigos/cipa-quando-a-empresa-precisa-e-como-organizar-as-reunioes/) (29/12), agendado em 24/12. Agora são 6 artigos publicados.
+- **Agendado:** "Licença de operação da CETESB: prazos e renovação", para 12/01/2027 (aparece em "Em breve"). Capa IMG-22; foto no texto
+  img-04; figuras `:::numeros` e `:::etapas`; serviço Meio Ambiente (`/solucoes/meio-ambiente/`) e link para o Audita HUB. Pauta do plano
+  relida no documento do Diretor: sem mudanças ("CA do EPI vencido" saiu da pauta em 28/12).
+- **Fontes conferidas em 29/12/2026:** Lei nº 15.190/2025 (Planalto), arts. 6º (LO de 5 a 10 anos), 7º (renovação com 120 dias de
+  antecedência e prorrogação automática; renovação automática por ato da autoridade, §§ 4º a 6º) e 67 (vigência em 180 dias, fevereiro de
+  2026); Resolução CETESB nº 017/2026/P (DOE de 02/04/2026), arts. 2º a 7º e 9º (LO de 5 a 10 anos, W 4,5 e 5 com 5 anos, licenças antigas
+  mantêm o prazo, novo preço de análise, LAC só após regulamentação); Decreto SP nº 69.120/2024 (ALESP), que alterou o art. 71 do Decreto
+  8.468/1976 (§§ 3º a 6º) e incluiu os arts. 61-C, 61-D e o art. 9º-A do Decreto 47.400/2002; notícia do STF sobre as ações contra a Lei
+  15.190/2025 (sem decisão citada). Sites da CETESB e do Planalto recusam download direto: lidos pelo navegador e pelo PDF do DOE.
+- **Testes:** lint ok; site 51/51; capturas em `_capturas_artigos/2026-12-29` e do agendado em `_capturas_artigos/2026-12-29-rascunho`
+  (computador 1440 e iPhone 13, sem rolagem lateral; no celular a foto do texto sai em branco na captura de página inteira por causa do
+  carregamento preguiçoso; a imagem responde 200 e aparece no computador).
+- **Produção:** imagem `audita-site:20261229-artigo` (só o container `audita-site`), testada na porta privada; artigo (200), `/artigos/` e o
+  sitemap conferidos.
+- **Para voltar:** em `~/audita/audita-sistema`: `cp .env.bak-20261229-artigo .env && docker compose up -d site`.
