@@ -72,6 +72,8 @@ export async function funil(ctx: Contexto): Promise<Resultado> {
 export async function resumo(ctx: Contexto): Promise<Resultado> {
   const agora = ctx.agora();
   const dia = diaSP(agora);
+  // V4: antes do resumo, as recorrentes do Caixa geram as contas do mês (o resumo avisa as que vencem hoje)
+  const contas = await db.caixaGerar(ctx.sql, dia);
   let n = 0;
   for (const d of (await db.destinatarios(ctx.sql, teste(ctx))).filter((x) => x.diretor)) {
     const r = await db.resumoDoDia(ctx.sql, d.usuario, dia, teste(ctx));
@@ -79,7 +81,7 @@ export async function resumo(ctx: Contexto): Promise<Resultado> {
     await db.criarAviso(ctx.sql, { usuario: d.usuario, ...avisoResumo(r) }, agora, teste(ctx));
     n += 1;
   }
-  return { situacao: "ok", itens: n, mensagem: `${qtd(n, "resumo criado", "resumos criados")}` };
+  return { situacao: "ok", itens: n, mensagem: `${qtd(n, "resumo criado", "resumos criados")}${contas ? ` · ${qtd(contas, "conta gerada", "contas geradas")}` : ""}` };
 }
 
 /** Resumo da semana (sexta, 17h), só para o Diretor. */

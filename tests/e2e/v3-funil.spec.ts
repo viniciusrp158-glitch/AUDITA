@@ -42,9 +42,11 @@ test.describe("celular 390×844", () => {
     const abas = page.getByRole("navigation", { name: "Seções da prospecção" });
     await expect(abas.getByRole("link")).toHaveText(["Contatos", "Funil", "Resultados"]);
     await expect(abas.getByRole("link", { name: "Contatos" })).toHaveAttribute("aria-current", "page");
-    await expect(page.getByRole("region", { name: "Meta de hoje" }).getByRole("link", { name: /Contatar os Quentes/ })).toHaveAttribute("href", /grupo=quente/);
+    // V4 (29/12/2026): Contatos = a mesma fila do Hoje, só com WhatsApp achado no site
+    await expect(page.getByRole("region", { name: "Empresas prontas" })).toBeVisible();
+    await expect(page.getByTestId("contato-a-contato")).toBeVisible();
     expect(await semRolagemLateral(page)).toBeLessThanOrEqual(1);
-    await dentroDaTela(page, page.getByRole("region", { name: "Meta de hoje" }), abas, page.getByRole("button", { name: "Explorar" }));
+    await dentroDaTela(page, page.getByRole("region", { name: "Empresas prontas" }), abas, page.getByRole("button", { name: "Explorar" }));
     await shot(page, "celular-contatos");
 
     const explorar = page.getByRole("button", { name: "Explorar" });
@@ -58,8 +60,9 @@ test.describe("celular 390×844", () => {
     await menu.getByRole("link", { name: /Regiões/ }).click();
     await expect(page).toHaveURL(/\/prospeccao\/regioes/);
     await expect(page.getByRole("navigation", { name: "Explorar" })).toHaveCount(0); // fecha ao navegar
-    // As rotas antigas continuam: Oportunidades fica dentro de Contatos
+    // V4: o endereço antigo das Oportunidades leva para Contatos
     await page.goto("/empresa/prospeccao/oportunidades");
+    await expect(page).toHaveURL(/\/prospeccao$/);
     await expect(abas.getByRole("link", { name: "Contatos" })).toHaveAttribute("aria-current", "page");
   });
 

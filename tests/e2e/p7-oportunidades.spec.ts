@@ -22,6 +22,9 @@ const cardName = (page: Page) => page.getByRole("article", { name: "Empresa em a
 const cardCnpj = (page: Page) => page.getByRole("article", { name: "Empresa em análise" }).getByTestId("cnpj").innerText();
 
 test.skip(!OPER.email, "Defina TEST_OPERADOR_* (ambiente de testes)");
+// V4 (29/12/2026, decisão do Diretor): a tela de Oportunidades (telefone da Receita) foi aposentada; a Prospecção usa a fila
+// do Hoje (WhatsApp achado no site) — coberta em tests/e2e/v4-caixa-indicadores-prospeccao.spec.ts.
+test.skip(true, "Tela de Oportunidades aposentada na V4 (29/12/2026)");
 
 test.describe("celular", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "pt-BR" });

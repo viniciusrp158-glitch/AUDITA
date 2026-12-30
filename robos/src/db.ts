@@ -63,6 +63,11 @@ export async function encerrarSemRetorno(sql: Sql, agora: Date, teste: boolean):
 export type Destinatario = { usuario: string; primeiro_nome: string; mestre: boolean; inscricoes: number; aparelho: string | null; diretor: boolean };
 export const destinatarios = (sql: Sql, teste: boolean) => sql<Destinatario[]>`select * from audita.robo_destinatarios(${teste})`;
 
+/** V4: cria as contas do mês das recorrentes do Caixa (até 40 dias à frente). */
+export async function caixaGerar(sql: Sql, dia: string): Promise<number> {
+  const [r] = await sql`select audita.robo_caixa_gerar(${dia}::date) as n`;
+  return Number(r?.n ?? 0);
+}
 export async function resumoDoDia(sql: Sql, usuario: string, dia: string, teste: boolean): Promise<ResumoDia | null> {
   const [r] = await sql`select audita.robo_resumo_do_dia(${usuario}, ${dia}::date, ${teste}) as r`;
   return (r?.r ?? null) as ResumoDia | null;

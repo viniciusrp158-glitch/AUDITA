@@ -1,89 +1,55 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/page";
 import { Card } from "@/components/ui";
+import { ContatoAContato } from "@/components/hoje/contato-a-contato";
+import { MaisFila } from "@/components/hoje/mais-fila";
 import { requireAppUser } from "@/lib/auth";
+import { getHoje } from "@/lib/hoje/queries";
 import { FASES } from "@/lib/prospect/fases";
-import { getGoalProgress } from "@/lib/prospect/goal";
-import { getOpportunityCounts, GROUPS } from "@/lib/prospect/opportunities";
-import { contarFases, getCurrentPublication } from "@/lib/prospect/queries";
+import { contarFases } from "@/lib/prospect/queries";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Prospecção" };
 
+type Prontos = { quente: number; morno: number; total: number };
+
 /**
- * Prospecção → Contatos (V3, docs/ESPEC_V3_FUNIL_GESTAO.md 3.4): a meta de hoje, os grupos de oportunidades e o funil
- * por fase em uma olhada. A fila do dia fica na tela Hoje; os números da semana e do mês, em Resultados.
+ * Prospecção → Contatos (V4, 29/12/2026): a MESMA fila da tela Hoje, com os mesmos botões, e só empresas com WhatsApp
+ * achado no site pelo robô (o telefone da Receita, quase sempre fixo ou da contabilidade, não é mais usado para contato).
+ * "Mais 10 empresas" puxa outras da mesma fonte para a fila de hoje. Abaixo, o funil por fase.
  */
 export default async function ProspeccaoPage() {
-  const user = await requireAppUser();
-  const [g, pub, oportunidades, fases] = await Promise.all([getGoalProgress(user.id), getCurrentPublication(), getOpportunityCounts(), contarFases()]);
-  const pctToday = Math.min(100, Math.round((g.today / g.goal) * 100));
-  const done = g.today >= g.goal;
+  await requireAppUser();
+  const supabase = await createClient();
+  const [hoje, fases, prontosR] = await Promise.all([getHoje(), contarFases(), supabase.rpc("prospeccao_prontos")]);
+  if (prontosR.error) console.error("prospeccao_prontos", prontosR.error.code, prontosR.error.message);
+  const prontos = (prontosR.data ?? { quente: 0, morno: 0, total: 0 }) as Prontos;
   const max = Math.max(1, ...FASES.map((f) => fases.porFase[f.value]));
 
   return (
     <>
-      <PageHeader
-        title="Contatos"
-        description={pub ? `Base pública da Receita Federal — publicação ${pub.reference}.` : "A base pública de CNPJ ainda não foi carregada."}
-      />
+      <PageHeader title="Contatos" description="A mesma fila da tela Hoje. Só entram empresas com WhatsApp achado no site delas." />
 
-      {/* Meta do dia (RP-23): o que fazer agora, em uma olhada */}
-      <section aria-label="Meta de hoje" className={`mb-4 rounded-3xl p-5 shadow-float ${done ? "bg-green text-on-green" : "bg-marinho text-branco dark:ring-1 dark:ring-branco/10"}`}>
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-sm font-semibold opacity-80">{done ? "Meta de hoje batida! 🔥" : "Meta de hoje"}</p>
-            <p className="text-3xl font-extrabold tabular-nums">
-              {g.today}
-              <span className="text-lg font-medium opacity-80"> / {g.goal} contatos</span>
-            </p>
-          </div>
-          <div className="text-sm sm:text-right">
-            <p className="font-semibold">{g.streak > 0 ? `🔥 ${g.streak} ${g.streak === 1 ? "dia" : "dias"} seguidos` : "Comece sua sequência hoje"}</p>
-            <p className="opacity-80">{g.weekDays} de 5 dias da semana com a meta</p>
-          </div>
+      <section
+        aria-label="Empresas prontas"
+        data-testid="prontos-whatsapp"
+        className="mb-4 flex flex-wrap items-center gap-3 rounded-3xl bg-marinho p-4 text-branco shadow-float dark:ring-1 dark:ring-branco/10"
+      >
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-bold uppercase tracking-wider text-green">Prontas com WhatsApp confirmado</p>
+          <p className="mt-0.5 text-3xl font-extrabold tabular-nums">
+            {prontos.total.toLocaleString("pt-BR")}
+            <span className="ml-1 text-base font-semibold text-branco/75">{prontos.total === 1 ? "empresa" : "empresas"}</span>
+          </p>
+          <p className="text-sm text-branco/75">
+            🔥 {prontos.quente.toLocaleString("pt-BR")} quentes · 🙂 {prontos.morno.toLocaleString("pt-BR")} mornas
+          </p>
         </div>
-        <div className={`mt-3 h-2 rounded-full ${done ? "bg-marinho/20" : "bg-branco/20"}`}>
-          <div className={`h-2 rounded-full transition-all ${done ? "bg-marinho" : "bg-green"}`} style={{ width: `${pctToday}%` }} />
-        </div>
-        <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-          <Link
-            href="/hoje#fila"
-            className={`inline-flex min-h-12 items-center justify-center rounded-full px-5 text-sm font-extrabold transition active:scale-95 ${done ? "bg-marinho text-branco" : "bg-green text-on-green"}`}
-          >
-            📲 Fila de hoje
-          </Link>
-          <Link href="/prospeccao/oportunidades?grupo=quente" className="inline-flex min-h-12 items-center justify-center rounded-full border border-current/30 px-4 text-sm font-bold transition active:scale-95">
-            🔥 Contatar os Quentes
-          </Link>
-        </div>
+        {prontos.total > 0 && <MaisFila variante="forte" />}
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
-        <Card
-          title="Oportunidades"
-          actions={
-            <Link href="/prospeccao/oportunidades" className="text-sm font-semibold text-navy hover:underline">
-              Abrir
-            </Link>
-          }
-        >
-          <p className="-mt-1 mb-3 text-sm text-muted">Empresas do público-alvo já analisadas, pela chance de resposta.</p>
-          <ul className="-mx-1 divide-y divide-line/70" aria-label="Grupos de chance">
-            {GROUPS.map((gr) => (
-              <li key={gr.value}>
-                <Link href={`/prospeccao/oportunidades?grupo=${gr.value}`} className="flex min-h-12 items-center gap-3 rounded-xl px-1 active:bg-tint" title={gr.hint}>
-                  <span className="text-lg" aria-hidden>
-                    {gr.emoji}
-                  </span>
-                  <span className="flex-1 text-[15px] font-semibold text-ink">{gr.label}</span>
-                  <span className="rounded-full bg-tint px-2.5 py-0.5 text-sm font-bold tabular-nums text-ink">{oportunidades.counts[gr.value].toLocaleString("pt-BR")}</span>
-                  <ChevronRight size={16} className="text-muted" aria-hidden />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Card>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+        <ContatoAContato fila={hoje.fila} proximoId={hoje.proximo?.id ?? null} diaUtil={hoje.resumo.diaUtil} />
 
         <Card
           title="Funil — leads por etapa"

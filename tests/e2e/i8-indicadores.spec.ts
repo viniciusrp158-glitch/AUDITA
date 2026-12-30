@@ -54,8 +54,8 @@ test("painel: indicadores do mês com dados de teste, troca de período, exclus�
 
   // Mês anterior pelo seletor
   await page.goto("/indicadores");
-  await page.locator('select[name="periodo"]').selectOption("mes_anterior");
-  await page.getByRole("button", { name: "Aplicar" }).click();
+  // V4 (29/12/2026): o período é escolhido em um toque (botões), sem "Aplicar"
+  await page.getByTestId("periodo-mes_anterior").click();
   await expect(page).toHaveURL(/periodo=mes_anterior/);
   // Mês anterior calculado pela data de hoje em São Paulo (antes estava fixo em setembro/2026)
   const [y, m] = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit" }).format(new Date()).split("-").map(Number);
@@ -65,9 +65,9 @@ test("painel: indicadores do mês com dados de teste, troca de período, exclus�
   const mm = String(pm).padStart(2, "0");
   await expect(page.getByTestId("period-label")).toContainText(`01/${mm}/${py} a ${last}/${mm}/${py}`);
 
-  // Andamento do desenvolvimento continua acessível (recolhido)
-  await page.getByText("Andamento do desenvolvimento").click();
-  await expect(page.getByText("Indicadores gerenciais")).toBeVisible();
+  // V4: comparação com o período anterior e a fonte de cada bloco
+  await expect(page.getByTestId("metas")).toContainText("vs");
+  await expect(page.getByText(/^Fonte: /).first()).toBeVisible();
 });
 
 test("painel no celular sem rolagem horizontal", async ({ browser }) => {

@@ -130,3 +130,25 @@ export async function dispensarAviso(avisoId: string): Promise<AcaoHoje> {
   revalidatePath("/hoje");
   return { ok: true, mensagem: "Aviso marcado como visto." };
 }
+
+/**
+ * V4 (29/12/2026): põe mais empresas na fila de hoje (audita.fila_mais), pelas mesmas regras do robô: só WhatsApp
+ * achado no site da empresa (nunca o telefone da Receita). Até 20 por vez.
+ */
+export async function maisNaFila(qtd = 10): Promise<AcaoHoje> {
+  const n = z.number().int().min(1).max(20).safeParse(qtd);
+  if (!n.success) return { ok: false, erro: "Pedido inválido. Atualize a tela." };
+  const user = await getAppUser();
+  if (!user) return { ok: false, erro: "Sessão expirada. Entre de novo." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("fila_mais", { p_qtd: n.data });
+  if (error) {
+    console.error("fila_mais", error.code, error.message);
+    return { ok: false, erro: erroDoBanco(error.code, "Não foi possível buscar mais empresas agora. Tente de novo.") };
+  }
+  const novos = Number(data ?? 0);
+  revalidatePath("/hoje");
+  revalidatePath("/prospeccao");
+  if (!novos) return { ok: true, mensagem: "Por hoje acabaram as empresas com WhatsApp confirmado. O robô pesquisa mais toda noite." };
+  return { ok: true, mensagem: `➕ ${novos} ${novos === 1 ? "empresa entrou" : "empresas entraram"} na fila.` };
+}

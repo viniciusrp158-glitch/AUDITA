@@ -52,7 +52,8 @@ test("administrador configura o e-mail; a chave é guardada cifrada e nunca volt
   await expect(page.getByText("Máximo 100 por dia (decisão do Diretor).")).toBeVisible();
 });
 
-test("operador: envio pelo cartão; lote bloqueado sem a validação jurídica", async ({ page }) => {
+// V4 (29/12/2026): o cartão e o lote ficavam na tela de Oportunidades, aposentada (os e-mails seguem pela cadência do robô)
+test.skip("operador: envio pelo cartão; lote bloqueado sem a validação jurídica", async ({ page }) => {
   test.setTimeout(150_000);
   await login(page, OPER);
   await page.goto("/empresa/prospeccao/oportunidades?grupo=quente");
@@ -67,7 +68,7 @@ test("operador: envio pelo cartão; lote bloqueado sem a validação jurídica",
   await expect.poll(() => card.getByTestId("cnpj").innerText(), { timeout: 30_000 }).not.toBe(cnpj);
 });
 
-test("com a validação jurídica registrada, o lote envia (simulado) até o limite", async ({ page, browser }) => {
+test.skip("com a validação jurídica registrada, o lote envia (simulado) até o limite", async ({ page, browser }) => {
   test.setTimeout(150_000);
   await login(page, ADMIN);
   await setLegalDate(page, "2026-11-19");

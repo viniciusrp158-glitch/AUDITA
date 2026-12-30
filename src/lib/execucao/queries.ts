@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { ContractDocInput } from "@/lib/documents/contracts";
 import type { QuoteSnapshot } from "@/lib/documents/snapshot";
 import { createClient } from "@/lib/supabase/server";
+import type { Bill, Recurrence } from "./contas";
 import type { CashCategory, ChangeStatus, ContractStatus, EventType, OrderStatus } from "./labels";
 
 const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -264,4 +265,35 @@ export async function listCashEntries(year: number): Promise<CashEntry[]> {
     .order("occurred_on", { ascending: false })
     .order("created_at", { ascending: false });
   return (data ?? []) as CashEntry[];
+}
+
+/**
+ * V4 — Contas do Caixa: abertas (todas) + fechadas até o fim da janela da previsão (para não projetar de novo a mesma
+ * recorrência). Antes, gera as contas das recorrentes (até 40 dias à frente; idempotente).
+ */
+export async function listBillsForCash(windowStart: string, windowEnd: string): Promise<Bill[]> {
+  const supabase = await createClient();
+  const g = await supabase.rpc("caixa_gerar_contas");
+  if (g.error) console.error("caixa_gerar_contas", g.error.code, g.error.message);
+  const { data, error } = await supabase
+    .from("cash_bills")
+    .select("id, recurrence_id, kind, category, description, counterparty, amount, due_on, status, is_test")
+    .or(`status.eq.aberta,due_on.gte.${windowStart}`)
+    .lte("due_on", windowEnd)
+    .order("due_on")
+    .limit(1000);
+  if (error) console.error("cash_bills", error.code, error.message);
+  return (data ?? []) as Bill[];
+}
+
+export async function listRecurrences(): Promise<Recurrence[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("cash_recurrences")
+    .select("id, kind, category, description, counterparty, amount, due_day, starts_on, ends_on, status, is_test")
+    .order("status")
+    .order("due_day")
+    .order("description");
+  if (error) console.error("cash_recurrences", error.code, error.message);
+  return (data ?? []) as Recurrence[];
 }

@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { ChevronRight, MessageCircle, Phone } from "lucide-react";
 import { marcarContato } from "@/lib/hoje/actions";
+import { MaisFila } from "./mais-fila";
 import { envioReal, META_DIA, ROTULO_SITUACAO, type ContatoFila, type MarcacaoContato } from "@/lib/hoje/types";
 import { BOTOES_RESULTADO, MENSAGEM_EXEMPLO, aplicarMarcacoes, contatoFeito, filaDepois, mensagemSemWhatsapp, primeiros, progressoMeta, proximoContato } from "./regras";
 
@@ -201,14 +202,21 @@ export function ContatoAContato({
               <p className="text-sm text-muted">
                 {envios} {envios === 1 ? "envio" : "envios"} hoje. Bom trabalho!
               </p>
+              {!simular && (
+                <div className="mt-3">
+                  <MaisFila />
+                </div>
+              )}
             </>
           ) : (
             <>
               <p className="text-[16px] font-bold text-ink">{diaUtil ? "A fila de hoje ainda não saiu" : "Sem fila hoje"}</p>
               <p className="text-sm text-muted">{diaUtil ? "O robô monta a fila às 7h30 nos dias úteis." : "A próxima fila sai no próximo dia útil."}</p>
-              <Link href="/prospeccao/oportunidades" className="mt-3 inline-flex min-h-11 items-center gap-1 rounded-full bg-tint px-4 text-sm font-bold text-navy">
-                Abrir oportunidades <ChevronRight size={16} aria-hidden />
-              </Link>
+              {!simular && (
+                <div className="mt-3">
+                  <MaisFila />
+                </div>
+              )}
             </>
           )}
         </div>
