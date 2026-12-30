@@ -2535,3 +2535,16 @@ aprovação reais foram testadas pela página de exemplo. Capturas em `_telas_v2
 - **Produção:** imagem `audita-site:20261229-artigo` (só o container `audita-site`), testada na porta privada; artigo (200), `/artigos/` e o
   sitemap conferidos.
 - **Para voltar:** em `~/audita/audita-sistema`: `cp .env.bak-20261229-artigo .env && docker compose up -d site`.
+
+## Artigos — 30/12/2026 (publicação automática)
+
+- **No ar hoje:** nenhum artigo novo (não há data da pauta em 30/12; execução iniciada à mão numa quarta). Seguem no ar os 6 já
+  publicados, o mais recente [CIPA: quando a empresa precisa e como organizar as reuniões](https://audita.seg.br/artigos/cipa-quando-a-empresa-precisa-e-como-organizar-as-reunioes/) (29/12).
+- **Agendado:** nenhum artigo novo. O próximo sem arquivo é "MTR no SIGOR: passo a passo do manifesto de resíduos" (14/01/2027), a 15 dias,
+  fora da janela de 14 dias; fica para a execução de 31/12. Já agendados: brigada (31/12), plano de ação (05/01), indicadores (07/01) e
+  licença da CETESB (12/01). Pauta do plano relida no documento do Diretor: sem mudanças.
+- **Fontes:** nenhuma conferência nova (sem artigo escrito hoje).
+- **Testes:** lint ok; site 51/51; capturas em `_capturas_artigos/2026-12-30` (computador 1440 e iPhone 13, sem rolagem lateral).
+- **Produção:** imagem `audita-site:20261230-artigo` (só o container `audita-site`), testada na porta privada; `/artigos/`, artigo da CIPA (200) e
+  sitemap conferidos (6 artigos).
+- **Para voltar:** em `~/audita/audita-sistema`: `cp .env.bak-20261230-artigo .env && docker compose up -d site`.
